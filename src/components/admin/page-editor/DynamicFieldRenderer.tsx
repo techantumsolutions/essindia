@@ -2262,19 +2262,13 @@ function ContentSegmentsEditor({
                         />
                       </div>
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between">
-                          <label className="admin-label">Description (200 Char Limit)</label>
-                          <span className={cn('text-[10px] font-mono', (card.description?.length || 0) > 200 ? 'text-rose-600 font-bold' : 'text-slate-400')}>
-                            {card.description?.length || 0}/200
-                          </span>
-                        </div>
+                        <label className="admin-label">Description</label>
                         <input
                           type="text"
-                          maxLength={200}
                           value={card.description || ''}
                           onChange={(e) => {
                             const copy = [...contentSegments];
-                            copy[sIdx].cards[cIdx].description = e.target.value.slice(0, 200);
+                            copy[sIdx].cards[cIdx].description = e.target.value;
                             onChange(copy);
                           }}
                           className="admin-input text-xs"

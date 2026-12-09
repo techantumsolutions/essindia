@@ -27,7 +27,7 @@ export function AssStats({ content }: { content?: AssStatsContent }) {
               <div
                 className="flex-1 flex flex-col items-center justify-center text-center px-6 py-6 transition-all hover:scale-105 duration-300"
               >
-                <span className="text-5xl md:text-6xl font-light text-[#171c76] tracking-tight mb-4">
+                <span className="text-3xl md:text-4xl font-light text-[#171c76] tracking-tight mb-4">
                   {stat.value}
                 </span>
                 <span className="text-[15px] md:text-base text-slate-600 font-normal max-w-[200px] leading-relaxed">

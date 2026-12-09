@@ -666,7 +666,7 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
                       <div key={cIdx} className="bg-[#F4F2FF] rounded-2xl p-6 border border-[#EBE6FF] space-y-2">
                         <h3 className="text-base sm:text-lg font-bold text-slate-900">{card.title}</h3>
                         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-full">
-                          {card.description ? card.description.slice(0, 200) + (card.description.length > 200 ? '...' : '') : ''}
+                          {card.description || ''}
                         </p>
                       </div>
                     ))}

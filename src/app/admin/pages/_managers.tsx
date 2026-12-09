@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus,
@@ -17,6 +18,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
+  Save,
+  User,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -1056,6 +1059,19 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
   const [isLoading, setIsLoading] = React.useState(true);
   const [showCreateModal, setShowCreateModal] = React.useState(false);
   const [isCreating, setIsCreating] = React.useState(false);
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const itemsPerPage = 10;
+
+  const totalPages = Math.max(1, Math.ceil(blogs.length / itemsPerPage));
+  const paginatedBlogs = React.useMemo(
+    () => blogs.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage),
+    [blogs, currentPage]
+  );
+
+  React.useEffect(() => {
+    const maxPage = Math.max(1, Math.ceil(blogs.length / itemsPerPage));
+    if (currentPage > maxPage) setCurrentPage(maxPage);
+  }, [blogs.length, currentPage]);
 
   // Form State
   const [title, setTitle] = React.useState('');
@@ -1082,6 +1098,89 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
   const [authorCardName, setAuthorCardName] = React.useState('Saurabh Singh');
   const [authorCardRole, setAuthorCardRole] = React.useState('Managing Director');
   const [authorCardBio, setAuthorCardBio] = React.useState('With over 15 years of experience driving large-scale digital initiatives, Saurabh Singh is the CEO and Managing Director specializing in mobile product strategy, app store optimization, monetization, and digital growth across enterprise, retail, and media.');
+  const [savedAuthors, setSavedAuthors] = React.useState<{ id: string; name: string; role: string; bio: string; avatar: string; isActive?: boolean }[]>([]);
+  const [selectedAuthorId, setSelectedAuthorId] = React.useState('');
+  const [assignedAuthorName, setAssignedAuthorName] = React.useState('');
+  const [isSavingAuthor, setIsSavingAuthor] = React.useState(false);
+
+  React.useEffect(() => {
+    async function fetchSavedAuthors() {
+      try {
+        const res = await fetch('/api/admin/blogs/authors');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data?.authors)) {
+            setSavedAuthors(data.authors);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load saved blog authors', err);
+      }
+    }
+    fetchSavedAuthors();
+  }, []);
+
+  const isMatchingSavedAuthor = React.useMemo(
+    () =>
+      savedAuthors.some(
+        (a) =>
+          a.name.trim().toLowerCase() === authorCardName.trim().toLowerCase() &&
+          (a.role || '').trim().toLowerCase() === (authorCardRole || '').trim().toLowerCase() &&
+          (a.bio || '').trim() === (authorCardBio || '').trim() &&
+          (a.avatar || '').trim() === (authorCardAvatar || '').trim()
+      ),
+    [savedAuthors, authorCardName, authorCardRole, authorCardBio, authorCardAvatar]
+  );
+
+  const isNewAuthor = Boolean(authorCardName.trim()) && !isMatchingSavedAuthor;
+
+  const handleSelectSavedAuthor = (authorId: string) => {
+    setSelectedAuthorId(authorId);
+    if (!authorId) return;
+    const found = savedAuthors.find((a) => a.id === authorId);
+    if (found) {
+      setAuthorCardAvatar(found.avatar || '');
+      setAuthorCardName(found.name || '');
+      setAuthorCardRole(found.role || '');
+      setAuthorCardBio(found.bio || '');
+    }
+  };
+
+  const handleSaveAuthor = async () => {
+    if (!isNewAuthor || isSavingAuthor) return;
+    setIsSavingAuthor(true);
+    try {
+      const res = await fetch('/api/admin/blogs/authors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: authorCardName.trim(),
+          role: authorCardRole.trim(),
+          bio: authorCardBio.trim(),
+          avatar: authorCardAvatar.trim(),
+        }),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Failed to save author');
+      }
+      const data = await res.json();
+      if (Array.isArray(data?.authors)) {
+        setSavedAuthors(data.authors);
+        const saved = data.authors.find(
+          (a: any) =>
+            a.name.trim().toLowerCase() === authorCardName.trim().toLowerCase() &&
+            (a.role || '').trim().toLowerCase() === (authorCardRole || '').trim().toLowerCase()
+        );
+        if (saved) setSelectedAuthorId(saved.id);
+      }
+      toast.success('Author saved');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to save author');
+    } finally {
+      setIsSavingAuthor(false);
+    }
+  };
 
   // Tab-3: Content Segments (Dynamic & Unsequenced)
   const [contentSegments, setContentSegments] = React.useState<any[]>([
@@ -1111,11 +1210,108 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
     'Detailed Timeline Breakdown in 24h',
     'Estimated Cost Range Included'
   ]);
+  const [savedContactForms, setSavedContactForms] = React.useState<{ id: string; title: string; disclaimer: string; buttonText: string; points: string[]; isActive?: boolean }[]>([]);
+  const [selectedContactFormId, setSelectedContactFormId] = React.useState('');
+  const [isSavingContactForm, setIsSavingContactForm] = React.useState(false);
+
+  React.useEffect(() => {
+    async function fetchSavedContactForms() {
+      try {
+        const res = await fetch('/api/admin/blogs/contact-forms');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data?.forms)) {
+            setSavedContactForms(data.forms);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load saved blog contact forms', err);
+      }
+    }
+    fetchSavedContactForms();
+  }, []);
+
+  const isMatchingSavedContactForm = React.useMemo(() => {
+    const normalizedPoints = calcPoints.map((p) => p.trim()).filter(Boolean);
+    return savedContactForms.some(
+      (f) =>
+        f.title.trim().toLowerCase() === calcTitle.trim().toLowerCase() &&
+        (f.disclaimer || '').trim() === (calcDisclaimer || '').trim() &&
+        (f.buttonText || '').trim() === (calcButtonText || '').trim() &&
+        JSON.stringify((f.points || []).map((p) => p.trim()).filter(Boolean)) === JSON.stringify(normalizedPoints)
+    );
+  }, [savedContactForms, calcTitle, calcDisclaimer, calcButtonText, calcPoints]);
+
+  const isNewContactForm = Boolean(calcTitle.trim()) && !isMatchingSavedContactForm;
+
+  const handleSelectSavedContactForm = (formId: string) => {
+    setSelectedContactFormId(formId);
+    if (!formId) return;
+    const found = savedContactForms.find((f) => f.id === formId);
+    if (found) {
+      setCalcTitle(found.title || '');
+      setCalcDisclaimer(found.disclaimer || '');
+      setCalcButtonText(found.buttonText || '');
+      setCalcPoints(Array.isArray(found.points) ? found.points : []);
+    }
+  };
+
+  const handleSaveContactForm = async () => {
+    if (!isNewContactForm || isSavingContactForm) return;
+    setIsSavingContactForm(true);
+    try {
+      const normalizedPoints = calcPoints.map((p) => p.trim()).filter(Boolean);
+      const res = await fetch('/api/admin/blogs/contact-forms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: calcTitle.trim(),
+          disclaimer: calcDisclaimer.trim(),
+          buttonText: calcButtonText.trim(),
+          points: normalizedPoints,
+        }),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Failed to save contact form');
+      }
+      const data = await res.json();
+      if (Array.isArray(data?.forms)) {
+        setSavedContactForms(data.forms);
+        const saved = data.forms.find(
+          (f: any) => f.title.trim().toLowerCase() === calcTitle.trim().toLowerCase()
+        );
+        if (saved) setSelectedContactFormId(saved.id);
+      }
+      toast.success('Blog contact form saved');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to save contact form');
+    } finally {
+      setIsSavingContactForm(false);
+    }
+  };
 
   // Modal active tab control
-  const [activeTab, setActiveTab] = React.useState<'hero' | 'author' | 'content' | 'conclusion' | 'form'>('hero');
+  const [activeTab, setActiveTab] = React.useState<'hero' | 'author' | 'content' | 'conclusion' | 'form' | 'seo'>('hero');
   const [editingBlogId, setEditingBlogId] = React.useState<string | null>(null);
   const [isFetchingDetail, setIsFetchingDetail] = React.useState(false);
+
+  const [seoForm, setSeoForm] = React.useState({
+    title: '',
+    description: '',
+    ogImage: '',
+    canonicalUrl: '',
+    noIndex: false,
+    ogTitle: '',
+    ogDescription: '',
+    twitterCard: 'summary_large_image',
+    twitterTitle: '',
+    twitterDescription: '',
+    twitterImage: '',
+    headerScripts: '',
+    footerScripts: '',
+    headingH1: '',
+  });
 
   const resetForm = React.useCallback(() => {
     setTitle('');
@@ -1135,6 +1331,8 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
     setAuthorCardName('Saurabh Singh');
     setAuthorCardRole('Managing Director');
     setAuthorCardBio('With over 15 years of experience driving large-scale digital initiatives...');
+    setSelectedAuthorId('');
+    setAssignedAuthorName('');
 
     setContentSegments([]);
     setConclusionParagraphs([]);
@@ -1146,6 +1344,23 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
       'Detailed Timeline Breakdown in 24h',
       'Estimated Cost Range Included'
     ]);
+    setSelectedContactFormId('');
+    setSeoForm({
+      title: '',
+      description: '',
+      ogImage: '',
+      canonicalUrl: '',
+      noIndex: false,
+      ogTitle: '',
+      ogDescription: '',
+      twitterCard: 'summary_large_image',
+      twitterTitle: '',
+      twitterDescription: '',
+      twitterImage: '',
+      headerScripts: '',
+      footerScripts: '',
+      headingH1: '',
+    });
     setStatus('draft');
     setEditingBlogId(null);
     setActiveTab('hero');
@@ -1163,6 +1378,22 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
       setSlug(pageData.slug || '');
       setSlugTouched(true);
       setStatus(pageData.status === 'published' ? 'published' : 'draft');
+      setSeoForm({
+        title: pageData.seo?.title || '',
+        description: pageData.seo?.description || '',
+        ogImage: pageData.seo?.ogImage || '',
+        canonicalUrl: pageData.seo?.canonicalUrl || '',
+        noIndex: pageData.seo?.noIndex || false,
+        ogTitle: pageData.seo?.ogTitle || '',
+        ogDescription: pageData.seo?.ogDescription || '',
+        twitterCard: pageData.seo?.twitterCard || 'summary_large_image',
+        twitterTitle: pageData.seo?.twitterTitle || '',
+        twitterDescription: pageData.seo?.twitterDescription || '',
+        twitterImage: pageData.seo?.twitterImage || '',
+        headerScripts: pageData.seo?.headerScripts || '',
+        footerScripts: pageData.seo?.footerScripts || '',
+        headingH1: pageData.seo?.headingH1 || '',
+      });
 
       const detailSection = pageData.sections?.find((s: any) => s.type === 'blog-detail-block');
       if (detailSection && detailSection.content) {
@@ -1181,6 +1412,8 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
         setAuthorCardName(c.authorCardName || 'Saurabh Singh');
         setAuthorCardRole(c.authorCardRole || 'Managing Director');
         setAuthorCardBio(c.authorCardBio || '');
+        setSelectedAuthorId('');
+        setAssignedAuthorName((c.authorCardName || '').trim().toLowerCase());
 
         setContentSegments(Array.isArray(c.contentSegments) ? c.contentSegments : []);
         setConclusionParagraphs(Array.isArray(c.conclusionParagraphs) ? c.conclusionParagraphs : []);
@@ -1192,6 +1425,7 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
         );
         setCalcButtonText(c.calcButtonText || 'Get Free Estimation');
         setCalcPoints(Array.isArray(c.calcPoints) ? c.calcPoints : []);
+        setSelectedContactFormId('');
       }
 
       setActiveTab('hero');
@@ -1357,7 +1591,7 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
         await fetch(`/api/admin/pages/${editingBlogId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, slug }),
+          body: JSON.stringify({ title, slug, previewThumbnail: heroBgImage || undefined, seo: seoForm }),
         });
 
         const getPageRes = await fetch(`/api/admin/pages/${editingBlogId}`);
@@ -1466,6 +1700,7 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
           templateId,
           pageType: 'standard',
           status: 'draft',
+          previewThumbnail: heroBgImage || undefined,
         }),
       });
 
@@ -1533,6 +1768,13 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
         throw new Error('Failed to save content fields to section');
       }
 
+      // 4b. Save SEO metadata
+      await fetch(`/api/admin/pages/${pageData.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seo: seoForm }),
+      });
+
       // 5. Publish if requested
       if (status === 'published') {
         const publishRes = await fetch(`/api/admin/pages/${pageData.id}/actions`, {
@@ -1563,7 +1805,7 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
 
   return (
     <div className="bg-white rounded-2xl border border-slate-100 p-6 space-y-6 shadow-sm">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="space-y-1">
           <h2 className="font-bold text-slate-900 text-lg flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-[#4B2A63]" />
@@ -1573,16 +1815,36 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
             Create, view, and delete articles nested under this blog listing page.
           </p>
         </div>
-        <Button
-          onClick={() => {
-            resetForm();
-            setShowCreateModal(true);
-          }}
-          className="bg-[#4B2A63] hover:bg-[#3B198F] text-white rounded-full px-6 gap-2 h-10 shadow-sm"
-        >
-          <Plus className="w-4 h-4" />
-          Add Blog Post
-        </Button>
+        <div className="flex items-center gap-3">
+          {!pageId && (
+            <>
+              <Link
+                href="/admin/blogs/authors"
+                className="inline-flex items-center justify-center rounded-full px-5 gap-2 h-10 text-sm font-medium border border-[#4B2A63]/20 text-[#4B2A63] bg-white hover:bg-[#4B2A63]/5 transition-colors"
+              >
+                <User className="w-4 h-4" />
+                Saved Authors
+              </Link>
+              <Link
+                href="/admin/blogs/contact-forms"
+                className="inline-flex items-center justify-center rounded-full px-5 gap-2 h-10 text-sm font-medium border border-[#4B2A63]/20 text-[#4B2A63] bg-white hover:bg-[#4B2A63]/5 transition-colors"
+              >
+                <LayoutGrid className="w-4 h-4" />
+                Saved Contact Forms
+              </Link>
+            </>
+          )}
+          <Button
+            onClick={() => {
+              resetForm();
+              setShowCreateModal(true);
+            }}
+            className="bg-[#4B2A63] hover:bg-[#3B198F] text-white rounded-full px-6 gap-2 h-10 shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Add Blog Post
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -1610,7 +1872,7 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
               </tr>
             </thead>
             <tbody>
-              {blogs.map((blog: any) => (
+              {paginatedBlogs.map((blog: any) => (
                 <tr
                   key={blog.id}
                   className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors text-sm font-medium"
@@ -1683,6 +1945,43 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
               ))}
             </tbody>
           </table>
+
+          {blogs.length > 0 && (
+            <div className="border-t border-slate-100 pt-3 flex items-center justify-between gap-3">
+              <p className="text-[11px] text-slate-500">
+                Showing{' '}
+                <span className="font-medium text-slate-900">
+                  {blogs.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}
+                </span>{' '}
+                to{' '}
+                <span className="font-medium text-slate-900">
+                  {Math.min(currentPage * itemsPerPage, blogs.length)}
+                </span>{' '}
+                of <span className="font-medium text-slate-900">{blogs.length}</span> blogs
+              </p>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  variant="outline"
+                  size="xs"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronLeft className="w-3 h-3 mr-1" /> Previous
+                </Button>
+                <span className="text-[11px] text-slate-600 font-medium px-2">
+                  {currentPage} / {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="xs"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  Next <ChevronRight className="w-3 h-3 ml-1" />
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1694,7 +1993,7 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-3xl w-full max-w-3xl max-h-[85vh] overflow-hidden shadow-2xl border border-slate-100 flex flex-col"
+              className="bg-white rounded-3xl w-full max-w-4xl max-h-[85vh] overflow-hidden shadow-2xl border border-slate-100 flex flex-col"
             >
               {/* Modal Header */}
               <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
@@ -1723,6 +2022,7 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                   { id: 'content', label: '3. Content Segments' },
                   { id: 'conclusion', label: '4. Conclusion' },
                   { id: 'form', label: '5. Blog Contact Form' },
+                  { id: 'seo', label: '6. SEO Settings' },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -1853,11 +2153,36 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                 {/* TAB 2: Author Card */}
                 {activeTab === 'author' && (
                   <div className="space-y-5">
+                    <div className="space-y-1">
+                      <label className="admin-label">Select Saved Author</label>
+                      <CustomDropdown
+                        value={selectedAuthorId}
+                        onChange={handleSelectSavedAuthor}
+                        placeholder="Select saved author or enter new details below"
+                        options={[
+                          { value: '', label: '— Create New Author —' },
+                          ...savedAuthors
+                            .filter(
+                              (a) =>
+                                a.isActive !== false &&
+                                (!editingBlogId || !assignedAuthorName || a.name.trim().toLowerCase() !== assignedAuthorName)
+                            )
+                            .map((a) => ({
+                              value: a.id,
+                              label: a.role ? `${a.name} (${a.role})` : a.name,
+                            })),
+                        ]}
+                      />
+                    </div>
+
                     <MediaField
                       fieldKey="authorCardAvatar"
                       label="Author Image Upload"
                       value={authorCardAvatar}
-                      onChange={setAuthorCardAvatar}
+                      onChange={(val) => {
+                        setAuthorCardAvatar(val);
+                        setSelectedAuthorId('');
+                      }}
                     />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1866,7 +2191,10 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                         <input
                           type="text"
                           value={authorCardName}
-                          onChange={(e) => setAuthorCardName(e.target.value)}
+                          onChange={(e) => {
+                            setAuthorCardName(e.target.value);
+                            setSelectedAuthorId('');
+                          }}
                           placeholder="e.g. Saurabh Singh"
                           className="admin-input font-bold"
                         />
@@ -1877,7 +2205,10 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                         <input
                           type="text"
                           value={authorCardRole}
-                          onChange={(e) => setAuthorCardRole(e.target.value)}
+                          onChange={(e) => {
+                            setAuthorCardRole(e.target.value);
+                            setSelectedAuthorId('');
+                          }}
                           placeholder="e.g. Managing Director"
                           className="admin-input font-medium"
                         />
@@ -1889,10 +2220,29 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                       <textarea
                         rows={3}
                         value={authorCardBio}
-                        onChange={(e) => setAuthorCardBio(e.target.value)}
+                        onChange={(e) => {
+                          setAuthorCardBio(e.target.value);
+                          setSelectedAuthorId('');
+                        }}
                         placeholder="Author biography or short details..."
                         className="admin-input font-medium resize-none"
                       />
+                    </div>
+
+                    <div className="flex justify-end pt-1">
+                      <Button
+                        type="button"
+                        onClick={handleSaveAuthor}
+                        disabled={!isNewAuthor || isSavingAuthor}
+                        className="bg-[#4B2A63] hover:bg-[#3B198F] text-white rounded-full px-5 gap-2 text-xs h-9 disabled:opacity-50"
+                      >
+                        {isSavingAuthor ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Save className="w-3.5 h-3.5" />
+                        )}
+                        {isSavingAuthor ? 'Saving Author...' : 'Save Author'}
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -1900,10 +2250,9 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                 {/* TAB 3: Content Segments (Dynamic & Unsequenced) */}
                 {activeTab === 'content' && (
                   <div className="space-y-6">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div className="sticky -top-6 z-10 bg-white pt-4 pb-3 flex flex-col gap-3 border-b border-slate-100">
                       <div>
                         <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Dynamic Content Segments</h4>
-                        <p className="text-[11px] text-slate-400">Add Key Takeaways, Items, Cards (50 char limit), or Tables in any order.</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <Button
@@ -2145,19 +2494,13 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                                   />
                                 </div>
                                 <div className="space-y-1">
-                                  <div className="flex items-center justify-between">
-                                    <label className="admin-label">Description (200 Char Limit)</label>
-                                    <span className={cn('text-[10px] font-mono', (card.description?.length || 0) > 200 ? 'text-rose-600 font-bold' : 'text-slate-400')}>
-                                      {card.description?.length || 0}/200
-                                    </span>
-                                  </div>
+                                  <label className="admin-label">Description</label>
                                   <input
                                     type="text"
-                                    maxLength={200}
                                     value={card.description || ''}
                                     onChange={(e) => {
                                       const copy = [...contentSegments];
-                                      copy[sIdx].cards[cIdx].description = e.target.value.slice(0, 200);
+                                      copy[sIdx].cards[cIdx].description = e.target.value;
                                       setContentSegments(copy);
                                     }}
                                     className="admin-input text-xs"
@@ -2334,11 +2677,32 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                       </h4>
 
                       <div className="space-y-1">
+                        <label className="admin-label">Select Saved Contact Form</label>
+                        <CustomDropdown
+                          value={selectedContactFormId}
+                          onChange={handleSelectSavedContactForm}
+                          placeholder="Select saved contact form or enter new details below"
+                          options={[
+                            { value: '', label: '— Create New Contact Form —' },
+                            ...savedContactForms
+                              .filter((f) => f.isActive !== false)
+                              .map((f) => ({
+                                value: f.id,
+                                label: f.title,
+                              })),
+                          ]}
+                        />
+                      </div>
+
+                      <div className="space-y-1">
                         <label className="admin-label">Form Heading</label>
                         <input
                           type="text"
                           value={calcTitle}
-                          onChange={(e) => setCalcTitle(e.target.value)}
+                          onChange={(e) => {
+                            setCalcTitle(e.target.value);
+                            setSelectedContactFormId('');
+                          }}
                           placeholder="e.g. Calculate your app development timeline!"
                           className="admin-input font-bold"
                         />
@@ -2349,7 +2713,10 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                         <textarea
                           rows={3}
                           value={calcDisclaimer}
-                          onChange={(e) => setCalcDisclaimer(e.target.value)}
+                          onChange={(e) => {
+                            setCalcDisclaimer(e.target.value);
+                            setSelectedContactFormId('');
+                          }}
                           placeholder="Agreement / consent text shown next to the checkbox..."
                           className="admin-input font-medium text-xs resize-y"
                         />
@@ -2360,7 +2727,10 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                         <input
                           type="text"
                           value={calcButtonText}
-                          onChange={(e) => setCalcButtonText(e.target.value)}
+                          onChange={(e) => {
+                            setCalcButtonText(e.target.value);
+                            setSelectedContactFormId('');
+                          }}
                           placeholder="e.g. Get Free Estimation"
                           className="admin-input font-medium"
                         />
@@ -2371,7 +2741,10 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                           <label className="admin-label">Form Points</label>
                           <button
                             type="button"
-                            onClick={() => setCalcPoints(prev => [...prev, 'New feature point'])}
+                            onClick={() => {
+                              setCalcPoints(prev => [...prev, 'New feature point']);
+                              setSelectedContactFormId('');
+                            }}
                             className="text-xs font-bold text-[#4B2A63] hover:underline"
                           >
                             + Add Points Button
@@ -2386,12 +2759,16 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                                 const copy = [...calcPoints];
                                 copy[pIdx] = e.target.value;
                                 setCalcPoints(copy);
+                                setSelectedContactFormId('');
                               }}
                               className="admin-input text-xs"
                             />
                             <button
                               type="button"
-                              onClick={() => setCalcPoints(prev => prev.filter((_, i) => i !== pIdx))}
+                              onClick={() => {
+                                setCalcPoints(prev => prev.filter((_, i) => i !== pIdx));
+                                setSelectedContactFormId('');
+                              }}
                               className="text-rose-500 p-1"
                             >
                               ✕
@@ -2399,6 +2776,187 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                           </div>
                         ))}
                       </div>
+
+                      <div className="flex justify-end pt-1">
+                        <Button
+                          type="button"
+                          onClick={handleSaveContactForm}
+                          disabled={!isNewContactForm || isSavingContactForm}
+                          className="bg-[#4B2A63] hover:bg-[#3B198F] text-white rounded-full px-5 gap-2 text-xs h-9 disabled:opacity-50"
+                        >
+                          {isSavingContactForm ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Save className="w-3.5 h-3.5" />
+                          )}
+                          {isSavingContactForm ? 'Saving Form...' : 'Save Contact Form'}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB 6: SEO Settings */}
+                {activeTab === 'seo' && (
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <label className="admin-label">Meta Title</label>
+                      <input
+                        placeholder="Meta title"
+                        value={seoForm.title}
+                        onChange={(e) => setSeoForm({ ...seoForm, title: e.target.value })}
+                        className="admin-input"
+                      />
+                      {seoForm.title && (
+                        <p
+                          className={cn(
+                            'text-[10px]',
+                            seoForm.title.length > 60 ? 'text-rose-500' : 'text-slate-400'
+                          )}
+                        >
+                          {seoForm.title.length}/60 characters
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">Meta Description</label>
+                      <textarea
+                        placeholder="Meta description"
+                        value={seoForm.description}
+                        onChange={(e) => setSeoForm({ ...seoForm, description: e.target.value })}
+                        className="admin-input min-h-[100px] resize-y"
+                      />
+                      {seoForm.description && (
+                        <p
+                          className={cn(
+                            'text-[10px]',
+                            seoForm.description.length > 160 ? 'text-rose-500' : 'text-slate-400'
+                          )}
+                        >
+                          {seoForm.description.length}/160 characters
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">OG Image</label>
+                      <MediaField
+                        fieldKey="blog-seo-og-image"
+                        value={seoForm.ogImage}
+                        onChange={(val) => setSeoForm({ ...seoForm, ogImage: val })}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">Canonical URL</label>
+                      <input
+                        placeholder="Canonical URL"
+                        value={seoForm.canonicalUrl}
+                        onChange={(e) => setSeoForm({ ...seoForm, canonicalUrl: e.target.value })}
+                        className="admin-input"
+                      />
+                    </div>
+                    <label className="flex items-center justify-between py-2 cursor-pointer">
+                      <span className="text-sm font-medium text-slate-600">
+                        No index (hide from search engines)
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={seoForm.noIndex}
+                        onClick={() => setSeoForm({ ...seoForm, noIndex: !seoForm.noIndex })}
+                        className={cn(
+                          'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors',
+                          seoForm.noIndex ? 'bg-[#4B2A63]' : 'bg-slate-200'
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            'pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-lg transition-transform',
+                            seoForm.noIndex ? 'translate-x-5' : 'translate-x-0'
+                          )}
+                        />
+                      </button>
+                    </label>
+                    <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                      <label className="admin-label">Page H1 (optional)</label>
+                      <input
+                        placeholder="Overrides default page heading when used by templates"
+                        value={seoForm.headingH1}
+                        onChange={(e) => setSeoForm({ ...seoForm, headingH1: e.target.value })}
+                        className="admin-input"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">OG Title</label>
+                      <input
+                        placeholder="Defaults to meta title"
+                        value={seoForm.ogTitle}
+                        onChange={(e) => setSeoForm({ ...seoForm, ogTitle: e.target.value })}
+                        className="admin-input"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">OG Description</label>
+                      <textarea
+                        placeholder="Defaults to meta description"
+                        value={seoForm.ogDescription}
+                        onChange={(e) => setSeoForm({ ...seoForm, ogDescription: e.target.value })}
+                        className="admin-input min-h-[80px] resize-y"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">Twitter Card</label>
+                      <select
+                        value={seoForm.twitterCard}
+                        onChange={(e) => setSeoForm({ ...seoForm, twitterCard: e.target.value })}
+                        className="admin-input"
+                      >
+                        <option value="summary_large_image">summary_large_image</option>
+                        <option value="summary">summary</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">Twitter Title</label>
+                      <input
+                        placeholder="Defaults to OG/meta title"
+                        value={seoForm.twitterTitle}
+                        onChange={(e) => setSeoForm({ ...seoForm, twitterTitle: e.target.value })}
+                        className="admin-input"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">Twitter Description</label>
+                      <textarea
+                        placeholder="Defaults to OG/meta description"
+                        value={seoForm.twitterDescription}
+                        onChange={(e) => setSeoForm({ ...seoForm, twitterDescription: e.target.value })}
+                        className="admin-input min-h-[80px] resize-y"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">Twitter Image</label>
+                      <MediaField
+                        fieldKey="blog-seo-twitter-image"
+                        value={seoForm.twitterImage}
+                        onChange={(val) => setSeoForm({ ...seoForm, twitterImage: val })}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">Page Header Scripts</label>
+                      <textarea
+                        placeholder="Optional JS for this page only (afterInteractive)"
+                        value={seoForm.headerScripts}
+                        onChange={(e) => setSeoForm({ ...seoForm, headerScripts: e.target.value })}
+                        className="admin-input min-h-[80px] font-mono text-xs resize-y"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="admin-label">Page Footer Scripts</label>
+                      <textarea
+                        placeholder="Optional JS for this page only (lazyOnload)"
+                        value={seoForm.footerScripts}
+                        onChange={(e) => setSeoForm({ ...seoForm, footerScripts: e.target.value })}
+                        className="admin-input min-h-[80px] font-mono text-xs resize-y"
+                      />
                     </div>
                   </div>
                 )}

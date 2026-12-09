@@ -26,6 +26,7 @@ export interface PageTreeNode {
   pageType: string | null;
   categoryId: string | null;
   templateId: string | null;
+  previewThumbnail?: string | null;
   updatedAt: Date;
   children?: PageTreeNode[];
 }
