@@ -2420,9 +2420,18 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                                     <button
                                       type="button"
                                       onClick={() => {
-                                        const copy = [...contentSegments];
-                                        copy[sIdx].items[iIdx].descriptions = [...(copy[sIdx].items[iIdx].descriptions || []), ''];
-                                        setContentSegments(copy);
+                                        setContentSegments((prev) =>
+                                          prev.map((segItem, segIdx) => {
+                                            if (segIdx !== sIdx) return segItem;
+                                            const items = [...(segItem.items || [])];
+                                            const targetItem = items[iIdx] || {};
+                                            items[iIdx] = {
+                                              ...targetItem,
+                                              descriptions: [...(targetItem.descriptions || []), ''],
+                                            };
+                                            return { ...segItem, items };
+                                          })
+                                        );
                                       }}
                                       className="text-[11px] font-bold text-[#4B2A63] hover:underline"
                                     >
@@ -2437,18 +2446,35 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                                           label={`Description ${dIdx + 1}`}
                                           value={desc || ''}
                                           onChange={(val) => {
-                                            const copy = [...contentSegments];
-                                            copy[sIdx].items[iIdx].descriptions[dIdx] = val;
-                                            setContentSegments(copy);
+                                            setContentSegments((prev) =>
+                                              prev.map((segItem, segIdx) => {
+                                                if (segIdx !== sIdx) return segItem;
+                                                const items = [...(segItem.items || [])];
+                                                const targetItem = items[iIdx] || {};
+                                                const descriptions = [...(targetItem.descriptions || [])];
+                                                descriptions[dIdx] = val;
+                                                items[iIdx] = { ...targetItem, descriptions };
+                                                return { ...segItem, items };
+                                              })
+                                            );
                                           }}
                                         />
                                       </div>
                                       <button
                                         type="button"
                                         onClick={() => {
-                                          const copy = [...contentSegments];
-                                          copy[sIdx].items[iIdx].descriptions = copy[sIdx].items[iIdx].descriptions.filter((_: any, i: number) => i !== dIdx);
-                                          setContentSegments(copy);
+                                          setContentSegments((prev) =>
+                                            prev.map((segItem, segIdx) => {
+                                              if (segIdx !== sIdx) return segItem;
+                                              const items = [...(segItem.items || [])];
+                                              const targetItem = items[iIdx] || {};
+                                              const descriptions = (targetItem.descriptions || []).filter(
+                                                (_: any, i: number) => i !== dIdx
+                                              );
+                                              items[iIdx] = { ...targetItem, descriptions };
+                                              return { ...segItem, items };
+                                            })
+                                          );
                                         }}
                                         className="text-rose-500 p-1 mt-7 cursor-pointer"
                                       >

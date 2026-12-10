@@ -82,6 +82,21 @@ function hasVisibleCmsText(value?: string | null): boolean {
   return text.length > 0;
 }
 
+function stripHtmlToText(value?: string | null): string {
+  if (!value || typeof value !== 'string') return '';
+  return value
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export interface BlogDetailContent {
   // Hero & Basic Details
   heroBgImage?: string;
@@ -308,13 +323,29 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
     const items: Array<{ id: string; label: string }> = [];
     segments.forEach((seg, idx) => {
       const segId = seg.id || `segment-${seg.type}-${idx}`;
-      let label = seg.tocTitle;
-      if (!label) {
-        if (seg.type === 'key-takeaways') label = seg.title || 'Key takeaways';
-        else if (seg.type === 'items') label = seg.items?.[0]?.title || 'Featured Content';
-        else if (seg.type === 'cards') label = 'Benefits';
-        else if (seg.type === 'table') label = seg.column1Title || 'Timeline Table';
+      const explicitTocTitle = stripHtmlToText(seg.tocTitle);
+      if (explicitTocTitle) {
+        items.push({ id: segId, label: explicitTocTitle });
+        return;
       }
+      if (seg.type === 'items') {
+        const titledItems = (seg.items || [])
+          .map((item, origIdx) => ({
+            id: `${segId}-item-${origIdx}`,
+            label: stripHtmlToText(item.title),
+          }))
+          .filter((entry) => Boolean(entry.label));
+        if (titledItems.length > 0) {
+          items.push(...titledItems);
+        } else {
+          items.push({ id: segId, label: 'Featured Content' });
+        }
+        return;
+      }
+      let label = '';
+      if (seg.type === 'key-takeaways') label = stripHtmlToText(seg.title) || 'Key takeaways';
+      else if (seg.type === 'cards') label = 'Benefits';
+      else if (seg.type === 'table') label = stripHtmlToText(seg.column1Title) || 'Timeline Table';
       items.push({ id: segId, label: label || `Section ${idx + 1}` });
     });
 
@@ -506,9 +537,9 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
 
           {/* LEFT SIDEBAR: Dynamic Auto-Scrolling TOC (Desktop Only) */}
           <aside className="lg:col-span-3 space-y-8 sticky top-24 hidden lg:block">
-            <div className="relative pl-4 border-l-2 border-slate-100 space-y-4">
-              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">In this article</div>
-              <ul className="space-y-3 text-xs sm:text-sm font-medium text-slate-500">
+            <div className="relative pl-4 border-l-2 border-slate-100 space-y-2.5">
+              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">In this article</div>
+              <ul className="space-y-1.5 text-xs sm:text-sm font-medium text-slate-500">
                 {tocItems.map((item) => {
                   const isActive = activeToc === item.id;
                   return (
@@ -565,7 +596,7 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
           </aside>
 
           {/* CENTER: Main Dynamic Segments */}
-          <main className="lg:col-span-6 space-y-12">
+          <main className="lg:col-span-6 space-y-12 blog-article-content">
             {segments.map((seg, sIdx) => {
               const segId = seg.id || `segment-${seg.type}-${sIdx}`;
 
@@ -620,11 +651,11 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
 
               if (seg.type === 'items') {
                 const visibleItems = (seg.items || [])
-                  .map((item) => {
+                  .map((item, origIdx) => {
                     const title = hasVisibleCmsText(item.title) ? item.title : '';
                     const descriptions = (item.descriptions || []).filter(hasVisibleCmsText);
                     const image = safeImageUrl(item.image);
-                    return { title, descriptions, image };
+                    return { title, descriptions, image, origIdx };
                   })
                   .filter((item) => item.title || item.descriptions.length > 0 || item.image);
 
@@ -632,8 +663,8 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
 
                 return (
                   <div key={segId} id={segId} className="scroll-mt-28 space-y-10">
-                    {visibleItems.map((item, iIdx) => (
-                      <div key={iIdx} className="space-y-6">
+                    {visibleItems.map((item) => (
+                      <div key={item.origIdx} id={`${segId}-item-${item.origIdx}`} className="scroll-mt-28 space-y-6">
                         {item.title ? (
                           <FormattedText
                             content={item.title}
