@@ -282,6 +282,32 @@ section h2 {
   line-height: inherit !important;
 }
 
+/* Blog Detail Article Content: Standardise H1 (20px), H2 (18px), H3 (14px), H4 (18px) */
+.blog-article-content h1 {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+
+.blog-article-content h2,
+.blog-article-content h4 {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+
+.blog-article-content h3 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+}
+
+.blog-article-content p,
+.blog-article-content .formatted-text-content p {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+}
+
 .formatted-text-content.quality-title-colored *,
 .formatted-text-content.ass-process-title-colored *,
 .formatted-text-content.aom-solutions-title-colored *,

@@ -54,10 +54,29 @@ export class PageAdminRepository {
         pageType: true,
         categoryId: true,
         templateId: true,
+        previewThumbnail: true,
         updatedAt: true,
       },
+      with: {
+        sections: {
+          where: eq(pageSections.type, 'blog-detail-block'),
+          columns: { content: true },
+        },
+      },
     });
-    return buildPageTree(all) as PageTreeNode[];
+    const normalized = all.map(({ sections, ...p }) => {
+      const content = (sections[0]?.content as Record<string, any> | undefined) ?? undefined;
+      return {
+        ...p,
+        previewThumbnail:
+          p.previewThumbnail ||
+          content?.heroBgImage ||
+          content?.image ||
+          content?.featuredImage ||
+          null,
+      };
+    });
+    return buildPageTree(normalized) as PageTreeNode[];
   }
 
   private fetchPageWithRelations(whereClause: any) {

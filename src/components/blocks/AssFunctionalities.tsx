@@ -32,6 +32,36 @@ export function AssFunctionalities({ content }: { content?: AssFunctionalitiesCo
   ];
   const image = content?.image || '/App-After Sales Service/Frame 296.png';
 
+  const defaultBadgeIcon = '/App-After Sales Service/Frame.png';
+  const defaultItemIcon = '/App-After Sales Service/layer.png';
+
+  const renderIcon = (src: string, size: number, isDefault: boolean) =>
+    isDefault ? (
+      <span
+        aria-hidden="true"
+        className="inline-block shrink-0 bg-[#0f172a]"
+        style={{
+          width: size,
+          height: size,
+          WebkitMaskImage: `url("${encodeURI(src)}")`,
+          maskImage: `url("${encodeURI(src)}")`,
+          WebkitMaskSize: 'contain',
+          maskSize: 'contain',
+          WebkitMaskRepeat: 'no-repeat',
+          maskRepeat: 'no-repeat',
+          WebkitMaskPosition: 'center',
+          maskPosition: 'center',
+        }}
+      />
+    ) : (
+      <span
+        className="relative inline-block shrink-0"
+        style={{ width: size, height: size }}
+      >
+        <Image src={src} alt="" fill className="object-contain" />
+      </span>
+    );
+
   return (
     <section className="p-14 px-6 bg-[#f4f6f8]">
       <div className="container mx-auto max-w-7xl">
@@ -41,10 +71,8 @@ export function AssFunctionalities({ content }: { content?: AssFunctionalitiesCo
           <div className="lg:w-1/2 w-full">
             {/* Badge */}
             {badgeText && (
-              <div className="inline-flex items-center gap-2 bg-[#002b6c] px-4 py-2 rounded-full text-white mb-2">
-                {badgeIcon && (
-                  <Image src={badgeIcon} alt="" width={16} height={16} className="object-contain invert brightness-0" />
-                )}
+              <div className="inline-flex items-center gap-2 bg-[#e9edf3] px-4 py-2 rounded-full text-[#0f172a] mb-2">
+                {badgeIcon && renderIcon(badgeIcon, 24, !content?.badgeIcon || badgeIcon === defaultBadgeIcon)}
                 <span className="text-xs font-semibold tracking-wider">
                   {badgeText}
                 </span>
@@ -61,11 +89,41 @@ export function AssFunctionalities({ content }: { content?: AssFunctionalitiesCo
             <div className="space-y-2">
               {items.map((item: any, idx: number) => {
                 const itemText = item?.text || item?.title || item?.description || '';
-                return (
+                const defaultBadgeIcon = '/App-After Sales Service/Frame.png';
+  const defaultItemIcon = '/App-After Sales Service/layer.png';
+
+  const renderIcon = (src: string, size: number, isDefault: boolean) =>
+    isDefault ? (
+      <span
+        aria-hidden="true"
+        className="inline-block shrink-0 bg-[#0f172a]"
+        style={{
+          width: size,
+          height: size,
+          WebkitMaskImage: `url("${encodeURI(src)}")`,
+          maskImage: `url("${encodeURI(src)}")`,
+          WebkitMaskSize: 'contain',
+          maskSize: 'contain',
+          WebkitMaskRepeat: 'no-repeat',
+          maskRepeat: 'no-repeat',
+          WebkitMaskPosition: 'center',
+          maskPosition: 'center',
+        }}
+      />
+    ) : (
+      <span
+        className="relative inline-block shrink-0"
+        style={{ width: size, height: size }}
+      >
+        <Image src={src} alt="" fill className="object-contain" />
+      </span>
+    );
+
+  return (
                   <div key={idx} className="flex items-center gap-4 bg-[#ffffff] rounded-2xl p-3 shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-slate-100 transition-all hover:shadow-md hover:border-slate-200">
                     {item?.icon && (
-                      <div className="w-10 h-10 rounded-full bg-[#002b6c] flex items-center justify-center shrink-0">
-                        <Image src={item.icon} alt="" width={18} height={18} className="object-contain invert brightness-0" />
+                      <div className="w-10 h-10 rounded-full bg-[#e9edf3] flex items-center justify-center shrink-0">
+                        {renderIcon(item.icon, 18, item.icon === defaultItemIcon)}
                       </div>
                     )}
                     <span className="text-[15px] font-semibold text-slate-800">{itemText}</span>

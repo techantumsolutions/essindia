@@ -193,7 +193,7 @@ export function BlogListSection({ content }: BlogListSectionProps) {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6 }}
-            className="px-6 py-1.5 rounded-full bg-white text-[#0A2E2A] text-xs font-bold shadow-md uppercase tracking-wider border border-slate-100"
+            className="mb-5 px-6 py-1.5 rounded-full bg-white text-[#0A2E2A] text-xs font-bold shadow-md uppercase tracking-wider border border-slate-100"
             style={{
               ...(badgeBgColor ? { backgroundColor: badgeBgColor } : {}),
               ...(badgeTextColor ? { color: badgeTextColor } : {}),
@@ -225,7 +225,7 @@ export function BlogListSection({ content }: BlogListSectionProps) {
           <FormattedText
             content={subheading}
             className={cn(
-              'text-sm max-w-2xl font-light leading-relaxed mb-4',
+              'text-base md:text-lg max-w-2xl font-light leading-relaxed mb-4',
               !subheadingTextColor && 'text-slate-200/90'
             )}
             style={subheadingTextColor ? { color: subheadingTextColor } : undefined}

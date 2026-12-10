@@ -77,6 +77,8 @@ function ToolbarButton({
 
 export function RichTextField({ fieldKey, label, value, onChange, placeholder, maxLength, enableLineSpacing = false }: RichTextFieldProps) {
   const isHtml = value.includes('<') && value.includes('>');
+  const onChangeRef = React.useRef(onChange);
+  onChangeRef.current = onChange;
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -100,9 +102,9 @@ export function RichTextField({ fieldKey, label, value, onChange, placeholder, m
     onUpdate: ({ editor: ed }) => {
       const html = ed.getHTML();
       if (html === '<p></p>' || html === '') {
-        onChange('');
+        onChangeRef.current('');
       } else {
-        onChange(html);
+        onChangeRef.current(html);
       }
     },
     editorProps: {
