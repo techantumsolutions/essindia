@@ -4,6 +4,7 @@ import { ensureChatTables } from '@/lib/db/ensure-chat-tables';
 import { chatConversations, chatMessages } from '@/lib/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { getAdminSessionServer } from '@/lib/auth/session';
+import { getChatAutoMessages } from '@/lib/chat/auto-messages';
 
 export async function GET() {
   try {
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
     `;
 
     // Initial greeting message from System/Bot
-    const initialGreeting = 'Hello! Welcome to ESS India. May I please know your name?';
+    const { welcomeMessage: initialGreeting } = await getChatAutoMessages();
     await client`
       INSERT INTO "chat_messages" ("id", "conversation_id", "sender_type", "sender_name", "message")
       VALUES (${msgId}, ${convId}, 'bot', 'ESS Assistant', ${initialGreeting});

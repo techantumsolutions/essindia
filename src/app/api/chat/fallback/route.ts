@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { chatConversations, chatMessages } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
+import { getChatAutoMessages } from '@/lib/chat/auto-messages';
+import { isUnavailabilityBotMessage } from '@/lib/chat/auto-message-defaults';
 
 export async function POST(request: Request) {
   try {
@@ -21,10 +23,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ triggered: false, reason: 'Agent already joined or conversation resolved' });
     }
 
+    const { welcomeMessage, unavailabilityMessage } = await getChatAutoMessages();
+
     // Check if bot fallback message was already sent
     const existingMessages = await db.select().from(chatMessages).where(eq(chatMessages.conversationId, conversationId));
     const fallbackAlreadySent = existingMessages.some(
-      m => m.senderType === 'bot' && m.message.toLowerCase().includes('our team is busy right now')
+      m =>
+        m.senderType === 'bot' &&
+        m.message !== welcomeMessage &&
+        isUnavailabilityBotMessage(m.message, unavailabilityMessage)
     );
 
     if (fallbackAlreadySent) {
@@ -32,7 +39,7 @@ export async function POST(request: Request) {
     }
 
     // Insert 20s AI Bot response
-    const fallbackText = "Our team is busy right now. Please provide your email and mobile number, our team will get back to you soon.";
+    const fallbackText = unavailabilityMessage;
     const [botMsg] = await db.insert(chatMessages).values({
       id: crypto.randomUUID(),
       conversationId,

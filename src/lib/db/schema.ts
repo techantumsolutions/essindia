@@ -617,4 +617,13 @@ export const chatNotificationSettings = pgTable('chat_notification_settings', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
+/** Admin-editable welcome and unavailability messages sent automatically in website chat. */
+export const chatAutoMessages = pgTable('chat_auto_messages', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  welcomeMessage: text('welcome_message').notNull(),
+  unavailabilityMessage: text('unavailability_message').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
 

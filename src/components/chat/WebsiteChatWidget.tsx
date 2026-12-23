@@ -8,6 +8,10 @@ import { PhoneField } from '@/components/ui/PhoneField';
 import { validateAndFormatPhone } from '@/lib/phone-validation';
 import { DEFAULT_PHONE_COUNTRY } from '@/lib/dial-codes';
 import { submitErrorMessage, validateEmail, validateName } from '@/lib/form-validation';
+import {
+  DEFAULT_UNAVAILABILITY_MESSAGE,
+  isLeadPromptBotMessage,
+} from '@/lib/chat/auto-message-defaults';
 
 import { usePathname } from 'next/navigation';
 import { io, Socket } from 'socket.io-client';
@@ -82,6 +86,10 @@ export function WebsiteChatWidget() {
         if (res.ok && contentType.includes('application/json')) {
           const data = await res.json();
           setMessages(data.messages || []);
+          const currentUnavailability =
+            typeof data.autoMessages?.unavailabilityMessage === 'string' && data.autoMessages.unavailabilityMessage.trim()
+              ? data.autoMessages.unavailabilityMessage.trim()
+              : DEFAULT_UNAVAILABILITY_MESSAGE;
 
           // Turn off typing indicator and clear fallback timer if agent responded
           const hasAgentResponded = data.messages?.some(
@@ -102,7 +110,7 @@ export function WebsiteChatWidget() {
 
           // Check if bot asked for contact details
           const botAskedLead = data.messages?.some(
-            (m: any) => m.senderType === 'bot' && (m.message.toLowerCase().includes('provide your email') || m.message.toLowerCase().includes('busy right now'))
+            (m: any) => m.senderType === 'bot' && isLeadPromptBotMessage(m.message, currentUnavailability)
           );
           const leadAlreadySubmitted = data.messages?.some(
             (m: any) => m.senderType === 'bot' && m.message.includes('received your contact details')

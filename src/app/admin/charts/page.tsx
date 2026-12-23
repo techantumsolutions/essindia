@@ -24,11 +24,16 @@ import {
   CheckCheck,
   ShieldAlert,
   User,
-  X
+  X,
+  Pencil
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn, formatChatTime } from '@/lib/utils';
 import { toast } from 'sonner';
+import {
+  DEFAULT_UNAVAILABILITY_MESSAGE,
+  DEFAULT_WELCOME_MESSAGE,
+} from '@/lib/chat/auto-message-defaults';
 
 interface ChatConversation {
   id: string;
@@ -68,6 +73,11 @@ export default function AgentChartsPage() {
   const [alertEmails, setAlertEmails] = useState<string[] | null>(null);
   const [alertDraft, setAlertDraft] = useState('');
   const [isSavingAlerts, setIsSavingAlerts] = useState(false);
+  const [canEditAutoMessages, setCanEditAutoMessages] = useState(false);
+  const [isAutoMessagesOpen, setIsAutoMessagesOpen] = useState(false);
+  const [welcomeDraft, setWelcomeDraft] = useState(DEFAULT_WELCOME_MESSAGE);
+  const [unavailabilityDraft, setUnavailabilityDraft] = useState(DEFAULT_UNAVAILABILITY_MESSAGE);
+  const [isSavingAutoMessages, setIsSavingAutoMessages] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const socketRef = useRef<Socket | null>(null);
@@ -148,6 +158,20 @@ export default function AgentChartsPage() {
         if (data && Array.isArray(data.emails)) setAlertEmails(data.emails);
       })
       .catch(() => {});
+
+    fetch('/api/admin/chat/auto-messages')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setCanEditAutoMessages(true);
+        if (typeof data.welcomeMessage === 'string' && data.welcomeMessage.trim()) {
+          setWelcomeDraft(data.welcomeMessage);
+        }
+        if (typeof data.unavailabilityMessage === 'string' && data.unavailabilityMessage.trim()) {
+          setUnavailabilityDraft(data.unavailabilityMessage);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const saveAlertEmails = async (next: string[]) => {
@@ -169,6 +193,54 @@ export default function AgentChartsPage() {
       toast.error('Could not save notification emails');
     } finally {
       setIsSavingAlerts(false);
+    }
+  };
+
+  const openAutoMessagesModal = async () => {
+    try {
+      const res = await fetch('/api/admin/chat/auto-messages');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || 'Could not load default messages');
+        return;
+      }
+      setWelcomeDraft(data.welcomeMessage || DEFAULT_WELCOME_MESSAGE);
+      setUnavailabilityDraft(data.unavailabilityMessage || DEFAULT_UNAVAILABILITY_MESSAGE);
+      setIsAutoMessagesOpen(true);
+    } catch {
+      toast.error('Could not load default messages');
+    }
+  };
+
+  const saveAutoMessages = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const welcomeMessage = welcomeDraft.trim();
+    const unavailabilityMessage = unavailabilityDraft.trim();
+    if (!welcomeMessage || !unavailabilityMessage) {
+      toast.error('Enter both the welcome message and the unavailability message');
+      return;
+    }
+
+    setIsSavingAutoMessages(true);
+    try {
+      const res = await fetch('/api/admin/chat/auto-messages', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ welcomeMessage, unavailabilityMessage }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || 'Could not save default messages');
+        return;
+      }
+      setWelcomeDraft(data.welcomeMessage || welcomeMessage);
+      setUnavailabilityDraft(data.unavailabilityMessage || unavailabilityMessage);
+      setIsAutoMessagesOpen(false);
+      toast.success('Default chat messages saved');
+    } catch {
+      toast.error('Could not save default messages');
+    } finally {
+      setIsSavingAutoMessages(false);
     }
   };
 
@@ -251,6 +323,17 @@ export default function AgentChartsPage() {
 
   return (
     <div className="h-[calc(100vh-70px)] bg-[#F8FAFC] p-2 md:p-4 overflow-hidden flex flex-col gap-2">
+      {canEditAutoMessages && (
+        <div className="flex justify-end shrink-0">
+          <button
+            type="button"
+            onClick={openAutoMessagesModal}
+            className="px-3.5 py-2 bg-white border border-slate-200 text-[#4B2A63] font-bold text-xs rounded-xl hover:bg-purple-50 transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer"
+          >
+            <Pencil className="w-3.5 h-3.5" /> Edit default messages
+          </button>
+        </div>
+      )}
       {alertEmails && (
         <div className="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 shrink-0">
           <div className="flex flex-col lg:flex-row lg:items-center gap-3">
@@ -511,6 +594,71 @@ export default function AgentChartsPage() {
           )}
         </div>
       </div>
+
+      {isAutoMessagesOpen && (
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="px-5 py-4 bg-[#4B2A63] flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-bold text-white">Edit default messages</h2>
+                <p className="text-[11px] text-white/75 mt-0.5">These messages are sent automatically in website chat.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAutoMessagesOpen(false)}
+                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={saveAutoMessages} className="p-5 space-y-4">
+              <div>
+                <label htmlFor="welcome-message" className="text-xs font-bold text-slate-800 block mb-1.5">
+                  Welcome message
+                </label>
+                <textarea
+                  id="welcome-message"
+                  value={welcomeDraft}
+                  onChange={(e) => setWelcomeDraft(e.target.value)}
+                  rows={3}
+                  maxLength={1000}
+                  className="w-full px-3 py-2.5 bg-slate-100 border-none rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#4B2A63] resize-y"
+                />
+              </div>
+              <div>
+                <label htmlFor="unavailability-message" className="text-xs font-bold text-slate-800 block mb-1.5">
+                  Unavailability message
+                </label>
+                <textarea
+                  id="unavailability-message"
+                  value={unavailabilityDraft}
+                  onChange={(e) => setUnavailabilityDraft(e.target.value)}
+                  rows={3}
+                  maxLength={1000}
+                  className="w-full px-3 py-2.5 bg-slate-100 border-none rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#4B2A63] resize-y"
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsAutoMessagesOpen(false)}
+                  className="px-3.5 py-2 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingAutoMessages || !welcomeDraft.trim() || !unavailabilityDraft.trim()}
+                  className="px-3.5 py-2 bg-[#4B2A63] text-white font-bold text-xs rounded-xl hover:bg-[#3b204e] disabled:opacity-50"
+                >
+                  {isSavingAutoMessages ? 'Saving...' : 'Save messages'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { ensureChatTables } from '@/lib/db/ensure-chat-tables';
 import { getAdminSessionServer } from '@/lib/auth/session';
 import { sendEmail } from '@/lib/email';
 import { absoluteUrl } from '@/lib/seo/site-url';
+import { getChatAutoMessages } from '@/lib/chat/auto-messages';
 
 export async function GET(request: Request) {
   try {
@@ -24,7 +25,8 @@ export async function GET(request: Request) {
       ORDER BY "created_at" ASC;
     `;
 
-    return NextResponse.json({ messages });
+    const autoMessages = await getChatAutoMessages();
+    return NextResponse.json({ messages, autoMessages });
   } catch (error: any) {
     console.error('Error fetching messages:', error);
     return NextResponse.json({ error: error.message || 'Failed to fetch messages' }, { status: 500 });
