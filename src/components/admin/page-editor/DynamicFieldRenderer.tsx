@@ -132,6 +132,20 @@ export function DynamicFieldRenderer({
       );
 
     case 'boolean':
+      if (fieldKey === 'phoneRequired' || fieldKey.endsWith('PhoneRequired')) {
+        const checked = value !== false;
+        return (
+          <label className="flex items-center gap-2 py-1 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => onChange(keyPath, e.target.checked)}
+              className="w-4 h-4 rounded border-slate-300 text-[#4B2A63] focus:ring-[#4B2A63] cursor-pointer"
+            />
+            <span className="text-sm font-medium text-slate-700">{fieldLabel}</span>
+          </label>
+        );
+      }
       return (
         <ToggleSwitch
           fieldKey={fieldKey}
@@ -657,13 +671,24 @@ function ObjectField({
   if (showPdf && !('pdfUrl' in mergedValue)) {
     mergedValue['pdfUrl'] = '';
   }
+  const showPhoneRequired = mergedValue['formType'] === 'contact' || mergedValue['formType'] === 'cta';
+  if (showPhoneRequired && !('phoneRequired' in mergedValue)) {
+    mergedValue['phoneRequired'] = true;
+  }
+  Object.keys(mergedValue).forEach((key) => {
+    if (!key.endsWith('FormType')) return;
+    const formValue = mergedValue[key];
+    if (formValue !== 'contact' && formValue !== 'cta') return;
+    const phoneKey = key.replace(/FormType$/, 'PhoneRequired');
+    if (!(phoneKey in mergedValue)) mergedValue[phoneKey] = true;
+  });
 
   const keys = Object.keys(mergedValue);
 
   // Sort keys so formType is directly under the url/href field, and pdfUrl directly under formType
   const orderedKeys: string[] = [];
   keys.forEach(k => {
-    if (k === 'formType' || k === 'pdfUrl') return;
+    if (k === 'formType' || k === 'pdfUrl' || k === 'phoneRequired' || k.endsWith('PhoneRequired')) return;
     orderedKeys.push(k);
     if (/^(url|href)$/i.test(k)) {
       if (keys.includes('formType')) {
@@ -671,6 +696,9 @@ function ObjectField({
       }
       if (showPdf && (keys.includes('pdfUrl') || 'pdfUrl' in mergedValue)) {
         orderedKeys.push('pdfUrl');
+      }
+      if (showPhoneRequired) {
+        orderedKeys.push('phoneRequired');
       }
     }
   });
@@ -680,6 +708,17 @@ function ObjectField({
   if (showPdf && (keys.includes('pdfUrl') || 'pdfUrl' in mergedValue) && !orderedKeys.includes('pdfUrl')) {
     orderedKeys.push('pdfUrl');
   }
+  if (showPhoneRequired && !orderedKeys.includes('phoneRequired')) {
+    orderedKeys.push('phoneRequired');
+  }
+  orderedKeys.slice().forEach((key, index) => {
+    if (!key.endsWith('FormType')) return;
+    const formValue = mergedValue[key];
+    if (formValue !== 'contact' && formValue !== 'cta') return;
+    const phoneKey = key.replace(/FormType$/, 'PhoneRequired');
+    if (orderedKeys.includes(phoneKey)) return;
+    orderedKeys.splice(index + 1, 0, phoneKey);
+  });
 
   const isCtaLike = /cta|button|action|link/i.test(fieldKey);
   const isHeadingLike = /heading|header|title/i.test(fieldKey);
@@ -1286,10 +1325,15 @@ function ArrayField({
                 if (!(k in objItem)) objItem[k] = '';
               }
             } else if (sectionType === 'landing2-modules') {
-              moduleOrder = ['icon', 'iconUrl', 'image', 'iconType', 'title', 'href', 'ctaUrl'];
-              if (!('href' in objItem) && !('ctaUrl' in objItem)) {
-                objItem.href = '';
+              if (!('href' in objItem)) {
+                objItem.href = objItem.ctaUrl || objItem.cta_url || objItem.link || objItem.url || objItem.cta || '';
               }
+              delete objItem.ctaUrl;
+              delete objItem.cta_url;
+              delete objItem.link;
+              delete objItem.url;
+              delete objItem.cta;
+              moduleOrder = ['icon', 'iconUrl', 'image', 'iconType', 'title', 'href'];
             } else if (sectionType === 'erp-modules') {
               for (const k of ['ctaHoverBgColor', 'ctaHoverTextColor']) {
                 if (!(k in objItem)) objItem[k] = '';
@@ -1622,6 +1666,28 @@ function ArrayField({
               return 0;
             });
           }
+
+          sortedKeys = sortedKeys.filter((k) => {
+            if (k === 'phoneRequired') {
+              return objItem.formType === 'contact' || objItem.formType === 'cta';
+            }
+            if (!k.endsWith('PhoneRequired')) return true;
+            const formKey = k.replace(/PhoneRequired$/, 'FormType');
+            const formValue = objItem[formKey];
+            return formValue === 'contact' || formValue === 'cta';
+          });
+          Object.keys(objItem).forEach((k) => {
+            if (!k.endsWith('FormType')) return;
+            const formValue = objItem[k];
+            if (formValue !== 'contact' && formValue !== 'cta') return;
+            const phoneKey = k.replace(/FormType$/, 'PhoneRequired');
+            if (!(phoneKey in objItem)) objItem[phoneKey] = true;
+            if (!sortedKeys.includes(phoneKey)) {
+              const formIndex = sortedKeys.indexOf(k);
+              if (formIndex >= 0) sortedKeys.splice(formIndex + 1, 0, phoneKey);
+              else sortedKeys.push(phoneKey);
+            }
+          });
 
           return (
             <>

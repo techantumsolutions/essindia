@@ -3255,6 +3255,13 @@ export function SectionEditorCard({
           if (!(formTypeKey in finalMerged)) {
             finalMerged[formTypeKey] = '';
           }
+          const formTypeValue = finalMerged[formTypeKey];
+          if (formTypeValue === 'contact' || formTypeValue === 'cta') {
+            const phoneRequiredKey = formTypeKey.replace(/FormType$/, 'PhoneRequired');
+            if (!(phoneRequiredKey in finalMerged)) {
+              finalMerged[phoneRequiredKey] = true;
+            }
+          }
         }
       });
     }
@@ -3268,6 +3275,32 @@ export function SectionEditorCard({
           ? finalMerged.enableTitleGradientAnimation
           : finalMerged.enableTitleGradientAnimation !== 'false'
       );
+    }
+
+    // Migrate legacy primaryCta/secondaryCta objects on hero sections and remove duplicate keys
+    if (section.type === 'hero') {
+      const legacyPrimary = finalMerged.primaryCta as Record<string, any> | undefined;
+      if (legacyPrimary && typeof legacyPrimary === 'object') {
+        if (!finalMerged.primaryButtonText && legacyPrimary.label) finalMerged.primaryButtonText = legacyPrimary.label;
+        if (!finalMerged.primaryButtonUrl && legacyPrimary.url) finalMerged.primaryButtonUrl = legacyPrimary.url;
+        if (!finalMerged.primaryButtonFormType && legacyPrimary.formType) finalMerged.primaryButtonFormType = legacyPrimary.formType;
+        if (!finalMerged.primaryButtonPdfUrl && legacyPrimary.pdfUrl) finalMerged.primaryButtonPdfUrl = legacyPrimary.pdfUrl;
+        if (finalMerged.primaryButtonPhoneRequired === undefined && legacyPrimary.phoneRequired !== undefined) {
+          finalMerged.primaryButtonPhoneRequired = legacyPrimary.phoneRequired;
+        }
+      }
+      const legacySecondary = finalMerged.secondaryCta as Record<string, any> | undefined;
+      if (legacySecondary && typeof legacySecondary === 'object') {
+        if (!finalMerged.secondaryButtonText && legacySecondary.label) finalMerged.secondaryButtonText = legacySecondary.label;
+        if (!finalMerged.secondaryButtonUrl && legacySecondary.url) finalMerged.secondaryButtonUrl = legacySecondary.url;
+        if (!finalMerged.secondaryButtonFormType && legacySecondary.formType) finalMerged.secondaryButtonFormType = legacySecondary.formType;
+        if (!finalMerged.secondaryButtonPdfUrl && legacySecondary.pdfUrl) finalMerged.secondaryButtonPdfUrl = legacySecondary.pdfUrl;
+        if (finalMerged.secondaryButtonPhoneRequired === undefined && legacySecondary.phoneRequired !== undefined) {
+          finalMerged.secondaryButtonPhoneRequired = legacySecondary.phoneRequired;
+        }
+      }
+      delete finalMerged.primaryCta;
+      delete finalMerged.secondaryCta;
     }
 
     return { mergedContent: finalMerged, colorDefaults };
@@ -3358,7 +3391,7 @@ export function SectionEditorCard({
     // Order any FormType fields to be immediately after their corresponding Url fields
     const orderedKeys: string[] = [];
     finalKeys.forEach((key) => {
-      if (key.endsWith('FormType')) {
+      if (key.endsWith('FormType') || key.endsWith('PhoneRequired')) {
         // Skip for now, will place after its matching URL key
         return;
       }
@@ -3375,6 +3408,11 @@ export function SectionEditorCard({
         if (pdfKey && finalKeys.includes(pdfKey)) {
           orderedKeys.push(pdfKey);
         }
+        const formTypeValue = mergedContent[companionFormType];
+        if (formTypeValue === 'contact' || formTypeValue === 'cta') {
+          const phoneKey = companionFormType.replace(/FormType$/, 'PhoneRequired');
+          if (!orderedKeys.includes(phoneKey)) orderedKeys.push(phoneKey);
+        }
       }
     });
 
@@ -3385,6 +3423,11 @@ export function SectionEditorCard({
         const pdfKey = pdfKeysMap[key];
         if (pdfKey && finalKeys.includes(pdfKey) && !orderedKeys.includes(pdfKey)) {
           orderedKeys.push(pdfKey);
+        }
+        const formTypeValue = mergedContent[key];
+        if (formTypeValue === 'contact' || formTypeValue === 'cta') {
+          const phoneKey = key.replace(/FormType$/, 'PhoneRequired');
+          if (!orderedKeys.includes(phoneKey)) orderedKeys.push(phoneKey);
         }
       }
     });

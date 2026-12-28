@@ -15,11 +15,20 @@ export interface TestimonialCardItem {
 }
 
 export interface Landing2TestimonialsContent {
+  bgColor?: string;
   title?: string;
   titleColor?: string;
   badge?: string;
   subtitle?: string;
+  subtitleColor?: string;
   description?: string;
+  cardMediaBgColor?: string;
+  cardMediaBorderColor?: string;
+  quoteColor?: string;
+  authorColor?: string;
+  roleColor?: string;
+  arrowBgColor?: string;
+  arrowColor?: string;
   testimonials?: TestimonialCardItem[];
 }
 
@@ -66,9 +75,19 @@ function isVideoMedia(rawMedia: string) {
 function TestimonialCard({
   item,
   onVideoClick,
+  cardMediaBgColor,
+  cardMediaBorderColor,
+  quoteColor,
+  authorColor,
+  roleColor,
 }: {
   item: TestimonialCardItem;
   onVideoClick: (url: string) => void;
+  cardMediaBgColor?: string;
+  cardMediaBorderColor?: string;
+  quoteColor?: string;
+  authorColor?: string;
+  roleColor?: string;
 }) {
   const rawMedia = (item as any).mediaUrl || item.image || item.videoUrl || '';
   const isVideo = isVideoMedia(rawMedia);
@@ -84,6 +103,10 @@ function TestimonialCard({
         className={`relative w-full aspect-[16/10] rounded-xl overflow-hidden shadow-sm border border-slate-200/80 mb-3 bg-slate-200 ${
           isVideo ? 'cursor-pointer group-hover:shadow-md' : ''
         } transition-all duration-300`}
+        style={{
+          ...(cardMediaBgColor ? { backgroundColor: cardMediaBgColor } : {}),
+          ...(cardMediaBorderColor ? { borderColor: cardMediaBorderColor } : {}),
+        }}
       >
         {isVideo && rawMedia.toLowerCase().match(/\.(mp4|webm|ogg|mov)(\?.*)?$/) ? (
           <video
@@ -119,15 +142,26 @@ function TestimonialCard({
         <FormattedText
           content={item.quote}
           className="text-slate-900 text-sm md:text-base font-normal leading-snug tracking-tight mb-2"
+          style={quoteColor ? { color: quoteColor } : undefined}
         />
       )}
 
       {item.author && (
-        <p className="text-slate-900 font-bold text-xs md:text-sm mb-0.5">{item.author}</p>
+        <p
+          className="text-slate-900 font-bold text-xs md:text-sm mb-0.5"
+          style={authorColor ? { color: authorColor } : undefined}
+        >
+          {item.author}
+        </p>
       )}
 
       {item.role && (
-        <p className="text-slate-500 font-medium text-[11px] md:text-xs">{item.role}</p>
+        <p
+          className="text-slate-500 font-medium text-[11px] md:text-xs"
+          style={roleColor ? { color: roleColor } : undefined}
+        >
+          {item.role}
+        </p>
       )}
     </div>
   );
@@ -178,7 +212,10 @@ export function Landing2Testimonials({ content }: { content?: Landing2Testimonia
   };
 
   return (
-    <section className="py-12 bg-[#f1f3f5] font-sans select-none relative z-10 overflow-hidden">
+    <section
+      className="py-12 bg-[#f1f3f5] font-sans select-none relative z-10 overflow-hidden"
+      style={data.bgColor ? { backgroundColor: data.bgColor } : undefined}
+    >
       <div className="container mx-auto px-4 md:px-8 max-w-7xl relative z-10 text-center">
         {data.title && (
           <h2
@@ -190,7 +227,10 @@ export function Landing2Testimonials({ content }: { content?: Landing2Testimonia
         )}
 
         {(data.description || data.subtitle) && (
-          <p className="text-slate-600 text-sm md:text-base font-medium mb-8 md:mb-10">
+          <p
+            className="text-slate-600 text-sm md:text-base font-medium mb-8 md:mb-10"
+            style={data.subtitleColor ? { color: data.subtitleColor } : undefined}
+          >
             {data.description || data.subtitle}
           </p>
         )}
@@ -202,6 +242,10 @@ export function Landing2Testimonials({ content }: { content?: Landing2Testimonia
               type="button"
               onClick={() => scroll('left')}
               aria-label="Scroll Left"
+              style={{
+                ...(data.arrowBgColor ? { backgroundColor: data.arrowBgColor } : {}),
+                ...(data.arrowColor ? { color: data.arrowColor } : {}),
+              }}
               className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 md:-translate-x-4 lg:-translate-x-8 xl:-translate-x-14 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer border border-slate-100"
             >
               <ChevronLeft className="w-6 h-6" />
@@ -213,6 +257,10 @@ export function Landing2Testimonials({ content }: { content?: Landing2Testimonia
               type="button"
               onClick={() => scroll('right')}
               aria-label="Scroll Right"
+              style={{
+                ...(data.arrowBgColor ? { backgroundColor: data.arrowBgColor } : {}),
+                ...(data.arrowColor ? { color: data.arrowColor } : {}),
+              }}
               className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 md:translate-x-4 lg:translate-x-8 xl:translate-x-14 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer border border-slate-100"
             >
               <ChevronRight className="w-6 h-6" />
@@ -231,7 +279,15 @@ export function Landing2Testimonials({ content }: { content?: Landing2Testimonia
                 key={idx}
                 className="shrink-0 w-full sm:w-[280px] md:w-[300px] lg:w-[calc((100%-3rem)/3)] snap-start"
               >
-                <TestimonialCard item={item} onVideoClick={setActiveVideoUrl} />
+                <TestimonialCard
+                  item={item}
+                  onVideoClick={setActiveVideoUrl}
+                  cardMediaBgColor={data.cardMediaBgColor}
+                  cardMediaBorderColor={data.cardMediaBorderColor}
+                  quoteColor={data.quoteColor}
+                  authorColor={data.authorColor}
+                  roleColor={data.roleColor}
+                />
               </div>
             ))}
           </div>

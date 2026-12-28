@@ -4,17 +4,26 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 export interface Landing2AccountingContent {
+  bgColor?: string;
   badge?: string;
+  badgeColor?: string;
   title?: string;
   titleColor?: string;
   description?: string;
+  descriptionColor?: string;
   image?: string;
   ctaText?: string;
   ctaUrl?: string;
   ctaFormType?: string;
   ctaPdfUrl?: string;
+  ctaBgColor?: string;
+  ctaHoverBgColor?: string;
+  ctaTextColor?: string;
+  ctaHoverTextColor?: string;
+  ctaBorderColor?: string;
 }
 
 const DEFAULT_CONTENT: Landing2AccountingContent = {
@@ -34,17 +43,24 @@ export function Landing2Accounting({ content }: { content?: Landing2AccountingCo
     data.ctaUrl || '/contact-us',
     ctaFormType,
     data.ctaPdfUrl || (data as any).pdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'ctaFormType'));
 
   return (
-    <section className="py-14 bg-[#eeebf9] font-sans select-none px-6">
+    <section
+      className="py-14 bg-[#eeebf9] font-sans select-none px-6"
+      style={data.bgColor ? { backgroundColor: data.bgColor } : undefined}
+    >
       <div className="container mx-auto max-w-6xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left Column: Badge, Title, Description & CTA Button */}
           <div className="lg:col-span-5 space-y-5 text-left">
             {/* Small Badge */}
             {data.badge && (
-              <span className="text-xs md:text-sm font-bold uppercase tracking-widest text-[#562ca0] block">
+              <span
+                className="text-xs md:text-sm font-bold uppercase tracking-widest text-[#562ca0] block"
+                style={data.badgeColor ? { color: data.badgeColor } : undefined}
+              >
                 {data.badge}
               </span>
             )}
@@ -61,7 +77,10 @@ export function Landing2Accounting({ content }: { content?: Landing2AccountingCo
 
             {/* Description Paragraph */}
             {data.description && (
-              <p className="text-slate-700 text-sm md:text-base font-semibold leading-relaxed">
+              <p
+                className="text-slate-700 text-sm md:text-base font-semibold leading-relaxed"
+                style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
+              >
                 {data.description}
               </p>
             )}
@@ -72,7 +91,14 @@ export function Landing2Accounting({ content }: { content?: Landing2AccountingCo
                 <a
                   href={data.ctaUrl || '/contact-us'}
                   onClick={ctaFormType ? (e) => { e.preventDefault(); handleClick(); } : undefined}
-                  className="inline-flex items-center justify-center bg-[#462294] hover:bg-[#381a79] text-white px-8 py-3.5 rounded-md font-bold text-xs md:text-sm tracking-wider transition-all shadow-md hover:shadow-lg cursor-pointer"
+                  style={{
+                    '--l2a-cta-bg': data.ctaBgColor || '#462294',
+                    '--l2a-cta-hover-bg': data.ctaHoverBgColor || data.ctaBgColor || '#381a79',
+                    '--l2a-cta-text': data.ctaTextColor || '#ffffff',
+                    '--l2a-cta-hover-text': data.ctaHoverTextColor || data.ctaTextColor || '#ffffff',
+                    '--l2a-cta-border': data.ctaBorderColor || 'transparent',
+                  } as React.CSSProperties}
+                  className="inline-flex items-center justify-center bg-[var(--l2a-cta-bg)] hover:bg-[var(--l2a-cta-hover-bg)] text-[var(--l2a-cta-text)] hover:text-[var(--l2a-cta-hover-text)] border border-[var(--l2a-cta-border)] px-8 py-3.5 rounded-md font-bold text-xs md:text-sm tracking-wider transition-all shadow-md hover:shadow-lg cursor-pointer"
                 >
                   {data.ctaText}
                 </a>

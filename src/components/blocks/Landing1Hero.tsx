@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Play } from 'lucide-react';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 import { getHeroBackgroundStyles } from '@/lib/utils';
 
@@ -49,13 +50,15 @@ export function Landing1Hero({ content }: { content?: Landing1HeroContent }) {
     data.primaryCtaUrl || '/contact-us',
     primaryFormType,
     data.primaryCtaPdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'primaryCtaFormType'));
 
   const { handleClick: handleSecondaryClick, modalNode: secondaryModal } = useCtaAction(
     data.secondaryCtaUrl || '#',
     secondaryFormType,
     data.secondaryCtaPdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'secondaryCtaFormType'));
 
   return (
     <section

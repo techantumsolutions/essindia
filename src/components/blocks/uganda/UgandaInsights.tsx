@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { FormattedText } from '@/components/ui/FormattedText';
 import { safeImageUrl } from '@/lib/utils';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 interface PointItem {
   title: string;
@@ -315,7 +316,8 @@ function TabCtaButton({ tab }: { tab: TabItem }) {
     tab.ctaUrl || '/contact-us',
     (tab.ctaFormType || '') as CtaFormType,
     tab.ctaPdfUrl
-  );
+  ,
+    isFormPhoneRequired(tab as any, 'ctaFormType'));
 
   return (
     <>

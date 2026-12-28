@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 import {
   PieChart,
   FileText,
@@ -26,13 +27,27 @@ export interface ModuleCardItem {
 }
 
 export interface Landing2ModulesContent {
+  bgColor?: string;
   title?: string;
   titleColor?: string;
+  cardBgColor?: string;
+  cardBorderColor?: string;
+  cardHoverBorderColor?: string;
+  cardTitleColor?: string;
+  cardHoverTitleColor?: string;
+  iconBoxBgColor?: string;
+  iconBoxHoverBgColor?: string;
+  arrowColor?: string;
   modules?: ModuleCardItem[];
   ctaText?: string;
   ctaUrl?: string;
   ctaFormType?: string;
   ctaPdfUrl?: string;
+  ctaBgColor?: string;
+  ctaHoverBgColor?: string;
+  ctaTextColor?: string;
+  ctaHoverTextColor?: string;
+  ctaBorderColor?: string;
 }
 
 const DEFAULT_MODULES: ModuleCardItem[] = [
@@ -104,10 +119,24 @@ export function Landing2Modules({ content }: { content?: Landing2ModulesContent 
     data.ctaUrl || '/contact-us',
     ctaFormType,
     data.ctaPdfUrl || (data as any).pdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'ctaFormType'));
 
   return (
-    <section className="py-14 bg-[#fafafd] font-sans select-none px-6">
+    <section
+      className="py-14 bg-[#fafafd] font-sans select-none px-6"
+      style={{
+        ...(data.bgColor ? { backgroundColor: data.bgColor } : {}),
+        '--l2m-card-bg': data.cardBgColor || '#ffffff',
+        '--l2m-card-border': data.cardBorderColor || 'rgba(241, 245, 249, 0.8)',
+        '--l2m-card-hover-border': data.cardHoverBorderColor || 'rgba(124, 82, 246, 0.3)',
+        '--l2m-card-title': data.cardTitleColor || '#1e293b',
+        '--l2m-card-hover-title': data.cardHoverTitleColor || data.cardTitleColor || '#462294',
+        '--l2m-icon-box-bg': data.iconBoxBgColor || '#f4f0ff',
+        '--l2m-icon-box-hover-bg': data.iconBoxHoverBgColor || data.iconBoxBgColor || '#ebe3ff',
+        '--l2m-arrow-color': data.arrowColor || '#462294',
+      } as React.CSSProperties}
+    >
       <div className="container mx-auto max-w-6xl">
         {/* Section Title */}
         {data.title && (
@@ -122,33 +151,39 @@ export function Landing2Modules({ content }: { content?: Landing2ModulesContent 
         {/* 4x2 Grid of Module Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           {moduleList.map((mod, idx) => {
+            const targetUrl = (
+              typeof mod.href === 'string'
+                ? mod.href
+                : mod.ctaUrl ||
+                  (mod as any).cta_url ||
+                  (mod as any).link ||
+                  (mod as any).url ||
+                  (mod as any).cta ||
+                  ''
+            )
+              .replace(/[\u200B-\u200D\uFEFF]/g, '')
+              .trim();
+
             const cardContent = (
-              <div className="bg-white rounded-2xl p-5 border border-slate-100/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(124,82,246,0.08)] hover:border-[#7c52f6]/30 transition-all duration-300 flex items-center justify-between group h-full">
+              <div className="bg-[var(--l2m-card-bg)] rounded-2xl p-5 border border-[var(--l2m-card-border)] shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(124,82,246,0.08)] hover:border-[var(--l2m-card-hover-border)] transition-all duration-300 flex items-center justify-between group h-full">
                 <div className="flex items-center gap-4">
                   {/* Light Lavender Icon Container */}
-                  <div className="w-14 h-14 rounded-2xl bg-[#f4f0ff] flex items-center justify-center shrink-0 group-hover:bg-[#ebe3ff] transition-colors">
+                  <div className="w-14 h-14 rounded-2xl bg-[var(--l2m-icon-box-bg)] flex items-center justify-center shrink-0 group-hover:bg-[var(--l2m-icon-box-hover-bg)] transition-colors">
                     {renderIcon(mod)}
                   </div>
                   {/* Module Name */}
-                  <span className="font-bold text-slate-800 text-sm md:text-[15px] leading-tight group-hover:text-[#462294] transition-colors">
+                  <span className="font-bold text-[var(--l2m-card-title)] text-sm md:text-[15px] leading-tight group-hover:text-[var(--l2m-card-hover-title)] transition-colors">
                     {mod.title}
                   </span>
                 </div>
 
                 {/* Right Arrow Chevron */}
-                <ChevronRight className="w-5 h-5 text-[#462294] group-hover:translate-x-1 transition-transform shrink-0 ml-2" />
+                {targetUrl && (
+                  <ChevronRight className="w-5 h-5 text-[var(--l2m-arrow-color)] group-hover:translate-x-1 transition-transform shrink-0 ml-2" />
+                )}
               </div>
             );
 
-            const targetUrl = (
-              mod.href ||
-              mod.ctaUrl ||
-              (mod as any).cta_url ||
-              (mod as any).link ||
-              (mod as any).url ||
-              (mod as any).cta ||
-              ''
-            ).trim();
             if (!targetUrl) {
               return <div key={idx}>{cardContent}</div>;
             }
@@ -179,7 +214,14 @@ export function Landing2Modules({ content }: { content?: Landing2ModulesContent 
             <a
               href={data.ctaUrl || '/contact-us'}
               onClick={ctaFormType ? (e) => { e.preventDefault(); handleClick(); } : undefined}
-              className="inline-flex items-center justify-center bg-[#462294] hover:bg-[#381a79] text-white px-9 py-3.5 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg cursor-pointer"
+              style={{
+                '--l2m-cta-bg': data.ctaBgColor || '#462294',
+                '--l2m-cta-hover-bg': data.ctaHoverBgColor || data.ctaBgColor || '#381a79',
+                '--l2m-cta-text': data.ctaTextColor || '#ffffff',
+                '--l2m-cta-hover-text': data.ctaHoverTextColor || data.ctaTextColor || '#ffffff',
+                '--l2m-cta-border': data.ctaBorderColor || 'transparent',
+              } as React.CSSProperties}
+              className="inline-flex items-center justify-center bg-[var(--l2m-cta-bg)] hover:bg-[var(--l2m-cta-hover-bg)] text-[var(--l2m-cta-text)] hover:text-[var(--l2m-cta-hover-text)] border border-[var(--l2m-cta-border)] px-9 py-3.5 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
               {data.ctaText}
             </a>

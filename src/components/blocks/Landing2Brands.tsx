@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 
 export interface Landing2BrandsContent {
+  bgColor?: string;
   title?: string;
   titleColor?: string;
   logos?: string[];
@@ -28,8 +29,13 @@ export function Landing2Brands({ content }: { content?: Landing2BrandsContent })
   // Duplicate logo array to create a seamless infinite loop marquee
   const marqueeLogos = [...logoList, ...logoList, ...logoList];
 
+  const sectionBg = data.bgColor || '#462294';
+
   return (
-    <section className="py-14 bg-[#462294] font-sans select-none px-6 text-white text-center overflow-hidden">
+    <section
+      className="py-14 bg-[#462294] font-sans select-none px-6 text-white text-center overflow-hidden"
+      style={data.bgColor ? { backgroundColor: data.bgColor } : undefined}
+    >
       <div className="container mx-auto max-w-6xl">
         {/* Title */}
         {data.title && (
@@ -44,8 +50,14 @@ export function Landing2Brands({ content }: { content?: Landing2BrandsContent })
         {/* Auto-scrolling marquee track */}
         <div className="relative w-full overflow-hidden">
           {/* Edge gradient overlays matching section background */}
-          <div className="absolute left-0 top-0 bottom-0 w-16 md:w-24 bg-gradient-to-r from-[#462294] to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-16 md:w-24 bg-gradient-to-l from-[#462294] to-transparent z-10 pointer-events-none" />
+          <div
+            className="absolute left-0 top-0 bottom-0 w-16 md:w-24 z-10 pointer-events-none"
+            style={{ background: `linear-gradient(to right, ${sectionBg}, transparent)` }}
+          />
+          <div
+            className="absolute right-0 top-0 bottom-0 w-16 md:w-24 z-10 pointer-events-none"
+            style={{ background: `linear-gradient(to left, ${sectionBg}, transparent)` }}
+          />
 
           <div className="flex items-center gap-12 md:gap-20 w-max animate-brands-marquee py-2 hover:[animation-play-state:paused]">
             {marqueeLogos.map((logoUrl, idx) => (

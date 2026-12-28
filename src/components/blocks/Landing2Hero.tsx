@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 import { HeroTitle } from '@/components/ui/HeroTitle';
 import { PhoneField } from '@/components/ui/PhoneField';
 import { validateAndFormatPhone } from '@/lib/phone-validation';
@@ -36,20 +37,51 @@ export interface Landing2HeroContent {
   titleGradientFrom?: string;
   titleGradientTo?: string;
   subtitle?: string;
+  subtitleColor?: string;
   badges?: BadgeItem[];
+  badgeBgColor?: string;
+  badgeTextColor?: string;
+  badgeIconBgColor?: string;
+  badgeIconColor?: string;
   primaryCtaText?: string;
   primaryCtaUrl?: string;
   primaryCtaFormType?: string;
   primaryCtaPdfUrl?: string;
+  primaryCtaBgColor?: string;
+  primaryCtaHoverBgColor?: string;
+  primaryCtaTextColor?: string;
+  primaryCtaHoverTextColor?: string;
+  primaryCtaBorderColor?: string;
   secondaryCtaText?: string;
   secondaryCtaUrl?: string;
   secondaryCtaFormType?: string;
   secondaryCtaPdfUrl?: string;
+  secondaryCtaBgColor?: string;
+  secondaryCtaHoverBgColor?: string;
+  secondaryCtaTextColor?: string;
+  secondaryCtaHoverTextColor?: string;
+  secondaryCtaBorderColor?: string;
+  formBgColor?: string;
+  formBorderColor?: string;
   formTitle?: string;
+  formTitleColor?: string;
   formSubtitle?: string;
+  formSubtitleColor?: string;
+  formInputBgColor?: string;
+  formInputTextColor?: string;
+  formInputPlaceholderColor?: string;
+  formInputBorderColor?: string;
+  formInputFocusBorderColor?: string;
   dataNotice?: string;
+  dataNoticeColor?: string;
+  termsTextColor?: string;
+  termsLinkColor?: string;
+  checkboxColor?: string;
   formButtonText?: string;
   formButtonBgColor?: string;
+  formButtonHoverBgColor?: string;
+  formButtonTextColor?: string;
+  formButtonHoverTextColor?: string;
   industries?: string[];
 }
 
@@ -94,13 +126,15 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
     data.primaryCtaUrl || '#form',
     primaryCtaFormType,
     data.primaryCtaPdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'primaryCtaFormType'));
 
   const { handleClick: handleSecondaryClick, modalNode: secondaryModal } = useCtaAction(
     data.secondaryCtaUrl || '/contact-us',
     secondaryCtaFormType,
     data.secondaryCtaPdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'secondaryCtaFormType'));
 
   const pathname = usePathname();
 
@@ -236,7 +270,10 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
 
           {/* Subtitle */}
           {data.subtitle && (
-            <p className="text-white/90 text-base md:text-lg font-medium leading-normal max-w-2xl">
+            <p
+              className="text-white/90 text-base md:text-lg font-medium leading-normal max-w-2xl"
+              style={data.subtitleColor ? { color: data.subtitleColor } : undefined}
+            >
               {data.subtitle}
             </p>
           )}
@@ -251,8 +288,18 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
                   <div
                     key={idx}
                     className="inline-flex items-center gap-2 bg-white text-slate-900 px-3.5 py-1.5 rounded-md shadow-sm font-semibold text-xs md:text-sm"
+                    style={{
+                      ...(data.badgeBgColor ? { backgroundColor: data.badgeBgColor } : {}),
+                      ...(data.badgeTextColor ? { color: data.badgeTextColor } : {}),
+                    }}
                   >
-                    <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] shrink-0">
+                    <span
+                      className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] shrink-0"
+                      style={{
+                        ...(data.badgeIconBgColor ? { backgroundColor: data.badgeIconBgColor } : {}),
+                        ...(data.badgeIconColor ? { color: data.badgeIconColor } : {}),
+                      }}
+                    >
                       <Check className="w-3 h-3 stroke-[3]" />
                     </span>
                     <span>{badgeText}</span>
@@ -268,7 +315,14 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
               <a
                 href={data.primaryCtaUrl || '#form'}
                 onClick={primaryCtaFormType ? (e) => { e.preventDefault(); handlePrimaryClick(); } : undefined}
-                className="bg-[#f5c234] hover:bg-[#e0b028] text-slate-900 px-8 py-3.5 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-colors shadow-md text-center cursor-pointer"
+                style={{
+                  '--l2-primary-bg': data.primaryCtaBgColor || '#f5c234',
+                  '--l2-primary-hover-bg': data.primaryCtaHoverBgColor || data.primaryCtaBgColor || '#e0b028',
+                  '--l2-primary-text': data.primaryCtaTextColor || '#0f172a',
+                  '--l2-primary-hover-text': data.primaryCtaHoverTextColor || data.primaryCtaTextColor || '#0f172a',
+                  '--l2-primary-border': data.primaryCtaBorderColor || 'transparent',
+                } as React.CSSProperties}
+                className="bg-[var(--l2-primary-bg)] hover:bg-[var(--l2-primary-hover-bg)] text-[var(--l2-primary-text)] hover:text-[var(--l2-primary-hover-text)] border border-[var(--l2-primary-border)] px-8 py-3.5 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-colors shadow-md text-center cursor-pointer"
               >
                 {data.primaryCtaText}
               </a>
@@ -277,7 +331,14 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
               <a
                 href={data.secondaryCtaUrl || '/contact-us'}
                 onClick={secondaryCtaFormType ? (e) => { e.preventDefault(); handleSecondaryClick(); } : undefined}
-                className="bg-[#f5c234] hover:bg-[#e0b028] text-slate-900 px-8 py-3.5 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-colors shadow-md text-center cursor-pointer"
+                style={{
+                  '--l2-secondary-bg': data.secondaryCtaBgColor || '#f5c234',
+                  '--l2-secondary-hover-bg': data.secondaryCtaHoverBgColor || data.secondaryCtaBgColor || '#e0b028',
+                  '--l2-secondary-text': data.secondaryCtaTextColor || '#0f172a',
+                  '--l2-secondary-hover-text': data.secondaryCtaHoverTextColor || data.secondaryCtaTextColor || '#0f172a',
+                  '--l2-secondary-border': data.secondaryCtaBorderColor || 'transparent',
+                } as React.CSSProperties}
+                className="bg-[var(--l2-secondary-bg)] hover:bg-[var(--l2-secondary-hover-bg)] text-[var(--l2-secondary-text)] hover:text-[var(--l2-secondary-hover-text)] border border-[var(--l2-secondary-border)] px-8 py-3.5 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-colors shadow-md text-center cursor-pointer"
               >
                 {data.secondaryCtaText}
               </a>
@@ -287,13 +348,30 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
 
         {/* Right Column: Registration Form Card */}
         <div id="form" className="lg:col-span-5 w-full">
-          <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-2xl text-slate-900 max-w-md mx-auto border border-slate-100">
+          <div
+            className="bg-white rounded-2xl p-6 sm:p-8 shadow-2xl text-slate-900 max-w-md mx-auto border border-slate-100"
+            style={{
+              ...(data.formBgColor ? { backgroundColor: data.formBgColor } : {}),
+              ...(data.formBorderColor ? { borderColor: data.formBorderColor } : {}),
+              '--l2-input-bg': data.formInputBgColor || '#ffffff',
+              '--l2-input-text': data.formInputTextColor || '#0f172a',
+              '--l2-input-placeholder': data.formInputPlaceholderColor || '#94a3b8',
+              '--l2-input-border': data.formInputBorderColor || '#e2e8f0',
+              '--l2-input-focus-border': data.formInputFocusBorderColor || '#3f1885',
+            } as React.CSSProperties}
+          >
             {/* Form Title & Subtitle */}
             <div className="text-center mb-6 space-y-1">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#2e1466] tracking-tight">
+              <h2
+                className="text-2xl sm:text-3xl font-extrabold text-[#2e1466] tracking-tight"
+                style={data.formTitleColor ? { color: data.formTitleColor } : undefined}
+              >
                 {data.formTitle || 'Get a Free Trial'}
               </h2>
-              <p className="text-xs sm:text-sm font-semibold text-[#3b177d]">
+              <p
+                className="text-xs sm:text-sm font-semibold text-[#3b177d]"
+                style={data.formSubtitleColor ? { color: data.formSubtitleColor } : undefined}
+              >
                 {data.formSubtitle || 'Get Started in less than 30 seconds'}
               </p>
             </div>
@@ -309,7 +387,7 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Full Name"
-                  className="w-full px-4 py-3 rounded-lg border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#3f1885] transition-colors"
+                  className="w-full px-4 py-3 rounded-lg border border-[var(--l2-input-border)] bg-[var(--l2-input-bg)] text-[var(--l2-input-text)] text-sm placeholder:text-[var(--l2-input-placeholder)] focus:outline-none focus:border-[var(--l2-input-focus-border)] transition-colors"
                 />
               </div>
 
@@ -322,7 +400,7 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
                   value={formData.company}
                   onChange={handleChange}
                   placeholder="Company"
-                  className="w-full px-4 py-3 rounded-lg border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#3f1885] transition-colors"
+                  className="w-full px-4 py-3 rounded-lg border border-[var(--l2-input-border)] bg-[var(--l2-input-bg)] text-[var(--l2-input-text)] text-sm placeholder:text-[var(--l2-input-placeholder)] focus:outline-none focus:border-[var(--l2-input-focus-border)] transition-colors"
                 />
               </div>
 
@@ -335,7 +413,7 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
                   value={formData.industry}
                   onChange={handleChange}
                   placeholder="Industry"
-                  className="w-full px-4 py-3 rounded-lg border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#3f1885] transition-colors"
+                  className="w-full px-4 py-3 rounded-lg border border-[var(--l2-input-border)] bg-[var(--l2-input-bg)] text-[var(--l2-input-text)] text-sm placeholder:text-[var(--l2-input-placeholder)] focus:outline-none focus:border-[var(--l2-input-focus-border)] transition-colors"
                 />
               </div>
 
@@ -348,7 +426,7 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="Email"
-                  className="w-full px-4 py-3 rounded-lg border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#3f1885] transition-colors"
+                  className="w-full px-4 py-3 rounded-lg border border-[var(--l2-input-border)] bg-[var(--l2-input-bg)] text-[var(--l2-input-text)] text-sm placeholder:text-[var(--l2-input-placeholder)] focus:outline-none focus:border-[var(--l2-input-focus-border)] transition-colors"
                 />
               </div>
 
@@ -363,8 +441,8 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
                   countryCode={phoneCountry}
                   onCountryChange={setPhoneCountry}
                   placeholder="Mobile Number"
-                  triggerClassName="!h-[46px] rounded-l-lg border-slate-200 bg-white focus-visible:ring-0 focus-visible:border-[#3f1885]"
-                  inputClassName="!h-[46px] px-4 py-3 rounded-r-lg border-slate-200 placeholder:text-slate-400 focus:ring-0 focus:border-[#3f1885]"
+                  triggerClassName="!h-[46px] rounded-l-lg border-[var(--l2-input-border)] bg-[var(--l2-input-bg)] text-[var(--l2-input-text)] focus-visible:ring-0 focus-visible:border-[var(--l2-input-focus-border)]"
+                  inputClassName="!h-[46px] px-4 py-3 rounded-r-lg border-[var(--l2-input-border)] bg-[var(--l2-input-bg)] text-[var(--l2-input-text)] placeholder:text-[var(--l2-input-placeholder)] focus:ring-0 focus:border-[var(--l2-input-focus-border)]"
                 />
               </div>
 
@@ -373,13 +451,18 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
                 <ServiceSelectField
                   value={formData.service}
                   onChange={(service) => setFormData((prev) => ({ ...prev, service }))}
-                  triggerClassName="w-full !h-[46px] px-4 rounded-lg border border-slate-200 text-sm bg-white shadow-none focus-visible:ring-0 focus-visible:border-[#3f1885]"
+                  triggerClassName="w-full !h-[46px] px-4 rounded-lg border border-[var(--l2-input-border)] bg-[var(--l2-input-bg)] text-[var(--l2-input-text)] text-sm shadow-none focus-visible:ring-0 focus-visible:border-[var(--l2-input-focus-border)]"
+                  placeholderClassName="text-[var(--l2-input-placeholder)]"
                 />
               </div>
 
               {/* Disclaimer & Terms */}
               <div className="space-y-2 pt-1 text-[11px] text-slate-500">
-                {data.dataNotice && <p className="text-slate-400">{data.dataNotice}</p>}
+                {data.dataNotice && (
+                  <p className="text-slate-400" style={data.dataNoticeColor ? { color: data.dataNoticeColor } : undefined}>
+                    {data.dataNotice}
+                  </p>
+                )}
                 <div className="flex items-start space-x-2">
                   <input
                     type="checkbox"
@@ -387,15 +470,28 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
                     required
                     checked={acceptedTerms}
                     onChange={(e) => setAcceptedTerms(e.target.checked)}
+                    style={data.checkboxColor ? { accentColor: data.checkboxColor, borderColor: data.checkboxColor } : undefined}
                     className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#3f1885] focus:ring-[#3f1885] cursor-pointer"
                   />
-                  <label htmlFor="hero-terms" className="cursor-pointer leading-tight text-slate-600">
+                  <label
+                    htmlFor="hero-terms"
+                    className="cursor-pointer leading-tight text-slate-600"
+                    style={data.termsTextColor ? { color: data.termsTextColor } : undefined}
+                  >
                     I agree to the{' '}
-                    <Link href="/terms-of-service" className="underline font-semibold text-slate-700">
+                    <Link
+                      href="/terms-of-service"
+                      className="underline font-semibold text-slate-700"
+                      style={data.termsLinkColor ? { color: data.termsLinkColor } : undefined}
+                    >
                       Terms of Service
                     </Link>{' '}
                     and{' '}
-                    <Link href="/privacy-policy" className="underline font-semibold text-slate-700">
+                    <Link
+                      href="/privacy-policy"
+                      className="underline font-semibold text-slate-700"
+                      style={data.termsLinkColor ? { color: data.termsLinkColor } : undefined}
+                    >
                       Privacy Policy
                     </Link>
                     .
@@ -408,8 +504,13 @@ export function Landing2Hero({ content }: { content?: Landing2HeroContent }) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 rounded-lg text-white font-bold text-sm tracking-wider uppercase transition-all shadow-md hover:opacity-90 flex items-center justify-center gap-2 cursor-pointer"
-                  style={{ backgroundColor: data.formButtonBgColor || '#e52528' }}
+                  style={{
+                    '--l2-submit-bg': data.formButtonBgColor || '#e52528',
+                    '--l2-submit-hover-bg': data.formButtonHoverBgColor || data.formButtonBgColor || '#e52528',
+                    '--l2-submit-text': data.formButtonTextColor || '#ffffff',
+                    '--l2-submit-hover-text': data.formButtonHoverTextColor || data.formButtonTextColor || '#ffffff',
+                  } as React.CSSProperties}
+                  className="w-full py-3.5 rounded-lg bg-[var(--l2-submit-bg)] hover:bg-[var(--l2-submit-hover-bg)] text-[var(--l2-submit-text)] hover:text-[var(--l2-submit-hover-text)] font-bold text-sm tracking-wider uppercase transition-all shadow-md hover:opacity-90 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>

@@ -3,6 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 import { FormattedText } from '@/components/ui/FormattedText';
 
 interface OracleApexIntroContent {
@@ -30,7 +31,8 @@ export function OracleApexIntro({ content }: { content?: OracleApexIntroContent 
   const buttonHoverTextColor = content?.buttonHoverTextColor;
   const buttonUrl = content?.buttonUrl || '#';
   const buttonFormType = (content?.buttonFormType || '') as CtaFormType;
-  const { handleClick: handleBtnClick, modalNode } = useCtaAction(buttonUrl, buttonFormType, (content as any)?.buttonPdfUrl || (content as any)?.pdfUrl);
+  const { handleClick: handleBtnClick, modalNode } = useCtaAction(buttonUrl, buttonFormType, (content as any)?.buttonPdfUrl || (content as any)?.pdfUrl,
+    isFormPhoneRequired(content as any, 'buttonFormType'));
   return (
     <section className="py-14 px-6 bg-[#F5F5F5] font-sans relative">
       <div className="container mx-auto max-w-4xl text-center space-y-8">

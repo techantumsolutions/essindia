@@ -7,6 +7,7 @@ import { TextReveal } from '@/components/animations/TextReveal';
 import { MotionSection } from '@/components/animations/MotionSection';
 
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isPhoneMandatory } from '@/lib/forms/phone-required';
 import { getHeroBackgroundStyles } from '@/lib/utils';
 
 import { HeroTitle } from '@/components/ui/HeroTitle';
@@ -90,8 +91,10 @@ export function HeroSection({ content }: HeroSectionProps) {
 
   const image = content?.image || "/hero-right.png";
 
-  const { handleClick: handlePrimaryClick, modalNode: primaryModal } = useCtaAction(primaryBtnUrl, primaryBtnFormType, primaryBtnPdfUrl);
-  const { handleClick: handleSecondaryClick, modalNode: secondaryModal } = useCtaAction(secondaryBtnUrl, secondaryBtnFormType, secondaryBtnPdfUrl);
+  const { handleClick: handlePrimaryClick, modalNode: primaryModal } = useCtaAction(primaryBtnUrl, primaryBtnFormType, primaryBtnPdfUrl,
+    isPhoneMandatory((content as any)?.primaryButtonPhoneRequired, (content as any)?.primaryCta?.phoneRequired));
+  const { handleClick: handleSecondaryClick, modalNode: secondaryModal } = useCtaAction(secondaryBtnUrl, secondaryBtnFormType, secondaryBtnPdfUrl,
+    isPhoneMandatory((content as any)?.secondaryButtonPhoneRequired, (content as any)?.secondaryCta?.phoneRequired));
 
   const hasBg = content?.bgColor || content?.gradientColor1 || content?.gradientColor2 || content?.gradientColor3;
   const bgStyles = getHeroBackgroundStyles({

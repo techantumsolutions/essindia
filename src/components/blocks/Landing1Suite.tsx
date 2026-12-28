@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 import { FormattedText } from '@/components/ui/FormattedText';
 import { safeImageUrl } from '@/lib/utils';
 
@@ -68,7 +69,8 @@ export function Landing1Suite({ content }: { content?: Landing1SuiteContent }) {
     data.ctaUrl || '/contact-us',
     ctaFormType,
     data.ctaPdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'ctaFormType'));
 
   return (
     <section className="py-14 bg-[#FAFAFD] font-sans select-none border-b border-slate-100">

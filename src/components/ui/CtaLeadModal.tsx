@@ -23,6 +23,9 @@ import { completeFormSuccess } from '@/lib/forms/form-success';
 import { PhoneField } from '@/components/ui/PhoneField';
 import { ServiceSelectField } from '@/components/ui/ServiceSelectField';
 
+const FORM_SELECT_TRIGGER_CLASS =
+  'cursor-pointer [&_svg]:transition-transform [&[data-popup-open]_svg]:rotate-180';
+
 interface CtaLeadModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -30,9 +33,11 @@ interface CtaLeadModalProps {
   pageName?: string;
   isCareerCta?: boolean;
   formType?: string;
+  phoneRequired?: boolean;
+  preview?: boolean;
 }
 
-export function CtaLeadModal({ isOpen, onClose, pdfUrl, pageName, isCareerCta, formType }: CtaLeadModalProps) {
+export function CtaLeadModal({ isOpen, onClose, pdfUrl, pageName, isCareerCta, formType, phoneRequired = true, preview = false }: CtaLeadModalProps) {
   const pathname = usePathname();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [formData, setFormData] = React.useState({
@@ -73,6 +78,7 @@ export function CtaLeadModal({ isOpen, onClose, pdfUrl, pageName, isCareerCta, f
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (preview) return;
 
     const nameCheck = validateName(formData.name);
     if (!nameCheck.isValid) {
@@ -84,7 +90,7 @@ export function CtaLeadModal({ isOpen, onClose, pdfUrl, pageName, isCareerCta, f
       toast.error(emailCheck.message);
       return;
     }
-    const validation = validateAndFormatPhone(formData.phone, selectedDialCode);
+    const validation = validateAndFormatPhone(formData.phone, selectedDialCode, phoneRequired);
     if (!validation.isValid) {
       toast.error(validation.message);
       return;
@@ -147,6 +153,7 @@ export function CtaLeadModal({ isOpen, onClose, pdfUrl, pageName, isCareerCta, f
           country: countryInfo?.name || '',
           service: !isCareerCta ? formData.service : undefined,
           formType: formType || (isCareerCta ? 'career-cta' : 'cta'),
+          phoneRequired: isCareerCta ? true : phoneRequired,
           pageName: pageName || pathname || document.title,
           pdfUrl: uploadedResumeUrl || validPdfUrl || undefined,
           message: uploadedResumeUrl ? `Resume URL: ${uploadedResumeUrl}` : undefined,
@@ -199,14 +206,14 @@ export function CtaLeadModal({ isOpen, onClose, pdfUrl, pageName, isCareerCta, f
             <Input required name="name" value={formData.name} onChange={handleChange} placeholder="Enter Name" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-700">Email Address *</label>
+            <label className="text-sm font-medium text-slate-700">{isCareerCta ? 'Email Address *' : 'Business Email *'}</label>
             <Input required type="email" name="email" value={formData.email} onChange={handleChange} placeholder="Enter Email" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-700">Phone Number *</label>
+            <label className="text-sm font-medium text-slate-700">Phone Number{phoneRequired ? ' *' : ''}</label>
             <PhoneField
               variant="split"
-              required
+              required={phoneRequired}
               name="phone"
               value={formData.phone}
               onChange={(phone) => setFormData((prev) => ({ ...prev, phone }))}
@@ -214,12 +221,13 @@ export function CtaLeadModal({ isOpen, onClose, pdfUrl, pageName, isCareerCta, f
               onCountryChange={handleDialChange}
               placeholder="Enter Mobile No"
               contentClassName="max-h-48"
+              triggerClassName={FORM_SELECT_TRIGGER_CLASS}
             />
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium text-slate-700">Country *</label>
             <Select value={selectedCountry} onValueChange={(v) => setSelectedCountry(v || '')} onOpenChange={(open) => !open && setSearchQuery('')}>
-              <SelectTrigger className="w-full px-4 !h-[38px] rounded-md border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C2B6A] focus-visible:border-transparent transition-all text-sm bg-white shadow-none">
+              <SelectTrigger className={`w-full px-4 !h-[38px] rounded-md border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C2B6A] focus-visible:border-transparent transition-all text-sm bg-white shadow-none ${FORM_SELECT_TRIGGER_CLASS}`}>
                 <SelectValue placeholder="Select Country">
                   {selectedCountry ? (
                     <span className="flex items-center">
@@ -271,6 +279,7 @@ export function CtaLeadModal({ isOpen, onClose, pdfUrl, pageName, isCareerCta, f
               <ServiceSelectField
                 value={formData.service}
                 onChange={(service) => setFormData((prev) => ({ ...prev, service }))}
+                triggerClassName={FORM_SELECT_TRIGGER_CLASS}
               />
             </div>
           )}

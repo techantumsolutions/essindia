@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { IndianRupee, ShieldCheck, Shuffle, TrendingUp, UserCheck, Clock } from 'lucide-react';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 export interface WhyEssFeatureItem {
   title: string;
@@ -14,14 +15,27 @@ export interface WhyEssFeatureItem {
 }
 
 export interface Landing2WhyEssContent {
+  bgColor?: string;
   badge?: string;
+  badgeColor?: string;
   title?: string;
   titleColor?: string;
+  cardBgColor?: string;
+  cardBorderColor?: string;
+  iconBoxBgColor?: string;
+  iconBoxHoverBgColor?: string;
+  cardTitleColor?: string;
+  cardDescriptionColor?: string;
   features?: WhyEssFeatureItem[];
   ctaText?: string;
   ctaUrl?: string;
   ctaFormType?: string;
   ctaPdfUrl?: string;
+  ctaBgColor?: string;
+  ctaHoverBgColor?: string;
+  ctaTextColor?: string;
+  ctaHoverTextColor?: string;
+  ctaBorderColor?: string;
 }
 
 const DEFAULT_FEATURES: WhyEssFeatureItem[] = [
@@ -112,14 +126,29 @@ export function Landing2WhyEss({ content }: { content?: Landing2WhyEssContent })
     data.ctaUrl || '/contact-us',
     ctaFormType,
     data.ctaPdfUrl || (data as any).pdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'ctaFormType'));
 
   return (
-    <section className="py-14 bg-white font-sans select-none px-6">
+    <section
+      className="py-14 bg-white font-sans select-none px-6"
+      style={{
+        ...(data.bgColor ? { backgroundColor: data.bgColor } : {}),
+        '--l2w-card-bg': data.cardBgColor || '#ffffff',
+        '--l2w-card-border': data.cardBorderColor || '#e2e8f0',
+        '--l2w-icon-box-bg': data.iconBoxBgColor || '#f3efff',
+        '--l2w-icon-box-hover-bg': data.iconBoxHoverBgColor || data.iconBoxBgColor || '#ebf',
+        '--l2w-card-title': data.cardTitleColor || '#0f172a',
+        '--l2w-card-desc': data.cardDescriptionColor || '#475569',
+      } as React.CSSProperties}
+    >
       <div className="container mx-auto max-w-6xl text-center">
         {/* Uppercase Purple Badge */}
         {data.badge && (
-          <span className="text-xs md:text-sm font-bold uppercase tracking-widest text-[#562ca0] mb-2 block">
+          <span
+            className="text-xs md:text-sm font-bold uppercase tracking-widest text-[#562ca0] mb-2 block"
+            style={data.badgeColor ? { color: data.badgeColor } : undefined}
+          >
             {data.badge}
           </span>
         )}
@@ -139,20 +168,20 @@ export function Landing2WhyEss({ content }: { content?: Landing2WhyEssContent })
           {items.map((feat, idx) => (
             <div
               key={idx}
-              className="bg-white rounded-3xl p-8 border border-slate-200 shadow-[0_4px_25px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(86,44,160,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center group"
+              className="bg-[var(--l2w-card-bg)] rounded-3xl p-8 border border-[var(--l2w-card-border)] shadow-[0_4px_25px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(86,44,160,0.08)] hover:-translate-y-1 transition-all duration-300 flex flex-col items-center text-center group"
             >
               {/* Soft Purple Light Circle Background for Icon */}
-              <div className="w-16 h-16 rounded-full bg-[#f3efff] flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-[#ebf] transition-all duration-300">
+              <div className="w-16 h-16 rounded-full bg-[var(--l2w-icon-box-bg)] flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-[var(--l2w-icon-box-hover-bg)] transition-all duration-300">
                 {renderFeatureIcon(feat)}
               </div>
 
               {/* Feature Title */}
-              <h3 className="text-slate-900 text-xl font-bold tracking-tight mb-3">
+              <h3 className="text-[var(--l2w-card-title)] text-xl font-bold tracking-tight mb-3">
                 {feat.title}
               </h3>
 
               {/* Feature Description */}
-              <p className="text-slate-600 text-sm md:text-[15px] font-medium leading-relaxed">
+              <p className="text-[var(--l2w-card-desc)] text-sm md:text-[15px] font-medium leading-relaxed">
                 {feat.description}
               </p>
             </div>
@@ -165,7 +194,14 @@ export function Landing2WhyEss({ content }: { content?: Landing2WhyEssContent })
             <a
               href={data.ctaUrl || '/contact-us'}
               onClick={ctaFormType ? (e) => { e.preventDefault(); handleClick(); } : undefined}
-              className="inline-flex items-center justify-center bg-[#462294] hover:bg-[#381a79] text-white px-10 py-4 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg cursor-pointer"
+              style={{
+                '--l2w-cta-bg': data.ctaBgColor || '#462294',
+                '--l2w-cta-hover-bg': data.ctaHoverBgColor || data.ctaBgColor || '#381a79',
+                '--l2w-cta-text': data.ctaTextColor || '#ffffff',
+                '--l2w-cta-hover-text': data.ctaHoverTextColor || data.ctaTextColor || '#ffffff',
+                '--l2w-cta-border': data.ctaBorderColor || 'transparent',
+              } as React.CSSProperties}
+              className="inline-flex items-center justify-center bg-[var(--l2w-cta-bg)] hover:bg-[var(--l2w-cta-hover-bg)] text-[var(--l2w-cta-text)] hover:text-[var(--l2w-cta-hover-text)] border border-[var(--l2w-cta-border)] px-10 py-4 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
               {data.ctaText}
             </a>

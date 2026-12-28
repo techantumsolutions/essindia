@@ -1,12 +1,14 @@
 'use client';
 
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, Mail, FileText, Eye, X, ClipboardList, ChevronRight, Link2, Save, Check, Plus, Trash2, Layers } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Loader2, Mail, FileText, Eye, X, ClipboardList, Link2, Save, Check, Plus, Trash2, Layers } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { invalidateFormSettingsCache } from '@/lib/forms/form-success';
+import { ContactLeadModal } from '@/components/ui/ContactLeadModal';
+import { CtaLeadModal } from '@/components/ui/CtaLeadModal';
 
 /* ──────────────────────────────────────────────
    FORM DEFINITIONS (static – matches actual modals)
@@ -87,100 +89,6 @@ const TYPE_BADGE: Record<string, string> = {
   textarea: 'bg-slate-100 text-slate-600 border border-slate-200',
   checkbox: 'bg-amber-50 text-amber-700 border border-amber-100',
 };
-
-/* ──────────────────────────────────────────────
-   INLINE FORM PREVIEW (read-only mockup)
-────────────────────────────────────────────── */
-function FormPreview({ form }: { form: FormDef }) {
-  return (
-    <div className="space-y-4">
-      {form.fields.map((field, i) => {
-        if (field.type === 'checkbox') {
-          return (
-            <div key={i} className="pt-1">
-              <div className="flex items-center gap-3">
-                <div className="w-4 h-4 rounded border-2 border-slate-300 shrink-0" />
-                <span className="text-sm text-slate-600">{field.label}</span>
-              </div>
-              {field.note && (
-                <p className="text-xs text-slate-400 mt-1 ml-7">{field.note}</p>
-              )}
-            </div>
-          );
-        }
-
-        if (field.type === 'tel') {
-          return (
-            <div key={i} className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">
-                {field.label} {field.required && <span className="text-rose-500">*</span>}
-              </label>
-              <div className="flex rounded-md overflow-hidden border border-slate-200">
-                <div className="px-3 py-2 bg-slate-50 text-sm text-slate-500 border-r border-slate-200 whitespace-nowrap">
-                  +91
-                </div>
-                <div className="flex-1 px-3 py-2 bg-white text-sm text-slate-400 italic">
-                  {field.placeholder}
-                </div>
-              </div>
-            </div>
-          );
-        }
-
-        if (field.type === 'select') {
-          return (
-            <div key={i} className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">
-                {field.label} {field.required && <span className="text-rose-500">*</span>}
-              </label>
-              <div className="flex items-center justify-between px-3 py-2 rounded-md border border-slate-200 bg-white text-sm text-slate-400 italic">
-                <span>{field.placeholder}</span>
-                <ChevronRight className="w-4 h-4 rotate-90 text-slate-300" />
-              </div>
-            </div>
-          );
-        }
-
-        if (field.type === 'textarea') {
-          return (
-            <div key={i} className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">
-                {field.label} {field.required && <span className="text-rose-500">*</span>}
-              </label>
-              <div className="px-3 py-2 min-h-[72px] rounded-md border border-slate-200 bg-white text-sm text-slate-400 italic">
-                {field.placeholder}
-              </div>
-            </div>
-          );
-        }
-
-        return (
-          <div key={i} className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700">
-              {field.label} {field.required && <span className="text-rose-500">*</span>}
-            </label>
-            <div className="px-3 py-2 rounded-md border border-slate-200 bg-white text-sm text-slate-400 italic">
-              {field.placeholder}
-            </div>
-          </div>
-        );
-      })}
-
-      {/* Preview submit button */}
-      <div className="pt-2 flex justify-end gap-3">
-        <div className="px-4 py-2 rounded-md border border-slate-200 text-sm font-medium text-slate-500 select-none">
-          Cancel
-        </div>
-        <div
-          className="px-4 py-2 rounded-md text-white text-sm font-semibold select-none"
-          style={{ background: form.color }}
-        >
-          {form.id === 'cta' ? 'Submit & View' : 'Submit'}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ──────────────────────────────────────────────
    MAIN PAGE
@@ -604,58 +512,16 @@ export default function FormDefinitionsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Form Preview Dialog */}
-      <Dialog open={!!previewForm} onOpenChange={(open) => !open && setPreviewForm(null)}>
-        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto p-0">
-          <AnimatePresence>
-            {previewForm && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.2 }}
-              >
-                {/* Dialog Header */}
-                <div
-                  className="px-6 py-5 flex items-center justify-between"
-                  style={{ background: previewForm.color }}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-white">
-                      {previewForm.id === 'contact'
-                        ? <Mail className="w-4 h-4" />
-                        : <FileText className="w-4 h-4" />}
-                    </div>
-                    <div>
-                      <h2 className="text-base font-bold text-white">{previewForm.name}</h2>
-                      <p className="text-xs text-white/70 mt-0.5">{previewForm.usedIn}</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setPreviewForm(null)}
-                    className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Preview banner */}
-                <div className="px-6 py-2.5 bg-amber-50 border-b border-amber-100 flex items-center gap-2">
-                  <Eye className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <p className="text-xs font-semibold text-amber-700">
-                    Preview mode — this is a read-only mockup of the live form.
-                  </p>
-                </div>
-
-                {/* Form fields preview */}
-                <div className="px-6 py-6 bg-white">
-                  <FormPreview form={previewForm} />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </DialogContent>
-      </Dialog>
+      <ContactLeadModal
+        isOpen={previewForm?.id === 'contact'}
+        onClose={() => setPreviewForm(null)}
+        preview
+      />
+      <CtaLeadModal
+        isOpen={previewForm?.id === 'cta'}
+        onClose={() => setPreviewForm(null)}
+        preview
+      />
     </motion.div>
   );
 }

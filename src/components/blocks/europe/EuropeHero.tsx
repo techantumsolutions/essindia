@@ -8,6 +8,7 @@ import { cn, getHeroBackgroundStyles } from '@/lib/utils';
 import { EuropeCommonSettings, EuropeSectionShell } from './EuropeSectionShell';
 import { CmsHeading } from '@/components/cms/CmsHeading';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 import { HeroTitle } from '@/components/ui/HeroTitle';
 
 export interface EuropeHeroContent extends EuropeCommonSettings {
@@ -83,8 +84,10 @@ export function EuropeHero({ content }: { content?: EuropeHeroContent }) {
   const secondaryButtonUrl = content?.secondaryButtonUrl || '/contact-us';
   const secondaryButtonFormType = (content?.secondaryButtonFormType || '') as CtaFormType;
 
-  const { handleClick: handlePrimaryClick, modalNode: primaryModal } = useCtaAction(primaryButtonUrl, primaryButtonFormType, (content as any)?.primaryButtonPdfUrl);
-  const { handleClick: handleSecondaryClick, modalNode: secondaryModal } = useCtaAction(secondaryButtonUrl, secondaryButtonFormType, (content as any)?.secondaryButtonPdfUrl);
+  const { handleClick: handlePrimaryClick, modalNode: primaryModal } = useCtaAction(primaryButtonUrl, primaryButtonFormType, (content as any)?.primaryButtonPdfUrl,
+    isFormPhoneRequired(content as any, 'primaryButtonFormType'));
+  const { handleClick: handleSecondaryClick, modalNode: secondaryModal } = useCtaAction(secondaryButtonUrl, secondaryButtonFormType, (content as any)?.secondaryButtonPdfUrl,
+    isFormPhoneRequired(content as any, 'secondaryButtonFormType'));
 
   const backgroundGradient =
     content?.backgroundGradient ||

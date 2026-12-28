@@ -8,6 +8,7 @@ import { TextReveal } from '@/components/animations/TextReveal';
 import { MotionSection, StaggerContainer } from '@/components/animations/MotionSection';
 import { cn } from '@/lib/utils';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isPhoneMandatory } from '@/lib/forms/phone-required';
 import { useInternalNavigate } from '@/hooks/useInternalNavigate';
 
 interface Project {
@@ -79,7 +80,8 @@ export function PortfolioSection({ content }: PortfolioSectionProps) {
   const buttonTextColor = content?.buttonTextColor || '#ffffff';
   const buttonHoverTextColor = content?.buttonHoverTextColor;
 
-  const { handleClick, modalNode } = useCtaAction(btnUrl, btnFormType, pdfUrl);
+  const { handleClick, modalNode } = useCtaAction(btnUrl, btnFormType, pdfUrl,
+    isPhoneMandatory((content as any)?.buttonPhoneRequired, (content as any)?.viewAllCta?.phoneRequired));
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const showArrows = projects.length > 3;
@@ -278,7 +280,7 @@ function ProjectCard({
   formType: CtaFormType;
   isClone?: boolean;
 }) {
-  const { handleClick, modalNode } = useCtaAction(targetUrl, formType);
+  const { handleClick, modalNode } = useCtaAction(targetUrl, formType, undefined, isPhoneMandatory((portfolio as any).ctaPhoneRequired, (portfolio as any).phoneRequired));
   const handleCardClick = (e: React.MouseEvent) => {
     if (formType) {
       e.preventDefault();

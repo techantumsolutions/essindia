@@ -83,6 +83,7 @@ const renderModuleIcon = (type: string) => {
 };
 
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 export function Landing1Intro({ content }: { content?: Landing1IntroContent }) {
   const data = { ...DEFAULT_CONTENT, ...content };
@@ -92,7 +93,8 @@ export function Landing1Intro({ content }: { content?: Landing1IntroContent }) {
     data.ctaUrl || '/contact-us',
     ctaFormType,
     data.ctaPdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'ctaFormType'));
 
   return (
     <section className="py-12 border-t border-b bg-white font-sans select-none">

@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 import { HeroTitle } from '@/components/ui/HeroTitle';
 
 export interface RetailHeroContent {
@@ -43,7 +44,9 @@ export function RetailHero({ content }: { content: RetailHeroContent }) {
   const buttonText = content?.buttonText || 'Lorem Ipsum';
   const buttonUrl = content?.buttonUrl || '#';
   const buttonFormType = (content?.buttonFormType || '') as CtaFormType;
-  const { handleClick: handleBtnClick, modalNode } = useCtaAction(buttonUrl, buttonFormType, (content as any)?.buttonPdfUrl || (content as any)?.pdfUrl);  const buttonBgColor = content?.buttonBgColor || '#fbbf24';
+  const { handleClick: handleBtnClick, modalNode } = useCtaAction(buttonUrl, buttonFormType, (content as any)?.buttonPdfUrl || (content as any)?.pdfUrl,
+    isFormPhoneRequired(content as any, 'buttonFormType'));
+  const buttonBgColor = content?.buttonBgColor || '#fbbf24';
   const buttonHoverBgColor = content?.buttonHoverBgColor;
   const buttonTextColor = content?.buttonTextColor || '#472393';
   const buttonHoverTextColor = content?.buttonHoverTextColor;

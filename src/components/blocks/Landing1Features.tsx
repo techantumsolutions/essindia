@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 export interface FeatureItem {
   icon?: string;
@@ -73,7 +74,8 @@ export function Landing1Features({ content }: { content?: Landing1FeaturesConten
     data.ctaUrl || '/contact-us',
     ctaFormType,
     data.ctaPdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'ctaFormType'));
 
   return (
     <section className="py-14 bg-[#090D16] font-sans select-none border-b border-slate-800">
