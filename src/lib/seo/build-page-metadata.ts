@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { absoluteUrl, getSiteUrl } from './site-url';
+import { siteSettingsRepository } from '@/repositories/site-settings.repository';
 
 export interface PageSeoInput {
   title?: string | null;
@@ -28,10 +29,16 @@ function toAbsoluteImage(src?: string | null): string | undefined {
  * Builds Next.js Metadata (canonical, robots, Open Graph, Twitter) from CMS SEO fields.
  * Existing pages keep working when new optional fields are absent.
  */
-export function buildPageMetadata(seo: PageSeoInput): Metadata {
+export async function buildPageMetadata(seo: PageSeoInput): Promise<Metadata> {
   const title = seo.title || seo.pageTitle || undefined;
   const description = seo.description || undefined;
-  const ogImage = toAbsoluteImage(seo.ogImage);
+  let defaultOgImage = '';
+  try {
+    defaultOgImage = (await siteSettingsRepository.getSeoGlobals({ fresh: true })).defaultOgImage || '';
+  } catch {
+    defaultOgImage = '';
+  }
+  const ogImage = toAbsoluteImage(seo.ogImage || defaultOgImage);
   const twitterImage = toAbsoluteImage(seo.twitterImage) || ogImage;
   let canonical: string | undefined = undefined;
   if (seo.canonicalUrl && seo.canonicalUrl.trim() !== '') {

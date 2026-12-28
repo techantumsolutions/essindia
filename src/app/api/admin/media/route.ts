@@ -80,8 +80,11 @@ export async function POST(request: Request) {
 
     const originalBuffer = Buffer.from(await file.arrayBuffer());
     let buffer: Buffer = originalBuffer;
-    let mimeType = file.type || 'application/octet-stream';
-    let ext = file.name.split('.').pop() || 'bin';
+    let ext = file.name.split('.').pop()?.toLowerCase() || 'bin';
+    let mimeType = file.type || (ext === 'ico' ? 'image/x-icon' : 'application/octet-stream');
+    if (ext === 'ico' && (!mimeType || mimeType === 'application/octet-stream')) {
+      mimeType = 'image/x-icon';
+    }
 
     if (!skipOptimize && IMAGE_MIME.test(mimeType) && !mimeType.includes('svg')) {
       const optimized = await optimizeImageBuffer(originalBuffer, mimeType);

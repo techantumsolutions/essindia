@@ -6,6 +6,7 @@ import { Globe, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import { MediaField } from '@/components/admin/page-editor/MediaField';
 
 interface SeoRow {
   pageId: string;
@@ -35,8 +36,24 @@ export default function SeoManagerPage() {
     bodyScripts: '',
     footerScripts: '',
     robotsExtraDisallow: '' as string,
+    faviconUrl: '',
+    defaultOgImage: '',
   });
   const [savingGlobals, setSavingGlobals] = React.useState(false);
+  const [globalsLoaded, setGlobalsLoaded] = React.useState(false);
+
+  const applyGlobals = (data: any) => {
+    setGlobals({
+      headerScripts: data.headerScripts || '',
+      bodyScripts: data.bodyScripts || '',
+      footerScripts: data.footerScripts || '',
+      robotsExtraDisallow: Array.isArray(data.robotsExtraDisallow)
+        ? data.robotsExtraDisallow.join('\n')
+        : '',
+      faviconUrl: data.faviconUrl || '',
+      defaultOgImage: data.defaultOgImage || '',
+    });
+  };
 
   React.useEffect(() => {
     fetch('/api/admin/seo')
@@ -49,18 +66,10 @@ export default function SeoManagerPage() {
     fetch('/api/admin/site-settings')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data) {
-          setGlobals({
-            headerScripts: data.headerScripts || '',
-            bodyScripts: data.bodyScripts || '',
-            footerScripts: data.footerScripts || '',
-            robotsExtraDisallow: Array.isArray(data.robotsExtraDisallow)
-              ? data.robotsExtraDisallow.join('\n')
-              : '',
-          });
-        }
+        if (data) applyGlobals(data);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setGlobalsLoaded(true));
   }, []);
 
   const startEdit = (row: SeoRow) => {
@@ -91,6 +100,10 @@ export default function SeoManagerPage() {
   };
 
   const saveGlobals = async () => {
+    if (!globalsLoaded) {
+      toast.error('SEO settings are still loading');
+      return;
+    }
     setSavingGlobals(true);
     try {
       const res = await fetch('/api/admin/site-settings', {
@@ -104,10 +117,17 @@ export default function SeoManagerPage() {
             .split('\n')
             .map((s) => s.trim())
             .filter(Boolean),
+          faviconUrl: globals.faviconUrl,
+          defaultOgImage: globals.defaultOgImage,
         }),
       });
-      if (res.ok) toast.success('Global SEO settings saved');
-      else toast.error('Failed to save global settings');
+      const data = await res.json().catch(() => null);
+      if (res.ok && data) {
+        applyGlobals(data);
+        toast.success('Global SEO settings saved');
+      } else {
+        toast.error('Failed to save global settings');
+      }
     } finally {
       setSavingGlobals(false);
     }
@@ -120,7 +140,39 @@ export default function SeoManagerPage() {
           <Globe className="w-4 h-4 text-[#4B2A63]" />
           SEO Manager
         </h1>
-        <p className="text-slate-500">Manage meta titles, descriptions, and indexing per page.</p>
+        <p className="text-slate-500">Manage meta titles, descriptions, indexing, favicon, and the default share image.</p>
+      </div>
+
+      <div className="admin-compact-card p-4 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold text-slate-700">Favicon & Default OG Image</p>
+            <p className="text-[11px] text-slate-400">
+              Upload a site favicon and a default Open Graph image used when a page has no OG image of its own.
+            </p>
+          </div>
+          <Button size="xs" onClick={saveGlobals} disabled={savingGlobals || !globalsLoaded}>
+            <Save className="w-3.5 h-3.5" /> {savingGlobals ? 'Saving…' : 'Save'}
+          </Button>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <MediaField
+            fieldKey="favicon"
+            label="Favicon"
+            value={globals.faviconUrl}
+            onChange={(val) => setGlobals((prev) => ({ ...prev, faviconUrl: val }))}
+            accept=".ico,.png,.svg,.jpg,.jpeg,.webp,image/x-icon,image/png,image/svg+xml,image/jpeg,image/webp"
+            skipOptimize
+            hint="Recommended: square ICO, PNG, or SVG. This appears in browser tabs and bookmarks."
+          />
+          <MediaField
+            fieldKey="seo-og-image"
+            label="Default OG Image"
+            value={globals.defaultOgImage}
+            onChange={(val) => setGlobals((prev) => ({ ...prev, defaultOgImage: val }))}
+            hint="Recommended size: 1200×630. Used for social shares when a page has no OG image."
+          />
+        </div>
       </div>
 
       <div className="admin-compact-card overflow-hidden">
@@ -197,7 +249,7 @@ export default function SeoManagerPage() {
               Apply site-wide header/body/footer scripts and extra robots.txt disallow paths.
             </p>
           </div>
-          <Button size="xs" onClick={saveGlobals} disabled={savingGlobals}>
+          <Button size="xs" onClick={saveGlobals} disabled={savingGlobals || !globalsLoaded}>
             <Save className="w-3.5 h-3.5" /> {savingGlobals ? 'Saving…' : 'Save Globals'}
           </Button>
         </div>

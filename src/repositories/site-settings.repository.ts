@@ -12,6 +12,8 @@ export interface SeoGlobals {
   preferWww: boolean;
   forceHttps: boolean;
   defaultHomePage?: string;
+  faviconUrl: string;
+  defaultOgImage: string;
 }
 
 export interface FormTypeSettings {
@@ -50,7 +52,24 @@ const DEFAULT_SEO_GLOBALS: SeoGlobals = {
   preferWww: false,
   forceHttps: true,
   defaultHomePage: '/',
+  faviconUrl: '',
+  defaultOgImage: '',
 };
+
+export function sanitizePublicMediaUrl(value?: string | null): string {
+  const trimmed = (value || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('..')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return trimmed;
+  } catch {
+    return '';
+  }
+  return '';
+}
 
 const DEFAULT_FORM_SETTINGS: FormSettings = {
   contact: { thankYouUrl: '/thank-you' },
@@ -84,15 +103,21 @@ function normalizeServicesList(list?: unknown): string[] {
 }
 
 export class SiteSettingsRepository {
-  async getSeoGlobals(): Promise<SeoGlobals> {
+  async getSeoGlobals(options?: { fresh?: boolean }): Promise<SeoGlobals> {
+    const load = async () => {
+      const row = await db.query.siteSettings.findFirst({
+        where: eq(siteSettings.key, SEO_GLOBALS_KEY),
+      });
+      if (!row?.value || typeof row.value !== 'object') return DEFAULT_SEO_GLOBALS;
+      const merged = { ...DEFAULT_SEO_GLOBALS, ...(row.value as Partial<SeoGlobals>) };
+      merged.faviconUrl = sanitizePublicMediaUrl(merged.faviconUrl);
+      merged.defaultOgImage = sanitizePublicMediaUrl(merged.defaultOgImage);
+      return merged;
+    };
+
     try {
-      return await withCache(CACHE_KEY, async () => {
-        const row = await db.query.siteSettings.findFirst({
-          where: eq(siteSettings.key, SEO_GLOBALS_KEY),
-        });
-        if (!row?.value || typeof row.value !== 'object') return DEFAULT_SEO_GLOBALS;
-        return { ...DEFAULT_SEO_GLOBALS, ...(row.value as Partial<SeoGlobals>) };
-      }, 300);
+      if (options?.fresh) return await load();
+      return await withCache(CACHE_KEY, load, 300);
     } catch {
       return DEFAULT_SEO_GLOBALS;
     }
@@ -101,6 +126,12 @@ export class SiteSettingsRepository {
   async updateSeoGlobals(partial: Partial<SeoGlobals>): Promise<SeoGlobals> {
     const current = await this.getSeoGlobals();
     const next = { ...current, ...partial };
+    if (partial.faviconUrl !== undefined) {
+      next.faviconUrl = sanitizePublicMediaUrl(partial.faviconUrl);
+    }
+    if (partial.defaultOgImage !== undefined) {
+      next.defaultOgImage = sanitizePublicMediaUrl(partial.defaultOgImage);
+    }
 
     const existing = await db.query.siteSettings.findFirst({
       where: eq(siteSettings.key, SEO_GLOBALS_KEY),

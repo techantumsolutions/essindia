@@ -44,6 +44,33 @@ export interface BlogPost {
   author: BlogAuthor;
 }
 
+function stripHtmlToText(value?: string | null): string {
+  if (!value || typeof value !== 'string') return '';
+  return value
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Listing excerpt: Content Segments tab, segment 2, first item's first description. */
+export function getBlogListingDescription(content: Record<string, any> | null | undefined): string {
+  const segments = Array.isArray(content?.contentSegments) ? content.contentSegments : [];
+  const segment2 = segments[1];
+  const firstItem = Array.isArray(segment2?.items) ? segment2.items[0] : null;
+  const descriptions = Array.isArray(firstItem?.descriptions) ? firstItem.descriptions : [];
+  const firstDescription = descriptions.find((entry: unknown) => stripHtmlToText(String(entry || '')))
+    || firstItem?.description
+    || '';
+  return stripHtmlToText(String(firstDescription || ''));
+}
+
 export const defaultBlogs: BlogPost[] = [
   {
     title: 'How Power BI Services Fix Multi-System Data Mismatches',

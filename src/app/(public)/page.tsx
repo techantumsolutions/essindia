@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
     };
   }
 
-  return buildPageMetadata({
+  return await buildPageMetadata({
     title: page.seo?.title,
     pageTitle: page.title,
     description: page.seo?.description,

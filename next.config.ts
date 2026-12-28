@@ -54,6 +54,11 @@ const nextConfig: NextConfig = {
     void forceHttps;
     return rules;
   },
+  async rewrites() {
+    return [
+      { source: '/favicon.ico', destination: '/api/favicon' },
+    ];
+  },
 };
 
 export default nextConfig;

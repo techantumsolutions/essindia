@@ -141,7 +141,14 @@ export function UgandaInsights({ content }: { content?: UgandaInsightsContent })
   };
 
   return (
-    <section className="w-full py-8 md:py-10 bg-white flex flex-col items-center border-b">
+    <section className="uganda-insights w-full py-8 md:py-10 bg-white flex flex-col items-center border-b">
+      <style>{`
+        .uganda-insights button.uganda-insights-tab.rounded-xl[data-tab-button="true"],
+        .uganda-insights button.uganda-insights-tab.rounded-xl[data-tab-button="true"] *,
+        .uganda-insights a.uganda-insights-cta.rounded-full {
+          font-size: 16px !important;
+        }
+      `}</style>
       <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         {/* Header Block */}
         <div className="text-center max-w-3xl mx-auto">
@@ -157,7 +164,7 @@ export function UgandaInsights({ content }: { content?: UgandaInsightsContent })
             />
           )}
           {description && (
-            <FormattedText content={description} className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl mx-auto" />
+            <FormattedText content={description} className="text-[16px] text-slate-400 leading-relaxed max-w-2xl mx-auto" />
           )}
         </div>
 
@@ -198,7 +205,7 @@ export function UgandaInsights({ content }: { content?: UgandaInsightsContent })
                   aria-selected={isActive}
                   data-tab-button="true"
                   onClick={() => handleTabClick(idx)}
-                  className={`px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap shrink-0 ${
+                  className={`uganda-insights-tab px-5 py-3 rounded-xl text-[16px] font-semibold transition-all duration-200 whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'bg-[#1d1b4b] text-white shadow-md shadow-[#1d1b4b]/20 scale-100'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 cursor-pointer'
@@ -248,21 +255,21 @@ export function UgandaInsights({ content }: { content?: UgandaInsightsContent })
 
                 {/* Body Paragraphs */}
                 {activeTab.body1 && (
-                  <FormattedText content={activeTab.body1} className="text-xs sm:text-sm text-slate-700 leading-relaxed" />
+                  <FormattedText content={activeTab.body1} className="text-[16px] text-slate-700 leading-relaxed" />
                 )}
                 {activeTab.body2 && (
-                  <FormattedText content={activeTab.body2} className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium" />
+                  <FormattedText content={activeTab.body2} className="text-[16px] text-slate-700 leading-relaxed font-medium" />
                 )}
 
                 {/* Points checklist */}
                 {activeTab.points && activeTab.points.length > 0 && (
                   <ul className="space-y-4 pt-2">
                     {activeTab.points.map((p, pidx) => (
-                      <li key={pidx} className="text-xs sm:text-sm text-slate-700 flex items-start gap-3">
+                      <li key={pidx} className="text-[16px] text-slate-700 flex items-start gap-3">
                         <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-slate-900 mt-2" />
                         <div>
-                          <FormattedText content={p.title} as="strong" className="text-slate-950 font-bold mr-1" />
-                          <FormattedText content={p.description} as="span" className="text-slate-600" />
+                          <FormattedText content={p.title} as="strong" className="text-[16px] text-slate-950 font-bold mr-1" />
+                          <FormattedText content={p.description} as="span" className="text-[16px] text-slate-600" />
                         </div>
                       </li>
                     ))}
@@ -271,7 +278,7 @@ export function UgandaInsights({ content }: { content?: UgandaInsightsContent })
 
                 {/* Subsections Rich text */}
                 {activeTab.subsections && activeTab.subsections.trim() && (
-                  <FormattedText content={activeTab.subsections} className="whitespace-pre-line text-xs sm:text-sm text-slate-700 leading-relaxed space-y-6 border-t border-slate-100 " />
+                  <FormattedText content={activeTab.subsections} className="whitespace-pre-line text-[16px] text-slate-700 leading-relaxed space-y-6 border-t border-slate-100 " />
                 )}
 
                 {/* Tab CTA Action Button */}
@@ -315,7 +322,7 @@ function TabCtaButton({ tab }: { tab: TabItem }) {
       <a
         href={tab.ctaUrl || '/contact-us'}
         onClick={tab.ctaFormType ? (e) => { e.preventDefault(); handleClick(); } : undefined}
-        className="inline-flex items-center justify-center px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-[#1d1b4b] hover:bg-[#151338] transition-all shadow-md shadow-[#1d1b4b]/20 cursor-pointer"
+        className="uganda-insights-cta inline-flex items-center justify-center px-6 py-3 rounded-full text-[16px] font-bold text-white bg-[#1d1b4b] hover:bg-[#151338] transition-all shadow-md shadow-[#1d1b4b]/20 cursor-pointer"
       >
         {tab.ctaText}
       </a>

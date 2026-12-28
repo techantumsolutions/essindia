@@ -13,9 +13,11 @@ interface MediaFieldProps {
   onChange: (value: string) => void;
   hint?: string;
   sectionType?: string;
+  accept?: string;
+  skipOptimize?: boolean;
 }
 
-export function MediaField({ fieldKey, label, value, onChange, hint, sectionType }: MediaFieldProps) {
+export function MediaField({ fieldKey, label, value, onChange, hint, sectionType, accept, skipOptimize }: MediaFieldProps) {
   const [showPreview, setShowPreview] = React.useState(true);
   const [isUploading, setIsUploading] = React.useState(false);
   const [isPickerOpen, setIsPickerOpen] = React.useState(false);
@@ -38,6 +40,7 @@ export function MediaField({ fieldKey, label, value, onChange, hint, sectionType
     try {
       const formData = new FormData();
       formData.append('file', file);
+      if (skipOptimize) formData.append('skipOptimize', 'true');
       const res = await fetch('/api/admin/media', { method: 'POST', body: formData });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Upload failed');
@@ -98,6 +101,7 @@ export function MediaField({ fieldKey, label, value, onChange, hint, sectionType
     if (allowedTabs.includes('videos')) parts.push('video/*');
     return parts.join(',');
   }, [allowedTabs]);
+  const fileAccept = accept || acceptString;
 
   return (
     <div className="space-y-2">
@@ -175,7 +179,7 @@ export function MediaField({ fieldKey, label, value, onChange, hint, sectionType
               ref={fileInputRef}
               type="file"
               className="hidden"
-              accept={acceptString}
+              accept={fileAccept}
               onChange={handleUpload}
             />
           </div>

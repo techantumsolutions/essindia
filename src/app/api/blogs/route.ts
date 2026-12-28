@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { pages, pageSections } from '@/lib/db/schema';
 import { desc, eq } from 'drizzle-orm';
-import { DEFAULT_TOPICS, DEFAULT_INDUSTRIES } from '@/lib/blogs-data';
+import { DEFAULT_TOPICS, DEFAULT_INDUSTRIES, getBlogListingDescription } from '@/lib/blogs-data';
 
 export async function GET() {
   try {
@@ -62,7 +62,7 @@ export async function GET() {
             avatar: content.authorCardAvatar || content.authorAvatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Staff',
           },
           image: content.heroBgImage || content.image || content.featuredImage || '/blog details/Image.png',
-          description: content.description || '',
+          description: getBlogListingDescription(content),
           contentHtml: content.contentHtml || '',
         };
       });

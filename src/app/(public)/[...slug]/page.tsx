@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!page) return { title: 'Page Not Found' };
 
-  return buildPageMetadata({
+  return await buildPageMetadata({
     title: page.seo?.title,
     pageTitle: page.title,
     description: page.seo?.description,

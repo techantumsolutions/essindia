@@ -352,7 +352,7 @@ export function Header({
 }
 
 const desktopNavItemClass =
-  "bg-transparent hover:bg-slate-50 text-[12px] xl:text-[13px] text-slate-700 font-medium cursor-pointer h-auto py-1 !px-1.5 w-auto max-w-none shrink-0 whitespace-nowrap tracking-tight";
+  "bg-transparent hover:bg-slate-50 text-[14px] text-slate-700 font-semibold cursor-pointer h-auto py-1 !px-1.5 w-auto max-w-none shrink-0 whitespace-nowrap tracking-tight";
 
 function DesktopNav({ items = [] }: { items: NavItem[] }) {
   const [value, setValue] = React.useState<string>("");
@@ -407,7 +407,7 @@ function DesktopNav({ items = [] }: { items: NavItem[] }) {
     return (
       <div className="flex w-full items-center justify-between">
         {items.map((item) => (
-          <span key={item.id} className="text-[12px] xl:text-[13px] text-slate-700 font-medium opacity-80 py-1 px-1.5">
+          <span key={item.id} className="text-[14px] text-slate-700 font-semibold opacity-80 py-1 px-1.5">
             {item.label}
           </span>
         ))}
