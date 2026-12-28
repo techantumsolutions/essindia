@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 import { safeImageUrl } from '@/lib/utils';
 
 interface IntegrationItem {
@@ -29,7 +30,7 @@ interface AssFeaturesGridContent {
 export function AssFeaturesGrid({ content }: { content?: AssFeaturesGridContent }) {
   const ctaUrl = (content as any)?.ctaUrl || '';
   const ctaFormType = ((content as any)?.ctaFormType || '') as CtaFormType;
-  const { handleClick: handleCtaClick, modalNode } = useCtaAction(ctaUrl, ctaFormType, (content as any)?.ctaPdfUrl || (content as any)?.pdfUrl);
+  const { handleClick: handleCtaClick, modalNode } = useCtaAction(ctaUrl, ctaFormType, (content as any)?.ctaPdfUrl || (content as any)?.pdfUrl, isFormPhoneRequired(content as any, 'ctaFormType'));
   const title = content?.title || 'Simplify Scheduling. Accelerate Productivity.';
 
   const defaultCategories: Category[] = [

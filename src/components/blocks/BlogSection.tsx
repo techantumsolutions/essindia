@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { TextReveal } from '@/components/animations/TextReveal';
 import { MotionSection, StaggerContainer } from '@/components/animations/MotionSection';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isPhoneMandatory } from '@/lib/forms/phone-required';
 
 interface Blog {
   title: string;
@@ -158,7 +159,8 @@ export function BlogSection({ content }: BlogSectionProps) {
   const buttonTextColor = content?.buttonTextColor || '#ffffff';
   const buttonHoverTextColor = content?.buttonHoverTextColor;
 
-  const { handleClick, modalNode } = useCtaAction(btnUrl, btnFormType, pdfUrl);
+  const { handleClick, modalNode } = useCtaAction(btnUrl, btnFormType, pdfUrl,
+    isPhoneMandatory((content as any)?.buttonPhoneRequired, (content as any)?.viewAllCta?.phoneRequired));
 
   const initialBlogs = (() => {
     const custom = content?.blogs || [];

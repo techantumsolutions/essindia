@@ -8,6 +8,7 @@ import { ArrowRight } from 'lucide-react';
 import { EuropeCommonSettings, EuropeSectionShell } from './EuropeSectionShell';
 import { CmsHeading } from '@/components/cms/CmsHeading';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 export interface EuropePromoCtaContent extends EuropeCommonSettings {
   image?: string;
@@ -37,7 +38,8 @@ export function EuropePromoCta({ content }: { content?: EuropePromoCtaContent })
   const buttonUrl = content?.buttonUrl || '/contact-us';
   const buttonFormType = (content?.buttonFormType || '') as CtaFormType;
 
-  const { handleClick: handleBtnClick, modalNode } = useCtaAction(buttonUrl, buttonFormType, (content as any)?.buttonPdfUrl || (content as any)?.pdfUrl);
+  const { handleClick: handleBtnClick, modalNode } = useCtaAction(buttonUrl, buttonFormType, (content as any)?.buttonPdfUrl || (content as any)?.pdfUrl,
+    isFormPhoneRequired(content as any, 'buttonFormType'));
 
   return (
     <EuropeSectionShell content={{ ...content, backgroundColor: '#f4f7fa', sectionPaddingTop: 'pt-14', sectionPaddingBottom: 'pb-14' }}>

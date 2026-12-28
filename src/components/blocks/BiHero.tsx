@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 import { HeroTitle } from '@/components/ui/HeroTitle';
 import { getHeroBackgroundStyles } from '@/lib/utils';
 
@@ -77,8 +78,10 @@ export function BiHero({ content }: { content?: BiHeroContent }) {
 
   const rightImage = content?.image || '/Business intilligence/Frame 211.png';
 
-  const { handleClick: handleBtn1Click, modalNode: modal1 } = useCtaAction(button1Url, button1FormType, content?.button1PdfUrl);
-  const { handleClick: handleBtn2Click, modalNode: modal2 } = useCtaAction(button2Url, button2FormType, content?.button2PdfUrl);
+  const { handleClick: handleBtn1Click, modalNode: modal1 } = useCtaAction(button1Url, button1FormType, content?.button1PdfUrl,
+    isFormPhoneRequired(content as any, 'button1FormType'));
+  const { handleClick: handleBtn2Click, modalNode: modal2 } = useCtaAction(button2Url, button2FormType, content?.button2PdfUrl,
+    isFormPhoneRequired(content as any, 'button2FormType'));
 
   const isGradient = bgColor.includes('gradient') || bgColor.includes('rgba') || bgColor.startsWith('linear') || bgColor.startsWith('radial');
 

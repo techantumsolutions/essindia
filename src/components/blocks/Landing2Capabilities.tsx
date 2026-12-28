@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 export interface CapabilityTabItem {
   name: string;
@@ -12,14 +13,29 @@ export interface CapabilityTabItem {
 }
 
 export interface Landing2CapabilitiesContent {
+  bgColor?: string;
   badge?: string;
+  badgeColor?: string;
   title?: string;
   titleColor?: string;
+  tabBgColor?: string;
+  tabHoverBgColor?: string;
+  tabTextColor?: string;
+  activeTabBgColor?: string;
+  activeTabTextColor?: string;
+  activeTabRingColor?: string;
+  cardBgColor?: string;
+  cardBorderColor?: string;
   tabs?: CapabilityTabItem[];
   ctaText?: string;
   ctaUrl?: string;
   ctaFormType?: string;
   ctaPdfUrl?: string;
+  ctaBgColor?: string;
+  ctaHoverBgColor?: string;
+  ctaTextColor?: string;
+  ctaHoverTextColor?: string;
+  ctaBorderColor?: string;
 }
 
 const DEFAULT_TABS: CapabilityTabItem[] = [
@@ -70,14 +86,29 @@ export function Landing2Capabilities({ content }: { content?: Landing2Capabiliti
     data.ctaUrl || '/contact-us',
     ctaFormType,
     data.ctaPdfUrl || (data as any).pdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'ctaFormType'));
 
   return (
-    <section className="py-14 bg-white border-b font-sans select-none px-6">
+    <section
+      className="py-14 bg-white border-b font-sans select-none px-6"
+      style={{
+        ...(data.bgColor ? { backgroundColor: data.bgColor } : {}),
+        '--l2c-tab-bg': data.tabBgColor || '#f8f9fa',
+        '--l2c-tab-hover-bg': data.tabHoverBgColor || '#f1f5f9',
+        '--l2c-tab-text': data.tabTextColor || '#334155',
+        '--l2c-active-tab-bg': data.activeTabBgColor || '#efeafe',
+        '--l2c-active-tab-text': data.activeTabTextColor || '#562ca0',
+        '--l2c-active-tab-ring': data.activeTabRingColor || 'rgba(86, 44, 160, 0.2)',
+      } as React.CSSProperties}
+    >
       <div className="container mx-auto max-w-6xl text-center">
         {/* Small Badge */}
         {data.badge && (
-          <span className="text-xs md:text-sm font-bold uppercase tracking-widest text-[#562ca0] mb-2 block">
+          <span
+            className="text-xs md:text-sm font-bold uppercase tracking-widest text-[#562ca0] mb-2 block"
+            style={data.badgeColor ? { color: data.badgeColor } : undefined}
+          >
             {data.badge}
           </span>
         )}
@@ -101,9 +132,14 @@ export function Landing2Capabilities({ content }: { content?: Landing2Capabiliti
                 key={idx}
                 type="button"
                 onClick={() => setActiveTabIdx(idx)}
+                style={
+                  isActive
+                    ? ({ boxShadow: `0 1px 2px 0 rgba(0,0,0,0.05), 0 0 0 1px var(--l2c-active-tab-ring)` } as React.CSSProperties)
+                    : undefined
+                }
                 className={`px-5 py-3 rounded-2xl text-xs md:text-sm font-bold transition-all duration-300 flex items-center gap-2.5 cursor-pointer ${isActive
-                    ? 'bg-[#efeafe] text-[#562ca0] shadow-sm ring-1 ring-[#562ca0]/20'
-                    : 'bg-[#f8f9fa] text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-[var(--l2c-active-tab-bg)] text-[var(--l2c-active-tab-text)]'
+                    : 'bg-[var(--l2c-tab-bg)] text-[var(--l2c-tab-text)] hover:bg-[var(--l2c-tab-hover-bg)] hover:text-slate-900'
                   }`}
               >
                 <span>{tab.name || (tab as any).tabName || 'Tab'}</span>
@@ -113,7 +149,13 @@ export function Landing2Capabilities({ content }: { content?: Landing2Capabiliti
         </div>
 
         {/* Dashboard Mockup Display Card */}
-        <div className="relative w-full max-w-5xl mx-auto aspect-[16/10.5] rounded-3xl overflow-hidden shadow-xl border border-slate-100 bg-[#fbfbfe] mb-12">
+        <div
+          className="relative w-full max-w-5xl mx-auto aspect-[16/10.5] rounded-3xl overflow-hidden shadow-xl border border-slate-100 bg-[#fbfbfe] mb-12"
+          style={{
+            ...(data.cardBgColor ? { backgroundColor: data.cardBgColor } : {}),
+            ...(data.cardBorderColor ? { borderColor: data.cardBorderColor } : {}),
+          }}
+        >
           <Image
             src={activeTab.image || '/Landing Page-2/assets/image 365.png'}
             alt={activeTab.name || 'Core ERP Dashboard'}
@@ -129,7 +171,14 @@ export function Landing2Capabilities({ content }: { content?: Landing2Capabiliti
             <a
               href={data.ctaUrl || '/contact-us'}
               onClick={ctaFormType ? (e) => { e.preventDefault(); handleClick(); } : undefined}
-              className="inline-flex items-center justify-center bg-[#462294] hover:bg-[#381a79] text-white px-9 py-4 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg cursor-pointer"
+              style={{
+                '--l2c-cta-bg': data.ctaBgColor || '#462294',
+                '--l2c-cta-hover-bg': data.ctaHoverBgColor || data.ctaBgColor || '#381a79',
+                '--l2c-cta-text': data.ctaTextColor || '#ffffff',
+                '--l2c-cta-hover-text': data.ctaHoverTextColor || data.ctaTextColor || '#ffffff',
+                '--l2c-cta-border': data.ctaBorderColor || 'transparent',
+              } as React.CSSProperties}
+              className="inline-flex items-center justify-center bg-[var(--l2c-cta-bg)] hover:bg-[var(--l2c-cta-hover-bg)] text-[var(--l2c-cta-text)] hover:text-[var(--l2c-cta-hover-text)] border border-[var(--l2c-cta-border)] px-9 py-4 rounded-md font-bold text-xs md:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
               {data.ctaText}
             </a>

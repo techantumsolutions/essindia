@@ -5,6 +5,7 @@ import { getHeroBackgroundStyles } from '@/lib/utils';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 import { HeroTitle } from '@/components/ui/HeroTitle';
 
 export interface UgandaHeroContent {
@@ -72,8 +73,10 @@ export function UgandaHero({ content }: { content?: UgandaHeroContent }) {
   const secondaryButtonUrl = content?.secondaryButtonUrl || '/contact-us';
   const secondaryButtonFormType = (content?.secondaryButtonFormType || '') as CtaFormType;
 
-  const { handleClick: handlePrimaryClick, modalNode: primaryModal } = useCtaAction(primaryButtonUrl, primaryButtonFormType, content?.primaryButtonPdfUrl);
-  const { handleClick: handleSecondaryClick, modalNode: secondaryModal } = useCtaAction(secondaryButtonUrl, secondaryButtonFormType, content?.secondaryButtonPdfUrl);
+  const { handleClick: handlePrimaryClick, modalNode: primaryModal } = useCtaAction(primaryButtonUrl, primaryButtonFormType, content?.primaryButtonPdfUrl,
+    isFormPhoneRequired(content as any, 'primaryButtonFormType'));
+  const { handleClick: handleSecondaryClick, modalNode: secondaryModal } = useCtaAction(secondaryButtonUrl, secondaryButtonFormType, content?.secondaryButtonPdfUrl,
+    isFormPhoneRequired(content as any, 'secondaryButtonFormType'));
 
   const bgStyles = getHeroBackgroundStyles({
     gradientColor1: content?.gradientColor1,

@@ -25,13 +25,18 @@ import { completeFormSuccess } from '@/lib/forms/form-success';
 import { PhoneField } from '@/components/ui/PhoneField';
 import { ServiceSelectField } from '@/components/ui/ServiceSelectField';
 
+const FORM_SELECT_TRIGGER_CLASS =
+  'cursor-pointer [&_svg]:transition-transform [&[data-popup-open]_svg]:rotate-180';
+
 interface ContactLeadModalProps {
   isOpen: boolean;
   onClose: () => void;
   pageName?: string;
+  phoneRequired?: boolean;
+  preview?: boolean;
 }
 
-export function ContactLeadModal({ isOpen, onClose, pageName }: ContactLeadModalProps) {
+export function ContactLeadModal({ isOpen, onClose, pageName, phoneRequired = true, preview = false }: ContactLeadModalProps) {
   const pathname = usePathname();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [formData, setFormData] = React.useState({
@@ -63,6 +68,7 @@ export function ContactLeadModal({ isOpen, onClose, pageName }: ContactLeadModal
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (preview) return;
 
     const nameCheck = validateName(formData.name);
     if (!nameCheck.isValid) {
@@ -74,7 +80,7 @@ export function ContactLeadModal({ isOpen, onClose, pageName }: ContactLeadModal
       toast.error(emailCheck.message);
       return;
     }
-    const phoneCheck = validateAndFormatPhone(formData.phone, selectedDialCode);
+    const phoneCheck = validateAndFormatPhone(formData.phone, selectedDialCode, phoneRequired);
     if (!phoneCheck.isValid) {
       toast.error(phoneCheck.message);
       return;
@@ -118,6 +124,7 @@ export function ContactLeadModal({ isOpen, onClose, pageName }: ContactLeadModal
           countryCode: selectedDialCode,
           country: countryInfo?.name || '',
           formType: 'contact',
+          phoneRequired,
           pageName: pageName || pathname || document.title,
         }),
       });
@@ -149,27 +156,27 @@ export function ContactLeadModal({ isOpen, onClose, pageName }: ContactLeadModal
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Contact Us</DialogTitle>
-          <DialogDescription>
+      <DialogContent className="sm:max-w-3xl w-full p-0 gap-0 overflow-hidden [&_[data-slot=dialog-close]]:text-white [&_[data-slot=dialog-close]]:hover:bg-white/10 [&_[data-slot=dialog-close]]:hover:text-white">
+        <DialogHeader className="bg-[#4B2A63] px-4 pt-4 pb-3 pr-12">
+          <DialogTitle className="text-white">Contact Us</DialogTitle>
+          <DialogDescription className="text-white/80">
             Please fill out the form below and our team will get in touch with you shortly.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4" noValidate>
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 px-4 pt-3 pb-4" noValidate>
           <div className="space-y-2">
             <label className="text-sm font-medium text-slate-700">Full Name *</label>
-            <Input required name="name" value={formData.name} onChange={handleChange} placeholder="Enter Name" />
+            <Input required name="name" value={formData.name} onChange={handleChange} placeholder="Enter Name" className="h-[38px] rounded-md border-slate-200 px-3" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-700">Email Address *</label>
-            <Input required type="email" name="email" value={formData.email} onChange={handleChange} placeholder="Enter Email" />
+            <label className="text-sm font-medium text-slate-700">Business Email *</label>
+            <Input required type="email" name="email" value={formData.email} onChange={handleChange} placeholder="Enter Email" className="h-[38px] rounded-md border-slate-200 px-3" />
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-700">Phone Number *</label>
+            <label className="text-sm font-medium text-slate-700">Phone Number{phoneRequired ? ' *' : ''}</label>
             <PhoneField
               variant="split"
-              required
+              required={phoneRequired}
               name="phone"
               value={formData.phone}
               onChange={(phone) => setFormData((prev) => ({ ...prev, phone }))}
@@ -177,16 +184,17 @@ export function ContactLeadModal({ isOpen, onClose, pageName }: ContactLeadModal
               onCountryChange={handleDialChange}
               placeholder="Enter Mobile No"
               contentClassName="max-h-48"
+              triggerClassName={FORM_SELECT_TRIGGER_CLASS}
             />
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium text-slate-700">Company Name *</label>
-            <Input required name="company" value={formData.company} onChange={handleChange} placeholder="Enter Company Name" />
+            <Input required name="company" value={formData.company} onChange={handleChange} placeholder="Enter Company Name" className="h-[38px] rounded-md border-slate-200 px-3" />
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium text-slate-700">Country *</label>
             <Select value={selectedCountry} onValueChange={(v) => setSelectedCountry(v || '')} onOpenChange={(open) => !open && setSearchQuery('')}>
-              <SelectTrigger className="w-full px-4 !h-[38px] rounded-md border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C2B6A] focus-visible:border-transparent transition-all text-sm bg-white shadow-none">
+              <SelectTrigger className={`w-full px-4 !h-[38px] rounded-md border border-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C2B6A] focus-visible:border-transparent transition-all text-sm bg-white shadow-none ${FORM_SELECT_TRIGGER_CLASS}`}>
                 <SelectValue placeholder="Select Country">
                   {selectedCountry ? (
                     <span className="flex items-center">
@@ -236,9 +244,10 @@ export function ContactLeadModal({ isOpen, onClose, pageName }: ContactLeadModal
             <ServiceSelectField
               value={formData.service}
               onChange={(service) => setFormData((prev) => ({ ...prev, service }))}
+              triggerClassName={FORM_SELECT_TRIGGER_CLASS}
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2 sm:col-span-2">
             <label className="text-sm font-medium text-slate-700">Message *</label>
             <textarea 
               required
@@ -250,7 +259,7 @@ export function ContactLeadModal({ isOpen, onClose, pageName }: ContactLeadModal
             />
           </div>
           
-          <div className="pt-2">
+          <div className="pt-1 sm:col-span-2">
             <div className="flex items-center space-x-3 mb-2">
               <input
                 type="checkbox"
@@ -268,7 +277,7 @@ export function ContactLeadModal({ isOpen, onClose, pageName }: ContactLeadModal
             </p>
           </div>
           
-          <div className="pt-4 flex justify-end gap-3">
+          <div className="pt-2 sm:col-span-2 flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>

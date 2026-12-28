@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 export default function CtaSection({ content }: { content?: any }) {
   const [isBtnHovered, setIsBtnHovered] = useState(false);
@@ -21,7 +22,7 @@ export default function CtaSection({ content }: { content?: any }) {
   } = content || {};
 
   const formType = (button1FormType || '') as CtaFormType;
-  const { handleClick, modalNode } = useCtaAction(button1Url, formType, button1PdfUrl || pdfUrl);
+  const { handleClick, modalNode } = useCtaAction(button1Url, formType, button1PdfUrl || pdfUrl, isFormPhoneRequired(content as any, 'button1FormType'));
 
   return (
     <section className="py-12 px-6 border-t border-b bg-white">

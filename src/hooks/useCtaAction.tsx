@@ -11,7 +11,7 @@ export type CtaFormType = '' | 'contact' | 'cta';
  * Shared hook: returns an onClick handler + the modal JSX for a CTA button.
  * If formType is empty or not set, falls back to navigating to the URL.
  */
-export function useCtaAction(url: string, formType: CtaFormType = '', pdfUrl?: string) {
+export function useCtaAction(url: string, formType: CtaFormType = '', pdfUrl?: string, phoneRequired = true) {
   const router = useRouter();
   const [isOpen, setIsOpen] = React.useState(false);
 
@@ -38,6 +38,7 @@ export function useCtaAction(url: string, formType: CtaFormType = '', pdfUrl?: s
         <ContactLeadModal
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
+          phoneRequired={phoneRequired}
         />
       );
     }
@@ -47,11 +48,12 @@ export function useCtaAction(url: string, formType: CtaFormType = '', pdfUrl?: s
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
           pdfUrl={pdfUrl}
+          phoneRequired={phoneRequired}
         />
       );
     }
     return null;
-  }, [formType, isOpen, pdfUrl]);
+  }, [formType, isOpen, pdfUrl, phoneRequired]);
 
   return { handleClick, modalNode };
 }

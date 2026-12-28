@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 export interface ServiceCard {
   image?: string;
@@ -65,7 +66,8 @@ function CardItem({ card, index }: { card: ServiceCard; index: number }) {
     card.ctaUrl || '/contact-us',
     (card.ctaFormType || '') as CtaFormType,
     (card as any)?.ctaPdfUrl || (card as any)?.pdfUrl
-  );
+  ,
+    isFormPhoneRequired(card as any, 'ctaFormType'));
 
   return (
     <motion.article

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { Play, X } from 'lucide-react';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 export interface TabItem {
   name: string;
@@ -111,13 +112,15 @@ export function Landing1Showcase({ content }: { content?: Landing1ShowcaseConten
     primaryUrl,
     primaryFormType,
     activeTabData?.primaryCtaPdfUrl
-  );
+  ,
+    isFormPhoneRequired(activeTabData as any, 'primaryCtaFormType'));
 
   const { handleClick: handleSecondaryClick, modalNode: secondaryModal } = useCtaAction(
     secondaryUrl,
     secondaryFormType,
     activeTabData?.secondaryCtaPdfUrl
-  );
+  ,
+    isFormPhoneRequired(activeTabData as any, 'secondaryCtaFormType'));
 
   return (
     <section className="py-12 border-t border-b bg-[#FAF9FD] font-sans select-none">

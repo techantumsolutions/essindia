@@ -459,6 +459,7 @@ function baseHumanLabel(key: string): string {
   if (key === 'button1FormType') return 'Button 1 Form Action';
   if (key === 'button2FormType') return 'Button 2 Form Action';
   if (key === 'ctaFormType') return 'CTA Form Action';
+  if (key === 'phoneRequired' || key.endsWith('PhoneRequired')) return 'Phone number mandatory';
   if (key === 'primaryCtaFormType') return 'Primary CTA Form Action';
   if (key === 'secondaryCtaFormType') return 'Secondary CTA Form Action';
   if (key === 'whatWeGet') return 'What You Get';
@@ -743,6 +744,7 @@ export function detectFieldType(
 ): FieldType {
   if (key === 'specs' || key === 'columns' || key === 'pills' || key === 'badges' || key === 'process' || key === 'works') return 'array';
   if (key === 'enableCta' || key === 'enableTitleGradientAnimation' || (key.startsWith('enable') && key.toLowerCase().includes('animation'))) return 'boolean';
+  if (key === 'phoneRequired' || key.endsWith('PhoneRequired')) return 'boolean';
   if (value === null || value === undefined) return 'null';
   if (key.toLowerCase() === 'rating') return 'ratingSelect';
   if (typeof value === 'boolean') return 'boolean';

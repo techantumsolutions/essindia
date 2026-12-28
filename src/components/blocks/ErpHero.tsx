@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { MotionSection } from '@/components/animations/MotionSection';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 import { getHeroBackgroundStyles } from '@/lib/utils';
 import { HeroTitle } from '@/components/ui/HeroTitle';
 
@@ -74,8 +75,10 @@ export function ErpHero({ content }: ErpHeroProps) {
   const button2FormType = (content?.button2FormType || '') as CtaFormType;
   const image = content?.image || '/BANNER-IMMAGE-LEFT.png';
 
-  const { handleClick: handleBtn1Click, modalNode: modal1 } = useCtaAction(button1Url, button1FormType, (content as any)?.button1PdfUrl);
-  const { handleClick: handleBtn2Click, modalNode: modal2 } = useCtaAction(button2Url, button2FormType, (content as any)?.button2PdfUrl);
+  const { handleClick: handleBtn1Click, modalNode: modal1 } = useCtaAction(button1Url, button1FormType, (content as any)?.button1PdfUrl,
+    isFormPhoneRequired(content as any, 'button1FormType'));
+  const { handleClick: handleBtn2Click, modalNode: modal2 } = useCtaAction(button2Url, button2FormType, (content as any)?.button2PdfUrl,
+    isFormPhoneRequired(content as any, 'button2FormType'));
   const highlightedWordIndices = Array.isArray(content?.highlightedWordIndices)
     ? content.highlightedWordIndices
     : [3, 4, 6];

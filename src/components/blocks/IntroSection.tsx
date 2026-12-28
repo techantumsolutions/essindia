@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { TextReveal } from '@/components/animations/TextReveal';
 import { MotionSection } from '@/components/animations/MotionSection';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isPhoneMandatory } from '@/lib/forms/phone-required';
 
 interface IntroContent {
   heading?: string;
@@ -42,7 +43,8 @@ export function IntroSection({ content }: IntroSectionProps) {
   const buttonTextColor = content?.buttonTextColor || '#ffffff';
   const buttonHoverTextColor = content?.buttonHoverTextColor;
 
-  const { handleClick, modalNode } = useCtaAction(url, formType, pdfUrl);
+  const { handleClick, modalNode } = useCtaAction(url, formType, pdfUrl,
+    isPhoneMandatory((content as any)?.buttonPhoneRequired, (content as any)?.cta?.phoneRequired));
 
   return (
     <section className="py-14 bg-[#F8F9FA] text-center border-y border-slate-100 overflow-hidden">

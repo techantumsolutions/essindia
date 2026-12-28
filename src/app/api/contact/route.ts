@@ -27,6 +27,7 @@ const contactSchema = z.object({
   formType: z.string().optional(),
   pageName: z.string().optional(),
   pdfUrl: z.string().optional(),
+  phoneRequired: z.boolean().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -43,9 +44,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: FORM_SUBMIT_ERROR }, { status: 400 });
     }
 
-    const { name, email, phone, countryCode, company, country, service, message, formType, pageName, pdfUrl } = parsed.data;
+    const { name, email, phone, countryCode, company, country, service, message, formType, pageName, pdfUrl, phoneRequired: phoneRequiredFlag } = parsed.data;
     const type = formType || 'contact';
-    const phoneRequired = true;
+    const phoneRequired = (type === 'contact' || type === 'cta') && phoneRequiredFlag === false ? false : true;
     const companyRequired = type === 'landing-1' || type === 'landing-2' || type === 'contact';
     const serviceRequired = type !== 'career-cta';
     const messageRequired = type === 'contact';

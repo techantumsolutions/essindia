@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { TextReveal } from '@/components/animations/TextReveal';
 import { MotionSection } from '@/components/animations/MotionSection';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isPhoneMandatory } from '@/lib/forms/phone-required';
 
 interface Industry {
   name: string;
@@ -88,7 +89,8 @@ export function IndustrySection({ content }: IndustrySectionProps) {
   const buttonTextColor = content?.buttonTextColor || '#462885';
   const buttonHoverTextColor = content?.buttonHoverTextColor;
 
-  const { handleClick, modalNode } = useCtaAction(btnUrl, btnFormType, pdfUrl);
+  const { handleClick, modalNode } = useCtaAction(btnUrl, btnFormType, pdfUrl,
+    isPhoneMandatory((content as any)?.buttonPhoneRequired, (content as any)?.viewAllCta?.phoneRequired));
 
   const checkScroll = useCallback(() => {
     if (scrollRef.current) {

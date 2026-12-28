@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { EuropeCommonSettings, EuropeSectionShell } from './EuropeSectionShell';
 import { CmsHeading } from '@/components/cms/CmsHeading';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 interface SlideImage {
   image?: string;
@@ -116,12 +117,14 @@ function ShowcaseItemCard({ item, index }: { item: ShowcaseItem; index: number }
     primaryButtonUrl,
     primaryButtonFormType,
     item.primaryButtonPdfUrl
-  );
+  ,
+    isFormPhoneRequired(item as any, 'primaryButtonFormType'));
   const { handleClick: handleSecondaryClick, modalNode: secondaryModal } = useCtaAction(
     secondaryButtonUrl,
     secondaryButtonFormType,
     item.secondaryButtonPdfUrl
-  );
+  ,
+    isFormPhoneRequired(item as any, 'secondaryButtonFormType'));
 
   return (
     <div className="py-12 border-b border-white/10 last:border-b-0 space-y-6 text-left">

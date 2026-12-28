@@ -4,7 +4,9 @@ import React from 'react';
 import Image from 'next/image';
 
 export interface Landing2IntegrationsContent {
+  bgColor?: string;
   badge?: string;
+  badgeColor?: string;
   title?: string;
   titleColor?: string;
   logos?: string[];
@@ -37,12 +39,20 @@ export function Landing2Integrations({ content }: { content?: Landing2Integratio
     ? [...rawLogos, ...rawLogos, ...rawLogos, ...rawLogos] 
     : rawLogos;
 
+  const sectionBg = data.bgColor || '#e6e3f9';
+
   return (
-    <section className="py-14 bg-[#e6e3f9] font-sans select-none px-6 text-center overflow-hidden">
+    <section
+      className="py-14 bg-[#e6e3f9] font-sans select-none px-6 text-center overflow-hidden"
+      style={data.bgColor ? { backgroundColor: data.bgColor } : undefined}
+    >
       <div className="container mx-auto max-w-5xl mb-10">
         {/* Uppercase Purple Badge */}
         {data.badge && (
-          <span className="text-xs md:text-sm font-bold uppercase tracking-widest text-[#562ca0] mb-2 block">
+          <span
+            className="text-xs md:text-sm font-bold uppercase tracking-widest text-[#562ca0] mb-2 block"
+            style={data.badgeColor ? { color: data.badgeColor } : undefined}
+          >
             {data.badge}
           </span>
         )}
@@ -61,8 +71,14 @@ export function Landing2Integrations({ content }: { content?: Landing2Integratio
       {/* Auto Scrolling Infinite Marquee Container */}
       <div className="relative w-full overflow-hidden max-w-6xl mx-auto flex">
         {/* Left & Right Gradient Fades */}
-        <div className="absolute left-0 top-0 bottom-0 w-16 md:w-28 bg-gradient-to-r from-[#e6e3f9] to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-16 md:w-28 bg-gradient-to-l from-[#e6e3f9] to-transparent z-10 pointer-events-none" />
+        <div
+          className="absolute left-0 top-0 bottom-0 w-16 md:w-28 z-10 pointer-events-none"
+          style={{ background: `linear-gradient(to right, ${sectionBg}, transparent)` }}
+        />
+        <div
+          className="absolute right-0 top-0 bottom-0 w-16 md:w-28 z-10 pointer-events-none"
+          style={{ background: `linear-gradient(to left, ${sectionBg}, transparent)` }}
+        />
 
         <div className="flex items-center gap-8 md:gap-12 shrink-0 animate-integrations-marquee py-2 pr-8 md:pr-12 hover:[animation-play-state:paused]">
           {logoList.map((logoUrl, idx) => (

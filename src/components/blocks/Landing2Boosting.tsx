@@ -4,19 +4,28 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 export interface Landing2BoostingContent {
+  bgColor?: string;
   sectionTitle?: string;
   sectionTitleColor?: string;
   badge?: string;
+  badgeColor?: string;
   title?: string;
   titleColor?: string;
   description?: string;
+  descriptionColor?: string;
   image?: string;
   ctaText?: string;
   ctaUrl?: string;
   ctaFormType?: string;
   ctaPdfUrl?: string;
+  ctaBgColor?: string;
+  ctaHoverBgColor?: string;
+  ctaTextColor?: string;
+  ctaHoverTextColor?: string;
+  ctaBorderColor?: string;
 }
 
 const DEFAULT_CONTENT: Landing2BoostingContent = {
@@ -37,10 +46,14 @@ export function Landing2Boosting({ content }: { content?: Landing2BoostingConten
     data.ctaUrl || '/contact-us',
     ctaFormType,
     data.ctaPdfUrl || (data as any).pdfUrl
-  );
+  ,
+    isFormPhoneRequired(data as any, 'ctaFormType'));
 
   return (
-    <section className="py-14 bg-[#ebe8f8] font-sans select-none px-6">
+    <section
+      className="py-14 bg-[#ebe8f8] font-sans select-none px-6"
+      style={data.bgColor ? { backgroundColor: data.bgColor } : undefined}
+    >
       <div className="container mx-auto max-w-6xl">
         {/* Main Section Header */}
         {data.sectionTitle && (
@@ -71,7 +84,10 @@ export function Landing2Boosting({ content }: { content?: Landing2BoostingConten
           <div className="lg:col-span-5 space-y-5 text-left">
             {/* Small Badge */}
             {data.badge && (
-              <span className="text-xs md:text-sm font-bold uppercase tracking-widest text-[#562ca0] block">
+              <span
+                className="text-xs md:text-sm font-bold uppercase tracking-widest text-[#562ca0] block"
+                style={data.badgeColor ? { color: data.badgeColor } : undefined}
+              >
                 {data.badge}
               </span>
             )}
@@ -88,7 +104,10 @@ export function Landing2Boosting({ content }: { content?: Landing2BoostingConten
 
             {/* Description Paragraph */}
             {data.description && (
-              <p className="text-slate-700 text-sm md:text-base font-semibold leading-relaxed">
+              <p
+                className="text-slate-700 text-sm md:text-base font-semibold leading-relaxed"
+                style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
+              >
                 {data.description}
               </p>
             )}
@@ -99,7 +118,14 @@ export function Landing2Boosting({ content }: { content?: Landing2BoostingConten
                 <a
                   href={data.ctaUrl || '/contact-us'}
                   onClick={ctaFormType ? (e) => { e.preventDefault(); handleClick(); } : undefined}
-                  className="inline-flex items-center justify-center bg-[#462294] hover:bg-[#381a79] text-white px-8 py-3.5 rounded-md font-bold text-xs md:text-sm tracking-wider transition-all shadow-md hover:shadow-lg cursor-pointer"
+                  style={{
+                    '--l2b-cta-bg': data.ctaBgColor || '#462294',
+                    '--l2b-cta-hover-bg': data.ctaHoverBgColor || data.ctaBgColor || '#381a79',
+                    '--l2b-cta-text': data.ctaTextColor || '#ffffff',
+                    '--l2b-cta-hover-text': data.ctaHoverTextColor || data.ctaTextColor || '#ffffff',
+                    '--l2b-cta-border': data.ctaBorderColor || 'transparent',
+                  } as React.CSSProperties}
+                  className="inline-flex items-center justify-center bg-[var(--l2b-cta-bg)] hover:bg-[var(--l2b-cta-hover-bg)] text-[var(--l2b-cta-text)] hover:text-[var(--l2b-cta-hover-text)] border border-[var(--l2b-cta-border)] px-8 py-3.5 rounded-md font-bold text-xs md:text-sm tracking-wider transition-all shadow-md hover:shadow-lg cursor-pointer"
                 >
                   {data.ctaText}
                 </a>

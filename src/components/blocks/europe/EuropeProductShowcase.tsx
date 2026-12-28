@@ -8,6 +8,7 @@ import { ChevronDown } from 'lucide-react';
 import { EuropeCommonSettings, EuropeSectionShell } from './EuropeSectionShell';
 
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
+import { isFormPhoneRequired } from '@/lib/forms/phone-required';
 
 import { ArrowRight } from 'lucide-react';
 
@@ -52,7 +53,8 @@ export function EuropeProductShowcase({ content }: { content?: EuropeProductShow
   const buttonFormType = (content?.buttonFormType || '') as CtaFormType;
   const cards = (content?.cards?.length ? content.cards : DEFAULT_CARDS).slice(0, 4);
 
-  const { handleClick: handleBtnClick, modalNode } = useCtaAction(buttonUrl, buttonFormType, (content as any)?.buttonPdfUrl || (content as any)?.pdfUrl);
+  const { handleClick: handleBtnClick, modalNode } = useCtaAction(buttonUrl, buttonFormType, (content as any)?.buttonPdfUrl || (content as any)?.pdfUrl,
+    isFormPhoneRequired(content as any, 'buttonFormType'));
 
   return (
     <EuropeSectionShell content={{ ...content, backgroundColor: '#eef2f6' }}>

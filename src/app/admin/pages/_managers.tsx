@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus,
+  Search,
   Loader2,
   Layers,
   Trash2,
@@ -118,6 +119,8 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
   const [isFetchingDetail, setIsFetchingDetail] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState('basic');
   const [currentPage, setCurrentPage] = React.useState(1);
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const [statusFilter, setStatusFilter] = React.useState('all');
   const [importingSlug, setImportingSlug] = React.useState<string | null>(null);
   const itemsPerPage = 10;
 
@@ -157,16 +160,30 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
   const [resultsSubtitle, setResultsSubtitle] = React.useState('');
   const [resultsItems, setResultsItems] = React.useState(['']);
 
-  const totalPages = Math.max(1, Math.ceil(studies.length / itemsPerPage));
+  const filteredStudies = React.useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return studies.filter((study) => {
+      const studyStatus = String(study.status || (study.isStatic ? 'static' : 'draft')).toLowerCase();
+      if (statusFilter !== 'all' && studyStatus !== statusFilter) return false;
+      if (!query) return true;
+      return (
+        String(study.title || '').toLowerCase().includes(query) ||
+        String(study.slug || '').toLowerCase().includes(query) ||
+        studyStatus.includes(query)
+      );
+    });
+  }, [studies, searchQuery, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredStudies.length / itemsPerPage));
   const paginatedStudies = React.useMemo(
-    () => studies.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage),
-    [studies, currentPage]
+    () => filteredStudies.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage),
+    [filteredStudies, currentPage]
   );
 
   React.useEffect(() => {
-    const maxPage = Math.max(1, Math.ceil(studies.length / itemsPerPage));
+    const maxPage = Math.max(1, Math.ceil(filteredStudies.length / itemsPerPage));
     if (currentPage > maxPage) setCurrentPage(maxPage);
-  }, [studies.length, currentPage]);
+  }, [filteredStudies.length, currentPage]);
 
   const fetchStudies = React.useCallback(async () => {
     setIsLoading(true);
@@ -619,10 +636,37 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
             Create, view, edit, and delete case studies.
           </p>
         </div>
-        <Button onClick={handleOpenCreate} className="bg-[#4B2A63] hover:bg-[#3B198F] text-white rounded-full px-6 gap-2 h-10 shadow-sm">
-          <Plus className="w-4 h-4" />
-          Add Case Study
-        </Button>
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-72">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search case studies..."
+              className="w-full bg-slate-50 rounded-full pl-10 pr-4 py-2 text-sm font-medium outline-none border border-transparent focus:border-[#4B2A63]/20 focus:bg-white transition-all"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="bg-slate-50 rounded-full px-4 py-2 text-sm font-medium outline-none border border-transparent focus:border-[#4B2A63]/20 focus:bg-white transition-all cursor-pointer shrink-0"
+          >
+            <option value="all">All Status</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
+          <Button onClick={handleOpenCreate} className="bg-[#4B2A63] hover:bg-[#3B198F] text-white rounded-full px-6 gap-2 h-10 shadow-sm shrink-0">
+            <Plus className="w-4 h-4" />
+            Add Case Study
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -631,6 +675,11 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
         <div className="bg-slate-50 rounded-2xl p-10 text-center border border-dashed border-slate-200">
           <Layers className="w-10 h-10 text-slate-200 mx-auto mb-3" />
           <p className="text-slate-400 font-medium text-sm">No case studies found</p>
+        </div>
+      ) : filteredStudies.length === 0 ? (
+        <div className="bg-slate-50 rounded-2xl p-10 text-center border border-dashed border-slate-200">
+          <Search className="w-10 h-10 text-slate-200 mx-auto mb-3" />
+          <p className="text-slate-400 font-medium text-sm">No case studies match your search</p>
         </div>
       ) : (
         <div className="space-y-0">
@@ -729,18 +778,18 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
             </table>
           </div>
 
-          {studies.length > 0 && (
+          {filteredStudies.length > 0 && (
             <div className="border-t border-slate-100 pt-3 flex items-center justify-between gap-3">
               <p className="text-[11px] text-slate-500">
                 Showing{' '}
                 <span className="font-medium text-slate-900">
-                  {studies.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}
+                  {filteredStudies.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}
                 </span>{' '}
                 to{' '}
                 <span className="font-medium text-slate-900">
-                  {Math.min(currentPage * itemsPerPage, studies.length)}
+                  {Math.min(currentPage * itemsPerPage, filteredStudies.length)}
                 </span>{' '}
-                of <span className="font-medium text-slate-900">{studies.length}</span> case studies
+                of <span className="font-medium text-slate-900">{filteredStudies.length}</span> case studies
               </p>
               <div className="flex items-center gap-1.5">
                 <Button
@@ -1060,18 +1109,34 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
   const [showCreateModal, setShowCreateModal] = React.useState(false);
   const [isCreating, setIsCreating] = React.useState(false);
   const [currentPage, setCurrentPage] = React.useState(1);
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const [statusFilter, setStatusFilter] = React.useState('all');
   const itemsPerPage = 10;
 
-  const totalPages = Math.max(1, Math.ceil(blogs.length / itemsPerPage));
+  const filteredBlogs = React.useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return blogs.filter((blog) => {
+      const blogStatus = String(blog.status || 'draft').toLowerCase();
+      if (statusFilter !== 'all' && blogStatus !== statusFilter) return false;
+      if (!query) return true;
+      return (
+        String(blog.title || '').toLowerCase().includes(query) ||
+        String(blog.slug || '').toLowerCase().includes(query) ||
+        blogStatus.includes(query)
+      );
+    });
+  }, [blogs, searchQuery, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredBlogs.length / itemsPerPage));
   const paginatedBlogs = React.useMemo(
-    () => blogs.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage),
-    [blogs, currentPage]
+    () => filteredBlogs.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage),
+    [filteredBlogs, currentPage]
   );
 
   React.useEffect(() => {
-    const maxPage = Math.max(1, Math.ceil(blogs.length / itemsPerPage));
+    const maxPage = Math.max(1, Math.ceil(filteredBlogs.length / itemsPerPage));
     if (currentPage > maxPage) setCurrentPage(maxPage);
-  }, [blogs.length, currentPage]);
+  }, [filteredBlogs.length, currentPage]);
 
   // Form State
   const [title, setTitle] = React.useState('');
@@ -1847,6 +1912,34 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
         </div>
       </div>
 
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="relative w-full sm:w-72">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="Search blogs..."
+            className="w-full bg-slate-50 rounded-full pl-10 pr-4 py-2 text-sm font-medium outline-none border border-transparent focus:border-[#4B2A63]/20 focus:bg-white transition-all"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="bg-slate-50 rounded-full px-4 py-2 text-sm font-medium outline-none border border-transparent focus:border-[#4B2A63]/20 focus:bg-white transition-all cursor-pointer shrink-0"
+        >
+          <option value="all">All Status</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+        </select>
+      </div>
+
       {isLoading ? (
         <div className="flex justify-center items-center py-12">
           <Loader2 className="w-8 h-8 text-[#4B2A63] animate-spin" />
@@ -1858,6 +1951,11 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
           <p className="text-xs text-slate-300 mt-1">
             Click &ldquo;Add Blog Post&rdquo; to create your first article.
           </p>
+        </div>
+      ) : filteredBlogs.length === 0 ? (
+        <div className="bg-slate-50 rounded-2xl p-10 text-center border border-dashed border-slate-200">
+          <Search className="w-10 h-10 text-slate-200 mx-auto mb-3" />
+          <p className="text-slate-400 font-medium text-sm">No blogs match your search</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -1946,18 +2044,18 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
             </tbody>
           </table>
 
-          {blogs.length > 0 && (
+          {filteredBlogs.length > 0 && (
             <div className="border-t border-slate-100 pt-3 flex items-center justify-between gap-3">
               <p className="text-[11px] text-slate-500">
                 Showing{' '}
                 <span className="font-medium text-slate-900">
-                  {blogs.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}
+                  {filteredBlogs.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}
                 </span>{' '}
                 to{' '}
                 <span className="font-medium text-slate-900">
-                  {Math.min(currentPage * itemsPerPage, blogs.length)}
+                  {Math.min(currentPage * itemsPerPage, filteredBlogs.length)}
                 </span>{' '}
-                of <span className="font-medium text-slate-900">{blogs.length}</span> blogs
+                of <span className="font-medium text-slate-900">{filteredBlogs.length}</span> blogs
               </p>
               <div className="flex items-center gap-1.5">
                 <Button
@@ -2095,10 +2193,32 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                       <div className="space-y-1">
                         <label className="admin-label">Published Date</label>
                         <input
-                          type="text"
-                          value={date}
-                          onChange={(e) => setDate(e.target.value)}
-                          placeholder="e.g. May 15,2026"
+                          type="date"
+                          value={(() => {
+                            const raw = (date || '').trim();
+                            if (!raw) return '';
+                            if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+                            const parsed = new Date(raw.replace(/,(\S)/g, ', $1'));
+                            if (Number.isNaN(parsed.getTime())) return '';
+                            const y = parsed.getFullYear();
+                            const m = String(parsed.getMonth() + 1).padStart(2, '0');
+                            const d = String(parsed.getDate()).padStart(2, '0');
+                            return `${y}-${m}-${d}`;
+                          })()}
+                          onChange={(e) => {
+                            const iso = e.target.value;
+                            if (!iso) {
+                              setDate('');
+                              return;
+                            }
+                            const [y, m, d] = iso.split('-').map(Number);
+                            const formatted = new Date(y, m - 1, d).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                            });
+                            setDate(formatted);
+                          }}
                           className="admin-input font-medium"
                         />
                       </div>
