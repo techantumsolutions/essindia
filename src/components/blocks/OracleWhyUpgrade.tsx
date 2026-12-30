@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 
@@ -39,7 +40,7 @@ export function OracleWhyUpgrade({ content }: { content?: OracleWhyUpgradeConten
               transition={{ duration: 0.6 }}
               className="relative w-full max-w-lg mx-auto aspect-[4/3] flex items-center justify-center"
             >
-              <Image
+              <UniversalMediaRenderer
                 src={sideImage}
                 alt={title}
                 fill

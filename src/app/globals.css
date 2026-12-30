@@ -298,8 +298,13 @@ section h2 {
 
 .blog-article-content h3 {
   font-size: 16px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   line-height: 1.45 !important;
+}
+
+.blog-toc-list,
+.blog-toc-list ul {
+  list-style-type: disc !important;
 }
 
 .blog-article-content p,
@@ -338,6 +343,15 @@ section h2 {
 .formatted-text-content.privacy-policy-content.prose p:empty,
 .formatted-text-content.privacy-policy-content.prose p:has(> br:only-child) {
   min-height: calc(1em * var(--cms-line-height, 1.8));
+}
+
+/* CMS rich text + TipTap: keep each empty paragraph as one blank line. */
+.formatted-text-content p:empty,
+.formatted-text-content p:has(> br:only-child),
+.ProseMirror p:empty,
+.ProseMirror p:has(> br:only-child) {
+  min-height: 1.6em;
+  min-height: 1lh;
 }
 
 .ProseMirror p[style*="--cms-line-height"],

@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface StatCard {
@@ -126,7 +127,7 @@ export function RpaOverview({ content }: { content?: RpaOverviewContent }) {
               {card.icon && (
                 <div className="w-14 h-14 relative flex items-center justify-center bg-blue-50/50 rounded-xl">
                   <div className="w-8 h-8 relative">
-                    <Image
+                    <UniversalMediaRenderer
                       src={card.icon}
                       alt={card.title || 'Metric Icon'}
                       fill
@@ -169,7 +170,7 @@ export function RpaOverview({ content }: { content?: RpaOverviewContent }) {
                       className="relative w-36 h-14 sm:w-44 sm:h-16 md:w-52 md:h-20 shrink-0 select-none flex items-center justify-center"
                     >
                       {logo.image && (
-                        <Image
+                        <UniversalMediaRenderer
                           src={logo.image}
                           alt={logo.name || 'Partner Logo'}
                           fill
@@ -199,7 +200,7 @@ export function RpaOverview({ content }: { content?: RpaOverviewContent }) {
                     className="relative w-36 h-14 sm:w-44 sm:h-16 md:w-52 md:h-20 hover:scale-110 transition-all duration-300 select-none flex items-center justify-center"
                   >
                     {logo.image && (
-                      <Image
+                      <UniversalMediaRenderer
                         src={logo.image}
                         alt={logo.name || 'Partner Logo'}
                         fill

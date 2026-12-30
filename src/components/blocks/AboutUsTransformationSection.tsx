@@ -1,6 +1,7 @@
 'use client';
 
-import Image from 'next/image';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import { motion } from 'framer-motion';
 import { StaggerContainer } from '@/components/animations/MotionSection';
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -92,7 +93,7 @@ export function AboutUsTransformationSection({
               <div className="flex flex-col md:flex-row gap-4 h-full p-2">
                 {/* Image */}
                 <div className="md:w-[240px] flex-shrink-0">
-                  <Image
+                  <UniversalMediaRenderer
                     src={item.image || '/about-us/what-enable.png'}
                     alt={item.title || ''}
                     width={240}

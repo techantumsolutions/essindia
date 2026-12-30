@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -205,7 +207,7 @@ export function ErpHero({ content }: ErpHeroProps) {
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                 className="w-full h-full"
               >
-                <img
+                <UniversalMediaRenderer
                   src={image}
                   alt="ERP Dashboard"
                   className="w-full h-full object-contain"

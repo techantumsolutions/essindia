@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 export interface Landing2IntegrationsContent {
   bgColor?: string;
@@ -86,7 +87,7 @@ export function Landing2Integrations({ content }: { content?: Landing2Integratio
               key={idx}
               className="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center shrink-0 hover:scale-110 transition-transform cursor-pointer"
             >
-              <Image
+              <UniversalMediaRenderer
                 src={logoUrl}
                 alt={`Integration Tool ${(idx % rawLogos.length) + 1}`}
                 width={56}
@@ -104,7 +105,7 @@ export function Landing2Integrations({ content }: { content?: Landing2Integratio
               key={`dup-${idx}`}
               className="relative w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center shrink-0 hover:scale-110 transition-transform cursor-pointer"
             >
-              <Image
+              <UniversalMediaRenderer
                 src={logoUrl}
                 alt={`Integration Tool ${(idx % rawLogos.length) + 1}`}
                 width={56}

@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 interface BiArchitectureContent {
   title?: string;
@@ -37,7 +38,7 @@ export function BiArchitecture({ content }: { content?: BiArchitectureContent })
         {image && (
           <div className="relative w-full max-w-7xl mx-auto rounded-3xl overflow-hidden shadow-md bg-white border border-slate-100 p-0">
             <div className="relative w-full aspect-[16/9] lg:aspect-[1.8] min-h-[300px]">
-              <Image
+              <UniversalMediaRenderer
                 src={image}
                 alt={title}
                 fill

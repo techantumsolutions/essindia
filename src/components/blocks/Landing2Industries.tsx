@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 
 export interface IndustryCardItem {
@@ -87,7 +88,7 @@ export function Landing2Industries({ content }: { content?: Landing2IndustriesCo
               <div className="flex flex-col items-center group cursor-pointer">
                 {/* Rounded Square Image Box */}
                 <div className="relative w-full aspect-square rounded-2xl overflow-hidden shadow-sm border border-[var(--l2ind-card-border)] mb-3 bg-[var(--l2ind-card-bg)] group-hover:shadow-md group-hover:scale-[1.03] transition-all duration-300">
-                  <Image
+                  <UniversalMediaRenderer
                     src={ind.image || '/Landing Page-2/assets/Rectangle 18110.png'}
                     alt={ind.name}
                     fill

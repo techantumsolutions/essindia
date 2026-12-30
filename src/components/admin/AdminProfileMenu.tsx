@@ -5,6 +5,7 @@ import { Settings, User, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { MediaField } from '@/components/admin/page-editor/MediaField';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 export function AdminProfileMenu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -48,7 +49,7 @@ export function AdminProfileMenu() {
           <p className="text-[11px] font-medium text-slate-400 mt-1">{profile.role}</p>
         </div>
         <div className="w-10 h-10 rounded-xl bg-slate-200 overflow-hidden border-2 border-slate-50 group-hover:border-purple-200 transition-colors relative">
-          <img src={profile.avatar} alt="Avatar" className="w-full h-full object-cover" />
+          <UniversalMediaRenderer src={profile.avatar} alt="Avatar" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
             <Settings className="w-4 h-4 text-white" />
           </div>

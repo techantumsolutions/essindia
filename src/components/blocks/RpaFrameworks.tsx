@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface FrameworkLogo {
@@ -62,7 +63,7 @@ export function RpaFrameworks({ content }: { content?: RpaFrameworksContent }) {
                       className="relative w-36 h-12 shrink-0 select-none"
                     >
                       {logo.image && (
-                        <Image
+                        <UniversalMediaRenderer
                           src={logo.image}
                           alt={logo.name || 'Framework Logo'}
                           fill
@@ -91,7 +92,7 @@ export function RpaFrameworks({ content }: { content?: RpaFrameworksContent }) {
                     className="relative w-36 h-12 hover:scale-105 transition-transform duration-300 select-none"
                   >
                     {logo.image && (
-                      <Image
+                      <UniversalMediaRenderer
                         src={logo.image}
                         alt={logo.name || 'Framework Logo'}
                         fill

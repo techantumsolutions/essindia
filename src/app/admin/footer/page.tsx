@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Save,
@@ -549,7 +550,7 @@ export default function FooterCMSPage() {
                   <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-slate-50 border border-slate-100">
                     <div className="w-[180px] h-[60px] bg-slate-200 rounded-xl overflow-hidden flex items-center justify-center p-2">
                       {settings.logoUrl ? (
-                        <img src={settings.logoUrl} alt="Footer Logo Preview" className="max-w-full max-h-full object-contain" />
+                        <UniversalMediaRenderer src={settings.logoUrl} alt="Footer Logo Preview" className="max-w-full max-h-full object-contain" />
                       ) : (
                         <span className="text-xs text-slate-400 font-bold">No logo set</span>
                       )}

@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
@@ -68,7 +69,7 @@ export function EuropeProductShowcase({ content }: { content?: EuropeProductShow
         >
           <div className="relative w-full h-full min-h-[260px] sm:min-h-[300px] md:min-h-[360px] lg:min-h-[500px]">
             {deviceImage && (
-              <Image
+              <UniversalMediaRenderer
                 src={deviceImage}
                 alt="ebizframe mobile app"
                 fill

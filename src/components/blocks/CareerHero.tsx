@@ -4,6 +4,7 @@ import React from 'react';
 import { getHeroBackgroundStyles } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
+import { MediaBackground } from '@/components/ui/UniversalMediaRenderer';
 
 export default function CareerHero({ content }: { content?: any }) {
   const {
@@ -37,10 +38,8 @@ export default function CareerHero({ content }: { content?: any }) {
     >
       {/* Background Image */}
       {!hasGradient && bgImage && (
-        <div
-          className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url("${bgImage}")` }}
-        >
+        <div className="absolute inset-0 z-0">
+          <MediaBackground src={bgImage} />
           {overlayColor && (
             <div className="absolute inset-0" style={{ backgroundColor: overlayColor }} />
           )}

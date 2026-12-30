@@ -4,6 +4,7 @@ import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Search, Loader2, Image as ImageIcon, Film, FileText, FileImage } from 'lucide-react';
 import { toast } from 'sonner';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 interface MediaItem {
   id: string;
@@ -149,19 +150,26 @@ export function MediaPickerModal({ isOpen, onClose, onSelect, allowedTabs }: Med
                     onClick={() => onSelect(item.url)}
                     className="group relative aspect-square bg-white rounded-xl border border-slate-200 overflow-hidden cursor-pointer hover:ring-2 hover:ring-[#4B2A63] transition-all flex items-center justify-center"
                   >
-                    {isVideo ? (
-                      <>
-                        <video src={item.url} className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
-                          <Film className="w-6 h-6 text-white drop-shadow-md" />
-                        </div>
-                      </>
-                    ) : isPdf ? (
+                    {isPdf ? (
                       <div className="flex items-center justify-center bg-slate-50 w-full h-full group-hover:bg-slate-100 transition-colors">
                         <FileText className="w-10 h-10 text-rose-500" />
                       </div>
                     ) : (
-                      <img src={item.url} alt={item.filename} className="w-full h-full object-cover" />
+                      <>
+                        <UniversalMediaRenderer
+                          src={item.url}
+                          mimeType={item.mimeType}
+                          alt={item.filename}
+                          className="w-full h-full object-cover"
+                          controls={false}
+                          muted
+                        />
+                        {isVideo ? (
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+                            <Film className="w-6 h-6 text-white drop-shadow-md" />
+                          </div>
+                        ) : null}
+                      </>
                     )}
                     <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                       <p className="text-white text-xs truncate">{item.filename}</p>

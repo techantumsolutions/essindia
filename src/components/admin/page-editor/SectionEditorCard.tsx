@@ -23,6 +23,7 @@ import { mergeSchemaWithContent, isHiddenCmsField } from './field-utils';
 import type { JsonValue } from './field-utils';
 import { SaveSectionLibraryModal } from './SaveSectionLibraryModal';
 import { DEFAULT_TOPICS, DEFAULT_INDUSTRIES } from '@/lib/blogs-data';
+import { LANDING1_COLOR_DEFAULTS } from '@/lib/cms/landing1-colors';
 
 export interface PageSection {
   id: string;
@@ -2788,6 +2789,9 @@ export function SectionEditorCard({
     }
 
     rememberColorDefaults(baseSchema as Record<string, any>);
+    if (section.type.startsWith('landing1-')) {
+      rememberColorDefaults(LANDING1_COLOR_DEFAULTS[section.type]);
+    }
     if (section.type === 'europe-global-presence') {
       rememberColorDefaults(DEFAULT_EUROPE_GLOBAL_PRESENCE_CONTENT);
     }

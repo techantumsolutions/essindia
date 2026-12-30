@@ -1,5 +1,5 @@
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import React from 'react';
-import Image from 'next/image';
 import { FormattedText } from '@/components/ui/FormattedText';
 
 interface RegulatoryPoint {
@@ -51,16 +51,16 @@ export function HospitalRegulatory({ content }: HospitalRegulatoryProps) {
             <div className="flex flex-col gap-4 w-full h-full">
               {/* Top Image */}
               <div className="relative w-full flex-1 min-h-[250px] rounded-3xl overflow-hidden shadow-lg border border-gray-100">
-                <Image src={image1} alt="Regulatory highlight 1" fill className="object-cover" />
+                <UniversalMediaRenderer src={image1} alt="Regulatory highlight 1" fill className="object-cover" />
               </div>
               
               {/* Bottom Row */}
               <div className="flex gap-4 w-full h-48 lg:h-64">
                 <div className="relative w-1/2 h-full rounded-3xl overflow-hidden shadow-lg border border-gray-100">
-                  <Image src={image2} alt="Regulatory highlight 2" fill className="object-cover" />
+                  <UniversalMediaRenderer src={image2} alt="Regulatory highlight 2" fill className="object-cover" />
                 </div>
                 <div className="relative w-1/2 h-full rounded-3xl overflow-hidden shadow-lg border border-gray-100">
-                  <Image src={image3} alt="Regulatory highlight 3" fill className="object-cover" />
+                  <UniversalMediaRenderer src={image3} alt="Regulatory highlight 3" fill className="object-cover" />
                 </div>
               </div>
             </div>

@@ -3,6 +3,7 @@ import { sections, sectionVersions, sectionImportLogs, pageSections, pages } fro
 import { and, asc, desc, eq, ilike, or, sql } from 'drizzle-orm';
 import { generateSectionIdentityHash, generateSectionContentHash } from '@/lib/cms/utils';
 import { isValidSectionType } from '@/lib/cms/section-registry';
+import { normalizeRichTextInJson } from '@/lib/cms/rich-text-html';
 
 export class SectionLibraryRepository {
   async findAll(filters?: { search?: string; type?: string; status?: string }) {
@@ -56,7 +57,7 @@ export class SectionLibraryRepository {
       throw new Error(`Invalid section type: ${data.type}`);
     }
 
-    const contentJson = data.contentJson || {};
+    const contentJson = normalizeRichTextInJson(data.contentJson || {});
     const identityHash = generateSectionIdentityHash(data.type, data.name, contentJson);
 
     const existing = await this.findByHash(identityHash);
@@ -124,13 +125,15 @@ export class SectionLibraryRepository {
     }
 
     const newVersion = current.version + 1;
-    const contentJson = data.contentJson ?? (current.contentJson as Record<string, unknown>);
+    const contentJson = normalizeRichTextInJson(
+      data.contentJson ?? (current.contentJson as Record<string, unknown>)
+    );
 
     const [updated] = await db
       .update(sections)
       .set({
         ...data,
-        contentJson: data.contentJson ?? current.contentJson,
+        contentJson,
         version: newVersion,
         updatedAt: new Date(),
       })

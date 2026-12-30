@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface StatItem {
@@ -37,7 +38,7 @@ export function UgandaPresence({ content }: { content?: UgandaPresenceContent })
           className="relative w-full aspect-[21/9] max-w-5xl mx-auto mb-12"
         >
           {image && (
-            <Image
+            <UniversalMediaRenderer
               src={image}
               alt="Uganda presence map"
               fill

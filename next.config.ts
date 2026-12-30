@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     // This host has 2 CPUs and 4 GB RAM. The default worker count OOMs `next build`.
     cpus: 1,
     staticGenerationMaxConcurrency: 1,
+    // Keep proxy body cloning above the 50MB video upload target.
+    proxyClientMaxBodySize: '52mb',
   },
   images: {
     formats: ['image/avif', 'image/webp'],

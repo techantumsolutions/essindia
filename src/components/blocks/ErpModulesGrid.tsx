@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { MotionSection } from '@/components/animations/MotionSection';
@@ -107,7 +109,7 @@ export function ErpModulesGrid({ content }: ErpModulesGridProps) {
               >
                 {/* Icon Image inside a beautiful rounded card box */}
                 <div className="w-28 h-28 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 shrink-0">
-                  <img
+                  <UniversalMediaRenderer
                     src={module.image || '/ErpOverview/ERP-1.png'}
                     alt=""
                     className="w-full h-full rounded-full"

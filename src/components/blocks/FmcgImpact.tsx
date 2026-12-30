@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 interface ImpactCard {
   image: string;
@@ -64,7 +65,7 @@ export function FmcgImpact({ content }: { content?: FmcgImpactContent }) {
               {/* Icon Container */}
               {card.image && (
                 <div className="w-28 h-28 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 relative overflow-hidden shrink-0">
-                  <Image
+                  <UniversalMediaRenderer
                     src={card.image}
                     alt={card.title}
                     fill

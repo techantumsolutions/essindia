@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface IndustryCard {
@@ -80,7 +81,7 @@ export function UgandaIndustries({ content }: { content?: UgandaIndustriesConten
               className="relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:translate-y-[-4px] transition-all duration-300 aspect-[4/5] min-h-[360px] flex flex-col justify-end text-left p-6 text-white group"
             >
               {card.image && (
-                <Image
+                <UniversalMediaRenderer
                   src={card.image}
                   alt={card.title || 'Industry Image'}
                   fill

@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Download, ExternalLink, X } from 'lucide-react';
 
@@ -61,7 +62,7 @@ export function StickyCardSection({ content }: StickyCardSectionProps) {
         {image && (
           <div className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-lg overflow-hidden shrink-0 bg-slate-100 border border-slate-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <UniversalMediaRenderer
               src={image}
               alt={title || 'Sticky Card Image'}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

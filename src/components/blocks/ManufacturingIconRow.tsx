@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SectionRenderer } from '@/components/cms/SectionRenderer';
@@ -40,7 +42,7 @@ export default function ManufacturingIconRow({ content }: { content?: any }) {
                     }`}
                 >
                   {imgUrl ? (
-                    <img
+                    <UniversalMediaRenderer
                       src={imgUrl}
                       alt={itemTitle}
                       className="w-10 h-10 object-contain"

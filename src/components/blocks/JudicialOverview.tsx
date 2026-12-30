@@ -1,5 +1,5 @@
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import React from 'react';
-import Image from 'next/image';
 
 interface CardData {
   title: string;
@@ -62,7 +62,7 @@ export function JudicialOverview({ content }: JudicialOverviewProps) {
             return (
               <div key={idx} className="flex flex-col items-center">
                 <div className="relative w-full aspect-[16/9] mb-6 rounded-xl overflow-hidden shadow-sm">
-                  <Image
+                  <UniversalMediaRenderer
                     src={imgSrc}
                     alt={card.title || ''}
                     fill

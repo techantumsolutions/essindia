@@ -1,6 +1,7 @@
 'use client';
 
-import Image from 'next/image';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import { motion } from 'framer-motion';
 import { StaggerContainer } from '@/components/animations/MotionSection';
 
@@ -89,7 +90,7 @@ export function AboutUsServicesOverview({
                 {/* Image */}
                 {imgSrc ? (
                   <div className="relative w-full flex justify-center items-center mb-10">
-                    <Image
+                    <UniversalMediaRenderer
                       src={imgSrc}
                       alt={service.title || ''}
                       width={420}

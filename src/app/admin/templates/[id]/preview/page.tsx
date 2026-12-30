@@ -8,6 +8,7 @@ import { pageAdminRepository } from '@/repositories/page-admin.repository';
 import { SectionRenderer } from '@/components/cms/SectionRenderer';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PreviewStickyBanner } from './PreviewStickyBanner';
+import { normalizeRichTextInJson } from '@/lib/cms/rich-text-html';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -36,7 +37,7 @@ export default async function TemplatePreviewPage({ params }: PageProps) {
       .map((s) => ({
         id: s.id,
         type: s.type,
-        content: (s.contentJson as Record<string, unknown>) || {},
+        content: normalizeRichTextInJson((s.contentJson as Record<string, unknown>) || {}),
       }));
   } else {
     // Try to load as a page preview by ID or route path

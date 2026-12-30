@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 interface EnterpriseCard {
   icon?: string;
@@ -52,7 +53,7 @@ export function AssEnterprise({ content }: { content?: AssEnterpriseContent }) {
               className={`w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 rounded-full ${style.iconBg} flex items-center justify-center shrink-0`}
             >
               <div className="relative w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4">
-                <Image src={card.icon} alt="" fill className="object-contain" />
+                <UniversalMediaRenderer src={card.icon} alt="" fill className="object-contain" />
               </div>
             </div>
           )}
@@ -71,7 +72,7 @@ export function AssEnterprise({ content }: { content?: AssEnterpriseContent }) {
       <div className={`flex items-center gap-3 pl-2 pr-6 py-2 h-[52px] rounded-full border ${style.bg} ${style.border} shadow-[0_8px_20px_rgba(0,0,0,0.04)] transition-all hover:scale-105 hover:shadow-md duration-300`}>
         {card.icon && (
           <div className={`w-9 h-9 rounded-full ${style.iconBg} flex items-center justify-center shrink-0`}>
-            <Image src={card.icon} alt="" width={22} height={22} className="object-contain" />
+            <UniversalMediaRenderer src={card.icon} alt="" width={22} height={22} className="object-contain" />
           </div>
         )}
         <div className="text-left">
@@ -108,7 +109,7 @@ export function AssEnterprise({ content }: { content?: AssEnterpriseContent }) {
           {/* Central Image with decorations (circle, blocks, dots) already in it */}
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="relative w-[75%] h-[90%]">
-              <Image
+              <UniversalMediaRenderer
                 src={image}
                 alt="Solutions illustration"
                 fill
@@ -155,7 +156,7 @@ export function AssEnterprise({ content }: { content?: AssEnterpriseContent }) {
           {/* Central Image */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="relative w-[65%] sm:w-[72%] md:w-[75%] h-[92%] sm:h-[90%]">
-              <Image
+              <UniversalMediaRenderer
                 src={image}
                 alt="Solutions illustration"
                 fill

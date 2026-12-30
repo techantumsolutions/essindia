@@ -1,8 +1,9 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { getHeroBackgroundStyles } from '@/lib/utils';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
@@ -199,7 +200,7 @@ export function RoiHero({ content }: { content?: RoiHeroContent }) {
             className="flex-1 flex justify-center lg:justify-end w-full"
           >
             <div className="relative w-full max-w-[500px] aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl">
-              <Image
+              <UniversalMediaRenderer
                 src={rightImage}
                 alt={title}
                 fill

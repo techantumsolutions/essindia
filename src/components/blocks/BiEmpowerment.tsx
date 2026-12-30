@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import * as LucideIcons from 'lucide-react';
 
@@ -63,7 +64,7 @@ export function BiEmpowerment({ content }: { content?: BiEmpowermentContent }) {
     if (iconName.startsWith('/') || iconName.includes('.')) {
       return (
         <div className="relative w-12 h-12 flex-shrink-0">
-          <Image src={iconName} alt="" fill className="object-contain" />
+          <UniversalMediaRenderer src={iconName} alt="" fill className="object-contain" />
         </div>
       );
     }

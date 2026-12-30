@@ -1,8 +1,9 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { getHeroBackgroundStyles } from '@/lib/utils';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
@@ -194,7 +195,7 @@ export function FmcgHero({ content }: { content?: FmcgHeroContent }) {
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                 className="w-full relative aspect-[4/3]"
               >
-                <Image
+                <UniversalMediaRenderer
                   src={rightImage}
                   alt={title.replace('\n', ' ')}
                   fill

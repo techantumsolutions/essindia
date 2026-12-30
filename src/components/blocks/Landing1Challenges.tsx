@@ -1,7 +1,12 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { Hand, Link2, BarChart3, Package, Clock, EyeOff } from 'lucide-react';
+import { colorOr, LANDING1_COLOR_DEFAULTS } from '@/lib/cms/landing1-colors';
+
+const COLORS = LANDING1_COLOR_DEFAULTS['landing1-challenges'];
 
 export interface ChallengeItem {
   iconType?: string;
@@ -13,10 +18,22 @@ export interface ChallengeItem {
 }
 
 export interface Landing1ChallengesContent {
+  bgColor?: string;
   badge?: string;
+  badgeBgColor?: string;
+  badgeTextColor?: string;
+  badgeBorderColor?: string;
   title?: string;
   titleColor?: string;
   description?: string;
+  descriptionColor?: string;
+  cardBgColor?: string;
+  cardBorderColor?: string;
+  iconBoxBgColor?: string;
+  iconColor?: string;
+  cardTitleColor?: string;
+  cardDescriptionColor?: string;
+  solutionColor?: string;
   challenges?: ChallengeItem[];
 }
 
@@ -66,7 +83,7 @@ const DEFAULT_CONTENT: Landing1ChallengesContent = {
   challenges: DEFAULT_CHALLENGES,
 };
 
-const renderIcon = (item: ChallengeItem) => {
+const renderIcon = (item: ChallengeItem, iconColor: string) => {
   const iconSrc = item.icon || item.image || item.iconType;
 
   if (
@@ -78,7 +95,7 @@ const renderIcon = (item: ChallengeItem) => {
       /\.(png|jpg|jpeg|svg|webp|gif)$/i.test(iconSrc))
   ) {
     return (
-      <img
+      <UniversalMediaRenderer
         src={iconSrc}
         alt={item.title || 'Challenge Icon'}
         className="w-5 h-5 object-contain"
@@ -86,76 +103,103 @@ const renderIcon = (item: ChallengeItem) => {
     );
   }
 
-  const iconClass = "w-5 h-5 text-red-500";
+  const iconClass = 'w-5 h-5';
+  const iconStyle = { color: iconColor };
   switch (iconSrc) {
     case 'manual':
-      return <Hand className={iconClass} />;
+      return <Hand className={iconClass} style={iconStyle} />;
     case 'disconnected':
-      return <Link2 className={iconClass} />;
+      return <Link2 className={iconClass} style={iconStyle} />;
     case 'reports':
-      return <BarChart3 className={iconClass} />;
+      return <BarChart3 className={iconClass} style={iconStyle} />;
     case 'inventory':
-      return <Package className={iconClass} />;
+      return <Package className={iconClass} style={iconStyle} />;
     case 'approval':
-      return <Clock className={iconClass} />;
+      return <Clock className={iconClass} style={iconStyle} />;
     case 'visibility':
-      return <EyeOff className={iconClass} />;
+      return <EyeOff className={iconClass} style={iconStyle} />;
     default:
-      return <Hand className={iconClass} />;
+      return <Hand className={iconClass} style={iconStyle} />;
   }
 };
 
 export function Landing1Challenges({ content }: { content?: Landing1ChallengesContent }) {
   const data = { ...DEFAULT_CONTENT, ...content };
+  const badgeText = colorOr(data.badgeTextColor, COLORS.badgeTextColor);
+  const iconColor = colorOr(data.iconColor, COLORS.iconColor);
 
   return (
-    <section className="py-14 bg-[#F8F9FA] font-sans select-none border-b border-slate-100">
+    <section
+      className="py-14 font-sans select-none border-b border-slate-100"
+      style={{ backgroundColor: colorOr(data.bgColor, COLORS.bgColor) }}
+    >
       <div className="container mx-auto px-6 max-w-6xl">
-        {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 space-y-4">
           {data.badge && (
-            <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-semibold tracking-wider text-red-500 bg-purple-100/60 border border-purple-200/50 uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+            <span
+              className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-semibold tracking-wider uppercase border"
+              style={{
+                color: badgeText,
+                backgroundColor: colorOr(data.badgeBgColor, COLORS.badgeBgColor),
+                borderColor: colorOr(data.badgeBorderColor, COLORS.badgeBorderColor),
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: badgeText }} />
               {data.badge}
             </span>
           )}
           {data.title && (
             <h2
-              className="text-3xl md:text-[42px] font-bold text-[#0D1F3D] leading-tight tracking-tight"
-              style={data.titleColor ? { color: data.titleColor } : undefined}
+              className="text-3xl md:text-[42px] font-bold leading-tight tracking-tight"
+              style={{ color: colorOr(data.titleColor, COLORS.titleColor) }}
             >
               {data.title}
             </h2>
           )}
           {data.description && (
-            <p className="text-slate-500 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+            <p
+              className="text-sm md:text-base max-w-2xl mx-auto leading-relaxed"
+              style={{ color: colorOr(data.descriptionColor, COLORS.descriptionColor) }}
+            >
               {data.description}
             </p>
           )}
         </div>
 
-        {/* Challenges Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {data.challenges?.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white p-5 md:p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+              className="p-5 md:p-6 rounded-2xl border shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+              style={{
+                backgroundColor: colorOr(data.cardBgColor, COLORS.cardBgColor),
+                borderColor: colorOr(data.cardBorderColor, COLORS.cardBorderColor),
+              }}
             >
               <div className="space-y-3">
-                {/* Icon Circle */}
-                <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center shrink-0">
-                  {renderIcon(item)}
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: colorOr(data.iconBoxBgColor, COLORS.iconBoxBgColor) }}
+                >
+                  {renderIcon(item, iconColor)}
                 </div>
-                {/* Title */}
-                <h4 className="text-lg font-bold text-[#0D1F3D]">{item.title}</h4>
-                {/* Description */}
-                <p className="text-slate-500 text-xs md:text-sm leading-relaxed">{item.desc}</p>
+                <h4 className="text-lg font-bold" style={{ color: colorOr(data.cardTitleColor, COLORS.cardTitleColor) }}>
+                  {item.title}
+                </h4>
+                <p
+                  className="text-xs md:text-sm leading-relaxed"
+                  style={{ color: colorOr(data.cardDescriptionColor, COLORS.cardDescriptionColor) }}
+                >
+                  {item.desc}
+                </p>
               </div>
 
-              {/* Solution Tag */}
               {item.solution && (
                 <div className="pt-3.5 border-t border-slate-50 mt-4 flex items-center gap-2">
-                  <span className="text-xs font-semibold text-red-500 tracking-wide">
+                  <span
+                    className="text-xs font-semibold tracking-wide"
+                    style={{ color: colorOr(data.solutionColor, COLORS.solutionColor) }}
+                  >
                     — {item.solution}
                   </span>
                 </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import Link from 'next/link';
 import { IndianRupee, ShieldCheck, Shuffle, TrendingUp, UserCheck, Clock } from 'lucide-react';
@@ -91,7 +93,7 @@ function renderFeatureIcon(feat: WhyEssFeatureItem) {
       /\.(png|jpg|jpeg|svg|webp|gif)$/i.test(iconSrc))
   ) {
     return (
-      <img
+      <UniversalMediaRenderer
         src={iconSrc}
         alt={feat.title || 'Feature Icon'}
         className="w-7 h-7 object-contain"

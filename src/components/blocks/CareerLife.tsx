@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 
@@ -61,7 +63,7 @@ export default function CareerLife({ content }: { content?: any }) {
                   transition={{ duration: 0.5, delay: idx * 0.1 }}
                   className="rounded-xl overflow-hidden aspect-[4/3] group relative bg-slate-100"
                 >
-                  <img
+                  <UniversalMediaRenderer
                     src={img.src}
                     alt={img.alt}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -80,7 +82,7 @@ export default function CareerLife({ content }: { content?: any }) {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="rounded-xl overflow-hidden md:col-span-2 aspect-[16/9] md:aspect-auto md:h-[400px] group relative bg-slate-100"
             >
-              <img
+              <UniversalMediaRenderer
                 src={largeImage}
                 alt={largeImageTitle || 'Featured Event'}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -113,7 +115,7 @@ export default function CareerLife({ content }: { content?: any }) {
               transition={{ duration: 0.5, delay: 0.4 }}
               className="rounded-xl overflow-hidden md:col-span-1 aspect-[4/3] md:aspect-auto md:h-[400px] group relative bg-slate-100"
             >
-              <img
+              <UniversalMediaRenderer
                 src={smallImage}
                 alt="Celebration"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

@@ -1,15 +1,11 @@
 import React from 'react';
 import { FormattedText } from '@/components/ui/FormattedText';
+import { preserveEmptyParagraphs } from '@/lib/cms/rich-text-html';
 
 interface PrivacyPolicyContent {
   title?: string;
   titleColor?: string;
   contentHtml?: string;
-}
-
-/** Keep extra Enter / empty paragraphs from the CMS editor visible on the public page. */
-function preserveEditorLineBreaks(html: string) {
-  return html.replace(/<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, '<p><br></p>');
 }
 
 export function PrivacyPolicy({ content }: { content?: PrivacyPolicyContent }) {
@@ -32,7 +28,7 @@ export function PrivacyPolicy({ content }: { content?: PrivacyPolicyContent }) {
           style={content?.titleColor ? { color: content.titleColor } : undefined}
         />
         <FormattedText
-          content={preserveEditorLineBreaks(contentHtml)}
+          content={preserveEmptyParagraphs(contentHtml)}
           className="privacy-policy-content prose prose-slate max-w-none prose-headings:font-bold prose-headings:text-slate-900 prose-p:text-slate-600 prose-li:text-slate-600"
         />
       </div>

@@ -5,6 +5,7 @@ import { withCache } from '@/lib/redis';
 import { logger } from '@/lib/logger';
 import { getPostgresErrorCode, isConnectionError, isMissingSchemaError } from '@/lib/cms/pg-error';
 import { cache } from 'react';
+import { normalizeRichTextInJson } from '@/lib/cms/rich-text-html';
 
 function replaceEmptyStringsWithZeroWidthSpace(obj: any): any {
   if (obj === '') {
@@ -63,7 +64,9 @@ export class PageRepository {
           if (page && page.sections) {
             page.sections = page.sections.map((section: any) => {
               if (section.content) {
-                section.content = replaceEmptyStringsWithZeroWidthSpace(section.content);
+                section.content = normalizeRichTextInJson(
+                  replaceEmptyStringsWithZeroWidthSpace(section.content)
+                );
               }
               return section;
             });

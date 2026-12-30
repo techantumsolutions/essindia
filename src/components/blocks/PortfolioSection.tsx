@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isPhoneMandatory } from '@/lib/forms/phone-required';
 import { useInternalNavigate } from '@/hooks/useInternalNavigate';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 interface Project {
   title: string;
@@ -305,16 +306,17 @@ function ProjectCard({
       >
         {/* Image */}
         <div className="rounded-[32px] overflow-hidden bg-slate-200 aspect-[4/3] shadow-lg mb-8 relative">
-          <motion.img
+          <motion.div
             whileHover={{ scale: 1.05 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            src={portfolio.image}
-            alt={portfolio.title}
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-            }}
-          />
+            className="w-full h-full"
+          >
+            <UniversalMediaRenderer
+              src={portfolio.image}
+              alt={portfolio.title}
+              className="w-full h-full object-cover"
+            />
+          </motion.div>
           {/* Subtle overlay on hover */}
           <div className="absolute inset-0 bg-black/0 group-hover:bg-[#4B2A63]/10 transition-colors duration-500" />
         </div>

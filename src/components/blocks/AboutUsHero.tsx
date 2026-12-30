@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { getHeroBackgroundStyles } from '@/lib/utils';
 import { MotionSection } from '@/components/animations/MotionSection';
 import { HeroTitle } from '@/components/ui/HeroTitle';
+import { MediaBackground } from '@/components/ui/UniversalMediaRenderer';
 
 interface StatItem {
   title?: string;
@@ -55,10 +56,7 @@ export function AboutUsHero({ content }: AboutUsHeroProps) {
     <section className="relative min-h-0 lg:min-h-[80vh] flex flex-col justify-between py-10 sm:py-10 lg:py-14 overflow-hidden bg-gradient-to-b from-[#1C2D4E] to-[#111B2D] text-white" style={bgStyles}>
       {/* Background Image */}
       {!(content?.gradientColor1 || content?.gradientColor2 || content?.gradientColor3) && (
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${bgImage}')` }}
-        />
+        <MediaBackground src={bgImage} />
       )}
       <div className="container relative z-10 mx-auto px-4 md:px-8 max-w-7xl flex-grow flex flex-col justify-center items-center text-center">
 

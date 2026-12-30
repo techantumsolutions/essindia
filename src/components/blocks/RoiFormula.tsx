@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -75,7 +76,7 @@ export function RoiFormula({ content }: { content?: RoiFormulaContent }) {
             >
               {image1 && image1.trim() !== '' && (
                 <div className={`relative aspect-[3.5/1] w-full ${image2 ? 'md:w-1/2' : 'max-w-4xl'} h-[120px] sm:h-[160px] lg:h-[180px]`}>
-                  <Image
+                  <UniversalMediaRenderer
                     src={image1.startsWith('/') || image1.startsWith('http') ? image1 : `/${image1}`}
                     alt="Formula 1"
                     fill
@@ -86,7 +87,7 @@ export function RoiFormula({ content }: { content?: RoiFormulaContent }) {
               )}
               {image2 && image2.trim() !== '' && (
                 <div className="relative aspect-[3.5/1] w-full md:w-1/2 h-[120px] sm:h-[160px] lg:h-[180px]">
-                  <Image
+                  <UniversalMediaRenderer
                     src={image2.startsWith('/') || image2.startsWith('http') ? image2 : `/${image2}`}
                     alt="Formula 2"
                     fill

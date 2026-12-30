@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -334,7 +335,7 @@ export function BiIndustryServices({ content }: { content?: BiIndustryServicesCo
                   className="absolute inset-0 w-full h-full"
                 >
                   {typeof activeTab.image === 'string' && activeTab.image.trim() !== '' && (activeTab.image.startsWith('/') || activeTab.image.startsWith('http://') || activeTab.image.startsWith('https://')) ? (
-                    <Image
+                    <UniversalMediaRenderer
                       src={activeTab.image}
                       alt={activeTab.tabName || 'Industry Service'}
                       fill

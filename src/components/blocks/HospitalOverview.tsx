@@ -1,5 +1,5 @@
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import React from 'react';
-import Image from 'next/image';
 import { FormattedText } from '@/components/ui/FormattedText';
 
 interface OverviewCard {
@@ -63,7 +63,7 @@ export function HospitalOverview({ content }: HospitalOverviewProps) {
           {cards.map((card, idx) => (
             <div key={idx} className="flex flex-col items-center">
               <div className="relative w-full aspect-[16/9] mb-6">
-                <Image
+                <UniversalMediaRenderer
                   src={card.image}
                   alt={card.title}
                   fill

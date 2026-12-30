@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -321,7 +322,7 @@ export function EuropeDarkShowcase({ content }: { content?: EuropeDarkShowcaseCo
                 transition={{ duration: 0.4 }}
                 className="absolute inset-0 w-full h-full"
               >
-                <Image
+                <UniversalMediaRenderer
                   src={formattedImage}
                   alt={items[activeIndex]?.title || 'Showcase Image'}
                   fill

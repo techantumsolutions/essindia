@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -35,7 +37,7 @@ export function RetailWhyErp({ content }: { content: RetailWhyErpContent }) {
             transition={{ duration: 0.6 }}
             className="w-full md:w-1/2 flex justify-center"
           >
-            <img
+            <UniversalMediaRenderer
               src={imagePath}
               alt="ERP Process Diagram"
               className="max-w-md w-full h-auto object-contain drop-shadow-lg"

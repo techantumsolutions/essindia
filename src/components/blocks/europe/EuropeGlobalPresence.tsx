@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { EuropeCommonSettings, EuropeSectionShell } from './EuropeSectionShell';
 
@@ -65,7 +66,7 @@ export function EuropeGlobalPresence({ content }: { content?: EuropeGlobalPresen
           className="relative aspect-square max-w-lg mx-auto lg:mx-0 w-full"
         >
           {image && (
-            <Image
+            <UniversalMediaRenderer
               src={image}
               alt="Global presence map"
               fill

@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -44,7 +46,7 @@ function resolveTabIconSrc(icon?: string): string {
   if (!icon || typeof icon !== 'string') return '';
   const trimmed = icon.trim();
   if (!trimmed) return '';
-  // Lucide/name-only values are not image paths — avoid rendering a broken <img>
+  // Lucide/name-only values are not image paths — avoid rendering a broken <UniversalMediaRenderer>
   const looksLikeImage =
     trimmed.startsWith('/') ||
     trimmed.startsWith('http://') ||
@@ -181,7 +183,7 @@ export function ErpFeaturesTab({ content }: ErpFeaturesTabProps) {
                   >
                     {iconSrc ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
+                      <UniversalMediaRenderer
                         src={encodeURI(iconSrc)}
                         alt={feature.title || 'Tab Icon'}
                         className="w-4 h-4 object-contain"
@@ -222,7 +224,7 @@ export function ErpFeaturesTab({ content }: ErpFeaturesTabProps) {
               >
                 {/* Top Circular Illustration Container */}
                 <div className="flex items-center justify-center mb-4 p-3 shrink-0">
-                  <img
+                  <UniversalMediaRenderer
                     src={activeTab?.image || '/ErpOverview/featureTav1.png'}
                     alt={activeTab.title || 'Feature Illustration'}
                     className="w-20 h-20 md:w-26 md:h-26 object-contain"

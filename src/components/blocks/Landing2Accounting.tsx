@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isFormPhoneRequired } from '@/lib/forms/phone-required';
@@ -109,7 +110,7 @@ export function Landing2Accounting({ content }: { content?: Landing2AccountingCo
           {/* Right Column: Graphic Image */}
           <div className="lg:col-span-7 flex justify-center">
             <div className="relative w-full max-w-xl aspect-[16/11] rounded-2xl overflow-hidden shadow-sm">
-              <Image
+              <UniversalMediaRenderer
                 src={data.image || '/Landing Page-2/assets/Frame 1618872988.png'}
                 alt={data.title || 'Accounting Dashboard Graphic'}
                 fill

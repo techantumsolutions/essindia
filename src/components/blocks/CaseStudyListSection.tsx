@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, Search, Calendar, User, SlidersHorizontal, ArrowRight } from 'lucide-react';
@@ -9,6 +11,7 @@ import { HeroTitle } from '@/components/ui/HeroTitle';
 
 import { type CaseStudyPost } from '@/lib/case-studies-data';
 import { DEFAULT_TOPICS, DEFAULT_INDUSTRIES } from '@/lib/blogs-data';
+import { MediaBackground } from '@/components/ui/UniversalMediaRenderer';
 
 interface CaseStudyListContent {
   badgeText?: string;
@@ -145,14 +148,10 @@ export function CaseStudyListSection({ content }: CaseStudyListSectionProps) {
       {/* Premium Hero Banner with header offset */}
       <div
         className={`relative py-14 text-center px-4 overflow-hidden`}
-        style={bgImage ? {
-          backgroundImage: `url('${bgImage}')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-        } : { backgroundColor: '#242A4A' }}
+        style={bgImage ? undefined : { backgroundColor: '#242A4A' }}
       >
-        <div className="relative max-w-4xl mx-auto flex flex-col items-center">
+        {bgImage ? <MediaBackground src={bgImage} /> : null}
+        <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -336,7 +335,7 @@ export function CaseStudyListSection({ content }: CaseStudyListSectionProps) {
                       >
                         {/* Image */}
                         <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
-                          <img
+                          <UniversalMediaRenderer
                             src={cs.image}
                             alt={cs.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

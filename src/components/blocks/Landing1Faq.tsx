@@ -1,7 +1,12 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
+import { colorOr, LANDING1_COLOR_DEFAULTS } from '@/lib/cms/landing1-colors';
+
+const COLORS = LANDING1_COLOR_DEFAULTS['landing1-faq'];
 
 function stripHtml(content?: string | null): string {
   if (!content) return '';
@@ -32,10 +37,22 @@ export interface FaqItem {
 }
 
 export interface Landing1FaqContent {
+  bgColor?: string;
   badge?: string;
+  badgeBgColor?: string;
+  badgeTextColor?: string;
+  badgeBorderColor?: string;
   title?: string;
   titleColor?: string;
   description?: string;
+  descriptionColor?: string;
+  cardBgColor?: string;
+  cardBorderColor?: string;
+  questionColor?: string;
+  answerColor?: string;
+  iconColor?: string;
+  iconActiveColor?: string;
+  iconBorderColor?: string;
   faqs?: FaqItem[];
 }
 
@@ -83,33 +100,50 @@ const DEFAULT_CONTENT: Landing1FaqContent = {
 
 export function Landing1Faq({ content }: { content?: Landing1FaqContent }) {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
-  const data = content || DEFAULT_CONTENT;
+  const data = { ...DEFAULT_CONTENT, ...content };
+  const badgeText = colorOr(data.badgeTextColor, COLORS.badgeTextColor);
+  const iconColor = colorOr(data.iconColor, COLORS.iconColor);
+  const iconActive = colorOr(data.iconActiveColor, COLORS.iconActiveColor);
+  const iconBorder = colorOr(data.iconBorderColor, COLORS.iconBorderColor);
 
   const toggle = (idx: number) => {
     setOpenIdx(openIdx === idx ? null : idx);
   };
 
   return (
-    <section className="py-20 md:py-28 bg-[#FAFAFC] relative overflow-hidden border-b border-slate-100">
+    <section
+      className="py-20 md:py-28 relative overflow-hidden border-b border-slate-100"
+      style={{ backgroundColor: colorOr(data.bgColor, COLORS.bgColor) }}
+    >
       <div className="container mx-auto max-w-4xl px-4 relative z-10">
                {/* Header */}
         <div className="text-center space-y-4 mb-16">
           {data.badge && (
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider text-indigo-600 bg-indigo-50 border border-indigo-100 uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse" />
+            <span
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase border"
+              style={{
+                color: badgeText,
+                backgroundColor: colorOr(data.badgeBgColor, COLORS.badgeBgColor),
+                borderColor: colorOr(data.badgeBorderColor, COLORS.badgeBorderColor),
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: badgeText }} />
               <span>{stripHtml(data.badge)}</span>
             </span>
           )}
           {data.title && (
             <h2
-              className="text-3xl md:text-[40px] font-extrabold tracking-tight text-slate-900 leading-tight"
-              style={data.titleColor ? { color: data.titleColor } : undefined}
+              className="text-3xl md:text-[40px] font-extrabold tracking-tight leading-tight"
+              style={{ color: colorOr(data.titleColor, COLORS.titleColor) }}
             >
               {stripHtml(data.title)}
             </h2>
           )}
           {data.description && (
-            <p className="text-slate-500 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+            <p
+              className="text-sm md:text-base max-w-2xl mx-auto leading-relaxed"
+              style={{ color: colorOr(data.descriptionColor, COLORS.descriptionColor) }}
+            >
               {stripHtml(data.description)}
             </p>
           )}
@@ -125,32 +159,55 @@ export function Landing1Faq({ content }: { content?: Landing1FaqContent }) {
             return (
               <div
                 key={idx}
-                className="bg-white rounded-[20px] border border-slate-100/80 shadow-[0_4px_20px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.02)] transition-all duration-300 overflow-hidden"
+                className="rounded-[20px] border shadow-[0_4px_20px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.02)] transition-all duration-300 overflow-hidden"
+                style={{
+                  backgroundColor: colorOr(data.cardBgColor, COLORS.cardBgColor),
+                  borderColor: colorOr(data.cardBorderColor, COLORS.cardBorderColor),
+                }}
               >
                 <button
                   onClick={() => toggle(idx)}
                   className="w-full flex items-center justify-between p-6 text-left group cursor-pointer"
                 >
-                  <span className="font-extrabold text-[#0F172A] text-sm md:text-base leading-snug pr-4">
+                  <span
+                    className="font-extrabold text-sm md:text-base leading-snug pr-4"
+                    style={{ color: colorOr(data.questionColor, COLORS.questionColor) }}
+                  >
                     {questionText}
                   </span>
                   {faq.arrowIcon || (faq as any).icon ? (
-                    <div className={`w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center p-1.5 transition-all duration-300 shrink-0 ${isOpen ? 'rotate-90 border-indigo-600 bg-indigo-50/50' : ''}`}>
-                      <img
+                    <div
+                      className={`w-8 h-8 rounded-full border flex items-center justify-center p-1.5 transition-all duration-300 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
+                      style={{
+                        borderColor: isOpen ? iconActive : iconBorder,
+                        backgroundColor: isOpen ? `${iconActive}14` : 'transparent',
+                      }}
+                    >
+                      <UniversalMediaRenderer
                         src={(faq.arrowIcon || (faq as any).icon || '').startsWith('/') || (faq.arrowIcon || (faq as any).icon || '').startsWith('http') ? (faq.arrowIcon || (faq as any).icon) : `/${faq.arrowIcon || (faq as any).icon}`}
                         alt=""
                         className="w-full h-full object-contain"
                       />
                     </div>
                   ) : (
-                    <div className={`w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 group-hover:text-indigo-600 group-hover:border-indigo-600 transition-all duration-300 shrink-0 ${isOpen ? 'rotate-90 text-indigo-600 border-indigo-600 bg-indigo-50/50' : ''}`}>
+                    <div
+                      className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-300 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
+                      style={{
+                        color: isOpen ? iconActive : iconColor,
+                        borderColor: isOpen ? iconActive : iconBorder,
+                        backgroundColor: isOpen ? `${iconActive}14` : 'transparent',
+                      }}
+                    >
                       <ChevronRight className="w-4 h-4" />
                     </div>
                   )}
                 </button>
                 
                 {isOpen && answerText && (
-                  <div className="px-6 pb-6 text-sm text-slate-500 leading-relaxed font-medium border-t border-slate-50 pt-4">
+                  <div
+                    className="px-6 pb-6 text-sm leading-relaxed font-medium border-t border-slate-50 pt-4"
+                    style={{ color: colorOr(data.answerColor, COLORS.answerColor) }}
+                  >
                     {answerText}
                   </div>
                 )}

@@ -30,6 +30,7 @@ import {
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { AdminProfileMenu } from '@/components/admin/AdminProfileMenu';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import { AdminNotificationMenu } from '@/components/admin/AdminNotificationMenu';
 import './admin.css';
 
@@ -176,7 +177,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             isSidebarOpen ? "w-full h-12 p-1" : "w-9 h-9 p-0.5"
           )}>
             {logoUrl ? (
-              <img src={logoUrl} alt="Website logo" className="h-full w-full object-contain" />
+              <UniversalMediaRenderer src={logoUrl} alt="Website logo" className="h-full w-full object-contain" />
             ) : (
               <Monitor className="w-4 h-4 text-[#4B2A63]" />
             )}

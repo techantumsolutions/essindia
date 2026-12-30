@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { getHeroBackgroundStyles } from '@/lib/utils';
@@ -136,7 +138,7 @@ export default function ManufacturingHero({ content }: { content?: any }) {
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                 className="w-full h-full"
               >
-                <img
+                <UniversalMediaRenderer
                   src={image}
                   alt="Manufacturing ERP Automation"
                   className="w-full h-full object-contain"

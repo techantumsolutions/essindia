@@ -1,5 +1,5 @@
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import React from 'react';
-import Image from 'next/image';
 
 import { FormattedText } from '@/components/ui/FormattedText';
 
@@ -74,7 +74,7 @@ export function JudicialFeatures({ content }: JudicialFeaturesProps) {
         <div className="flex flex-col lg:flex-row items-stretch gap-16">
           {/* Left Image */}
           <div className="lg:w-1/2 w-full hidden lg:block relative min-h-[600px]">
-            <Image
+            <UniversalMediaRenderer
               src={validSideImage}
               alt="Features Side Graphic"
               fill
@@ -82,7 +82,7 @@ export function JudicialFeatures({ content }: JudicialFeaturesProps) {
             />
           </div>
           <div className="lg:hidden w-full relative h-[300px] md:h-[480px]">
-            <Image
+            <UniversalMediaRenderer
               src={validSideImage}
               alt="Features Side Graphic"
               fill
@@ -113,7 +113,7 @@ export function JudicialFeatures({ content }: JudicialFeaturesProps) {
               return (
                 <div key={idx} className="bg-white p-5 md:p-6 rounded-xl shadow-[0_4px_20px_rgb(0,0,0,0.08)] flex items-start gap-6 border border-gray-50">
                   <div className="flex-shrink-0 pt-1 relative w-[40px] h-[40px]">
-                    <Image src={iconSrc} alt={feature.title || ''} fill className="object-contain" />
+                    <UniversalMediaRenderer src={iconSrc} alt={feature.title || ''} fill className="object-contain" />
                   </div>
                   <div>
                     <h4 className="text-lg text-gray-800 font-normal mb-1">{feature.title}</h4>

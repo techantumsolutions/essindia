@@ -2,8 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MegaMenuContent } from './MegaMenuContent';
 import { MegaMenuMobile } from './MegaMenuMobile';
@@ -173,11 +173,9 @@ export function Header({
           {/* Logo */}
           <Link href={logoLink || '/'} data-header-logo className="flex items-center group shrink-0 relative z-10">
             <div className="relative">
-              <img
+              <UniversalMediaRenderer
                 src={logoUrl}
-                onError={(e) => {
-                  e.currentTarget.src = '/footer-logo.png';
-                }}
+                fallbackSrc="/footer-logo.png"
                 alt="Eastern Software Solutions Pvt.Ltd"
                 className="h-10 w-[140px] xl:w-[160px] object-contain"
               />

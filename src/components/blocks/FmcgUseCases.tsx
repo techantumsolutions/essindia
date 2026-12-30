@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { safeImageUrl } from '@/lib/utils';
@@ -253,7 +254,7 @@ export function FmcgUseCases({ content }: { content?: FmcgUseCasesContent }) {
             {/* Left Column (Image) */}
             {activeImage && (
               <div className="flex-1 min-h-[300px] lg:min-h-auto relative overflow-hidden shrink-0">
-                <Image
+                <UniversalMediaRenderer
                   src={activeImage}
                   alt={activeTab.heading || ''}
                   fill

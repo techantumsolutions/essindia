@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -130,7 +131,7 @@ export function EuropeFeatureCards({ content }: { content?: EuropeFeatureCardsCo
               >
                 {card.image && (
                   <div className="relative aspect-square w-full overflow-hidden bg-slate-50 border border-slate-100 rounded-xl">
-                    <Image
+                    <UniversalMediaRenderer
                       src={card.image}
                       alt={card.title || `Feature ${index + 1}`}
                       fill

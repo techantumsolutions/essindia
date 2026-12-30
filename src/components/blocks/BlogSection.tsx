@@ -8,6 +8,7 @@ import { TextReveal } from '@/components/animations/TextReveal';
 import { MotionSection, StaggerContainer } from '@/components/animations/MotionSection';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isPhoneMandatory } from '@/lib/forms/phone-required';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 interface Blog {
   title: string;
@@ -103,16 +104,17 @@ function BlogCard({ blog, isCarousel }: { blog: Blog; isCarousel?: boolean }) {
     >
       {/* Image */}
       <div className="overflow-hidden bg-slate-200 aspect-[16/10] mb-4 shadow-sm relative">
-        <motion.img 
+        <motion.div
           whileHover={{ scale: 1.05 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          src={blog.image} 
-          alt={blog.title}
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            (e.target as HTMLImageElement).style.display = 'none';
-          }}
-        />
+          className="w-full h-full"
+        >
+          <UniversalMediaRenderer
+            src={blog.image}
+            alt={blog.title}
+            className="w-full h-full object-cover"
+          />
+        </motion.div>
       </div>
 
       {/* Title */}

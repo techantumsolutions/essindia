@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -119,7 +121,7 @@ export function CaseStudyDetailSection({ content }: CaseStudyDetailSectionProps)
                 transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
                 className="w-full h-full"
               >
-                <img
+                <UniversalMediaRenderer
                   src={cs.image || '/Case-studies details/right_card.png'}
                   alt={cs.title || 'Case study'}
                   className="w-full h-full object-contain"
@@ -165,20 +167,20 @@ export function CaseStudyDetailSection({ content }: CaseStudyDetailSectionProps)
               if (validImages.length > 0) {
                 return validImages.map((img: string, idx: number) => (
                   <div key={idx} className="aspect-[3/4] bg-slate-100 overflow-hidden rounded-xl">
-                    <img src={img} alt={`Overview ${idx}`} className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500" />
+                    <UniversalMediaRenderer src={img} alt={`Overview ${idx}`} className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500" />
                   </div>
                 ));
               }
               return (
                 <>
                   <div className="aspect-[3/4] bg-slate-100 overflow-hidden rounded-xl">
-                    <img src="/Case-studies details/image 105.png" alt="Overview 1" className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500" />
+                    <UniversalMediaRenderer src="/Case-studies details/image 105.png" alt="Overview 1" className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500" />
                   </div>
                   <div className="aspect-[3/4] bg-slate-100 overflow-hidden rounded-xl">
-                    <img src="/Case-studies details/image 106.png" alt="Overview 2" className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500" />
+                    <UniversalMediaRenderer src="/Case-studies details/image 106.png" alt="Overview 2" className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500" />
                   </div>
                   <div className="aspect-[3/4] bg-slate-100 overflow-hidden rounded-xl">
-                    <img src="/Case-studies details/image 107.png" alt="Overview 3" className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500" />
+                    <UniversalMediaRenderer src="/Case-studies details/image 107.png" alt="Overview 3" className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500" />
                   </div>
                 </>
               );
@@ -231,7 +233,7 @@ export function CaseStudyDetailSection({ content }: CaseStudyDetailSectionProps)
 
           {/* Right Column: Challenge Image */}
           <div className="relative flex justify-center lg:justify-end">
-            <img
+            <UniversalMediaRenderer
               src={cs.challengeImage || "/Case-studies details/image 108.png"}
               alt="Challenge"
               className="w-full h-auto max-w-[500px] object-contain drop-shadow-xl rounded-xl transition-transform duration-300 hover:scale-[1.02]"
@@ -266,7 +268,7 @@ export function CaseStudyDetailSection({ content }: CaseStudyDetailSectionProps)
                 const icon = mod.icon || mod.iconImage || mod.image || "/Case-studies details/finance-strategy_svgrepo.com.png";
                 return (
                   <div key={idx} className="w-full sm:w-auto flex-1 min-w-[220px] max-w-[320px] border border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3 hover:shadow-lg transition-all bg-white mx-auto sm:mx-0">
-                    <img src={icon} alt={title || 'Solution Module'} className="w-10 h-10 object-contain" />
+                    <UniversalMediaRenderer src={icon} alt={title || 'Solution Module'} className="w-10 h-10 object-contain" />
                     {title && <FormattedText content={title} as="span" className="text-slate-900 font-bold text-base leading-snug" />}
                     {desc && <FormattedText content={desc} className="text-slate-600 text-sm leading-relaxed font-normal" />}
                   </div>
@@ -275,15 +277,15 @@ export function CaseStudyDetailSection({ content }: CaseStudyDetailSectionProps)
             ) : (
               <>
                 <div className="w-full sm:w-auto flex-1 min-w-[200px] max-w-[280px] border border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4 hover:shadow-lg transition-shadow bg-white mx-auto sm:mx-0">
-                  <img src="/Case-studies details/finance-strategy_svgrepo.com.png" alt="Finance" className="w-10 h-10 object-contain" />
+                  <UniversalMediaRenderer src="/Case-studies details/finance-strategy_svgrepo.com.png" alt="Finance" className="w-10 h-10 object-contain" />
                   <span className="text-slate-700 font-medium">Finance</span>
                 </div>
                 <div className="w-full sm:w-auto flex-1 min-w-[200px] max-w-[280px] border border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4 hover:shadow-lg transition-shadow bg-white mx-auto sm:mx-0">
-                  <img src="/Case-studies details/sales--connect_1_.png" alt="Sales" className="w-10 h-10 object-contain" />
+                  <UniversalMediaRenderer src="/Case-studies details/sales--connect_1_.png" alt="Sales" className="w-10 h-10 object-contain" />
                   <span className="text-slate-700 font-medium">Sales</span>
                 </div>
                 <div className="w-full sm:w-auto flex-1 min-w-[200px] max-w-[280px] border border-slate-200 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4 hover:shadow-lg transition-shadow bg-white mx-auto sm:mx-0">
-                  <img src="/Case-studies details/Frame 216.png" alt="Materials Management" className="w-10 h-10 object-contain" />
+                  <UniversalMediaRenderer src="/Case-studies details/Frame 216.png" alt="Materials Management" className="w-10 h-10 object-contain" />
                   <span className="text-slate-700 font-medium">Materials Management</span>
                 </div>
               </>
@@ -322,7 +324,7 @@ export function CaseStudyDetailSection({ content }: CaseStudyDetailSectionProps)
                     transition={{ delay: idx * 0.1 }}
                     className="flex items-center gap-4"
                   >
-                    <img src="/Case-studies details/Background.png" alt="Checkmark" className="w-10 h-10 object-contain shrink-0" />
+                    <UniversalMediaRenderer src="/Case-studies details/Background.png" alt="Checkmark" className="w-10 h-10 object-contain shrink-0" />
                     <FormattedText content={item} as="span" className="text-slate-600 font-medium" />
                   </motion.li>
                 ))}
@@ -339,7 +341,7 @@ export function CaseStudyDetailSection({ content }: CaseStudyDetailSectionProps)
                   "Better coordination between different departments and branches"
                 ].map((item, idx) => (
                   <li key={idx} className="flex items-center gap-4">
-                    <img src="/Case-studies details/Background.png" alt="Checkmark" className="w-10 h-10 object-contain shrink-0" />
+                    <UniversalMediaRenderer src="/Case-studies details/Background.png" alt="Checkmark" className="w-10 h-10 object-contain shrink-0" />
                     <span className="text-slate-600 font-medium">{item}</span>
                   </li>
                 ))}
@@ -387,7 +389,7 @@ export function CaseStudyDetailSection({ content }: CaseStudyDetailSectionProps)
                 >
                   {/* Image */}
                   <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
-                    <img
+                    <UniversalMediaRenderer
                       src={moreCs.image}
                       alt={moreCs.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"

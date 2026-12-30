@@ -6,6 +6,7 @@ import { MotionSection, StaggerContainer } from '@/components/animations/MotionS
 import { Spotlight } from '@/components/ui/Spotlight';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isFormPhoneRequired } from '@/lib/forms/phone-required';
+import { MediaBackground } from '@/components/ui/UniversalMediaRenderer';
 
 // Generic placeholder SVGs
 const Icon1 = () => <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="text-slate-700"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>;
@@ -104,9 +105,10 @@ export function ServicesSection({ content }: ServicesSectionProps) {
                     <motion.div
                       whileHover={{ scale: 1.1 }}
                       transition={{ duration: 10, ease: "linear" }}
-                      className="absolute inset-0 bg-cover bg-center -z-10"
-                      style={{ backgroundImage: `url(${service.bgImage})` }}
-                    />
+                      className="absolute inset-0 -z-10"
+                    >
+                      <MediaBackground src={service.bgImage} />
+                    </motion.div>
                     {/* Dark overlay to make text readable */}
                     <div className="absolute inset-0 bg-[#4B2A63]/60 backdrop-blur-[2px] -z-10" />
 

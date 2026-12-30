@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 interface IntegrationCard {
   image: string;
@@ -83,7 +84,7 @@ export function FmcgIntegrations({ content }: { content?: FmcgIntegrationsConten
               {/* Image Block */}
               {card.image && (
                 <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-50">
-                  <Image
+                  <UniversalMediaRenderer
                     src={card.image}
                     alt={card.title}
                     fill

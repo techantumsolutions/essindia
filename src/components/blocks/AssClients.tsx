@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 interface AssClientsContent {
   title?: string;
@@ -33,7 +34,7 @@ export function AssClients({ content }: { content?: AssClientsContent }) {
         <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12">
           {logos.map((logo: string, idx: number) => (
             <div key={idx} className="relative w-24 h-16 md:w-32 md:h-20 grayscale hover:grayscale-0 opacity-70 hover:opacity-100 transition-all duration-300">
-              <Image src={logo} alt={`Client ${idx + 1}`} fill className="object-contain" />
+              <UniversalMediaRenderer src={logo} alt={`Client ${idx + 1}`} fill className="object-contain" />
             </div>
           ))}
         </div>

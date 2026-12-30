@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface OraclePartnerContent {
@@ -36,7 +37,7 @@ export function OraclePartner({ content }: { content?: OraclePartnerContent }) {
           >
             {image1 && (
               <div className="relative h-14 w-full max-w-[200px] flex items-center justify-center">
-                <Image
+                <UniversalMediaRenderer
                   src={image1}
                   alt={text1.replace('\n', ' ')}
                   width={150}
@@ -77,7 +78,7 @@ export function OraclePartner({ content }: { content?: OraclePartnerContent }) {
           >
             {image3 && (
               <div className="relative h-12 w-12 flex items-center justify-center">
-                <Image
+                <UniversalMediaRenderer
                   src={image3}
                   alt={text3.replace('\n', ' ')}
                   width={48}

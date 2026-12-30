@@ -1,7 +1,9 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+import { detectMediaKind } from '@/lib/cms/media';
+
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { FormattedText } from '@/components/ui/FormattedText';
 import { safeImageUrl } from '@/lib/utils';
@@ -65,11 +67,10 @@ function isVideoMedia(rawMedia: string) {
   if (!rawMedia) return false;
   const lower = rawMedia.toLowerCase();
   return Boolean(
-    lower.match(/\.(mp4|webm|ogg|mov)(\?.*)?$/) ||
+    detectMediaKind(rawMedia) === 'video' ||
       rawMedia.includes('youtube.com') ||
       rawMedia.includes('vimeo.com') ||
-      rawMedia.includes('youtu.be')
-  );
+      rawMedia.includes('youtu.be')  );
 }
 
 function TestimonialCard({
@@ -108,27 +109,17 @@ function TestimonialCard({
           ...(cardMediaBorderColor ? { borderColor: cardMediaBorderColor } : {}),
         }}
       >
-        {isVideo && rawMedia.toLowerCase().match(/\.(mp4|webm|ogg|mov)(\?.*)?$/) ? (
-          <video
-            src={rawMedia}
-            className="w-full h-full object-cover"
-            controlsList="nodownload"
-            muted
-            playsInline
-            loop
-            autoPlay
-          />
-        ) : (
-          <Image
-            src={imageSrc}
-            alt={item.author || 'Testimonial Image'}
-            fill
-            className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
-          />
-        )}
+        <UniversalMediaRenderer
+          src={isVideo && detectMediaKind(rawMedia) === 'video' ? rawMedia : imageSrc}
+          alt={item.author || 'Testimonial Image'}
+          fill
+          className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
+          objectFit="cover"
+          controls={detectMediaKind(rawMedia) === 'video'}
+        />
 
         {isVideo && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors">
+          <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors pointer-events-none">
             <div className="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
               <svg className="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z" />

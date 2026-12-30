@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -84,7 +86,7 @@ export default function ManufacturingModels({ content }: { content?: any }) {
               className="bg-white rounded-[24px] border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow group flex flex-col"
             >
               <div className="h-[180px] w-full overflow-hidden">
-                <img
+                <UniversalMediaRenderer
                   src={model.image || '/Modules-manufacturing/industries-1.png'}
                   alt={model.title}
                   className="w-full max-w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

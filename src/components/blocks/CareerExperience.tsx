@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 
@@ -40,7 +42,7 @@ export default function CareerExperience({ content }: { content?: any }) {
               className="flex flex-col items-center group cursor-pointer"
             >
               <div className="w-24 h-24 mb-6 relative transition-transform duration-300 group-hover:-translate-y-2">
-                <img
+                <UniversalMediaRenderer
                   src={product.image || product.icon}
                   alt={product.title || product.name}
                   className="w-full h-full object-contain"

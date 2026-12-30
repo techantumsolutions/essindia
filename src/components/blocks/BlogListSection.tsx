@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, Search, Calendar, User, SlidersHorizontal, ArrowRight } from 'lucide-react';
@@ -378,13 +380,11 @@ export function BlogListSection({ content }: BlogListSectionProps) {
                       >
                         {/* Image */}
                         <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
-                          <img
+                          <UniversalMediaRenderer
                             src={blog.image}
                             alt={blog.title}
+                            fallbackSrc="/blog-1.png"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = '/blog-1.png';
-                            }}
                           />
                         </div>
 

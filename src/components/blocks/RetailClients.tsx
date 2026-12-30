@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 
@@ -52,7 +54,7 @@ export function RetailClients({ content }: { content: RetailClientsContent }) {
                       key={idx}
                       className="w-24 md:w-32 h-16 flex items-center justify-center shrink-0 select-none"
                     >
-                      <img src={logo} alt={`Client Logo ${idx + 1}`} className="max-w-full max-h-full object-contain opacity-70 hover:opacity-100 transition-opacity duration-300" />
+                      <UniversalMediaRenderer src={logo} alt={`Client Logo ${idx + 1}`} className="max-w-full max-h-full object-contain opacity-70 hover:opacity-100 transition-opacity duration-300" />
                     </div>
                   ))}
                 </div>
@@ -75,7 +77,7 @@ export function RetailClients({ content }: { content: RetailClientsContent }) {
                     transition={{ duration: 0.5, delay: idx * 0.1 }}
                     className="w-24 md:w-32 h-16 flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity"
                   >
-                    <img src={logo} alt={`Client Logo ${idx + 1}`} className="max-w-full max-h-full object-contain" />
+                    <UniversalMediaRenderer src={logo} alt={`Client Logo ${idx + 1}`} className="max-w-full max-h-full object-contain" />
                   </motion.div>
                 ))}
               </div>

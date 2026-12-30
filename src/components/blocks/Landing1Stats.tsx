@@ -1,7 +1,12 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { Users } from 'lucide-react';
+import { colorOr, LANDING1_COLOR_DEFAULTS } from '@/lib/cms/landing1-colors';
+
+const COLORS = LANDING1_COLOR_DEFAULTS['landing1-stats'];
 
 export interface StatItem {
   icon?: string;
@@ -10,9 +15,17 @@ export interface StatItem {
 }
 
 export interface Landing1StatsContent {
+  bgColor?: string;
+  cardBgColor?: string;
   badge?: string;
+  badgeBgColor?: string;
+  badgeTextColor?: string;
+  badgeBorderColor?: string;
   title?: string;
   titleColor?: string;
+  iconBoxBgColor?: string;
+  valueColor?: string;
+  labelColor?: string;
   stats?: StatItem[];
 }
 
@@ -33,60 +46,77 @@ const DEFAULT_CONTENT: Landing1StatsContent = {
 
 export function Landing1Stats({ content }: { content?: Landing1StatsContent }) {
   const data = { ...DEFAULT_CONTENT, ...content };
+  const badgeText = colorOr(data.badgeTextColor, COLORS.badgeTextColor);
 
   return (
-    <section className="py-14 bg-slate-50 font-sans select-none border-b border-slate-200">
+    <section
+      className="py-14 font-sans select-none border-b border-slate-200"
+      style={{ backgroundColor: colorOr(data.bgColor, COLORS.bgColor) }}
+    >
       <div className="container mx-auto px-6 max-w-7xl">
-        <div className="bg-[#512e9a] rounded-[40px] p-8 md:p-14 text-center shadow-xl relative overflow-hidden">
-          
-          {/* Subtle glow details */}
+        <div
+          className="rounded-[40px] p-8 md:p-14 text-center shadow-xl relative overflow-hidden"
+          style={{ backgroundColor: colorOr(data.cardBgColor, COLORS.cardBgColor) }}
+        >
           <div className="absolute top-0 right-0 w-80 h-80 bg-white/[0.02] rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-400/[0.02] rounded-full blur-3xl pointer-events-none" />
 
-          {/* Badge */}
           {data.badge && (
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider text-amber-400 bg-white/10 border border-white/15 uppercase mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            <span
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase mb-4 border"
+              style={{
+                color: badgeText,
+                backgroundColor: colorOr(data.badgeBgColor, COLORS.badgeBgColor),
+                borderColor: colorOr(data.badgeBorderColor, COLORS.badgeBorderColor),
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: badgeText }} />
               {data.badge}
             </span>
           )}
 
-          {/* Title */}
           {data.title && (
             <h2
-              className="text-2xl md:text-[40px] font-extrabold text-white tracking-tight leading-tight max-w-3xl mx-auto mb-14"
-              style={data.titleColor ? { color: data.titleColor } : undefined}
+              className="text-2xl md:text-[40px] font-extrabold tracking-tight leading-tight max-w-3xl mx-auto mb-14"
+              style={{ color: colorOr(data.titleColor, COLORS.titleColor) }}
             >
               {data.title}
             </h2>
           )}
 
-          {/* Stats Grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 text-center items-start justify-center">
             {data.stats?.map((st, idx) => (
               <div key={idx} className="space-y-4 flex flex-col items-center">
-                {/* Icon Container */}
-                <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center border border-white/15 shadow-inner overflow-hidden p-2.5">
+                <div
+                  className="w-11 h-11 rounded-xl flex items-center justify-center border border-white/15 shadow-inner overflow-hidden p-2.5"
+                  style={{ backgroundColor: colorOr(data.iconBoxBgColor, COLORS.iconBoxBgColor) }}
+                >
                   {st.icon ? (
-                    <img
+                    <UniversalMediaRenderer
                       src={st.icon}
                       alt={st.title}
                       className="w-full h-full object-contain"
                       style={{ filter: 'brightness(0) saturate(100%) invert(75%) sepia(70%) saturate(1500%) hue-rotate(345deg) brightness(105%) contrast(101%)' }}
                     />
                   ) : (
-                    <Users className="w-5 h-5 text-amber-400" />
+                    <Users className="w-5 h-5" style={{ color: badgeText }} />
                   )}
                 </div>
-                
+
                 <div className="space-y-1">
                   {st.value && (
-                    <div className="text-3xl md:text-[38px] font-extrabold text-white tracking-tight">
+                    <div
+                      className="text-3xl md:text-[38px] font-extrabold tracking-tight"
+                      style={{ color: colorOr(data.valueColor, COLORS.valueColor) }}
+                    >
                       {st.value}
                     </div>
                   )}
                   {st.title && (
-                    <div className="text-[10px] md:text-xs text-slate-300 font-bold tracking-widest uppercase max-w-[130px] mx-auto leading-relaxed">
+                    <div
+                      className="text-[10px] md:text-xs font-bold tracking-widest uppercase max-w-[130px] mx-auto leading-relaxed"
+                      style={{ color: colorOr(data.labelColor, COLORS.labelColor) }}
+                    >
                       {st.title}
                     </div>
                   )}
@@ -94,7 +124,6 @@ export function Landing1Stats({ content }: { content?: Landing1StatsContent }) {
               </div>
             ))}
           </div>
-
         </div>
       </div>
     </section>

@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -126,7 +128,7 @@ export function ErpValueGrid({ content }: ErpValueGridProps) {
             >
               {/* Image */}
               <div className="relative h-60">
-                <img
+                <UniversalMediaRenderer
                   src={card.image}
                   alt={card.title}
                   onError={(e) => {

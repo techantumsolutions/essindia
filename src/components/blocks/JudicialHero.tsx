@@ -1,8 +1,9 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { getHeroBackgroundStyles } from '@/lib/utils';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
@@ -130,7 +131,7 @@ export function JudicialHero({ content }: JudicialHeroProps) {
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                 className="w-full h-full relative"
               >
-                <Image
+                <UniversalMediaRenderer
                   src={image}
                   alt="Judicial Automation Illustration"
                   fill

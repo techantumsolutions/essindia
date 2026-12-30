@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 
 interface BenefitItem {
@@ -60,7 +62,7 @@ export function AssBenefits({ content }: { content?: AssBenefitsContent }) {
                   {iconSrc ? (
                     <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center shrink-0 shadow-sm transition-transform duration-300 group-hover:scale-110`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <UniversalMediaRenderer
                         src={encodeURI(iconSrc)}
                         alt=""
                         className="w-[18px] h-[18px] object-contain invert brightness-0"
@@ -96,7 +98,7 @@ export function AssBenefits({ content }: { content?: AssBenefitsContent }) {
               {image ? (
                 <div className="relative w-[80%] h-[80%] flex items-center justify-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <UniversalMediaRenderer
                     src={encodeURI(image.trim())}
                     alt="Benefits Mockup"
                     className="w-full h-full object-contain z-10 transition-transform duration-500 ease-out group-hover:scale-105"
@@ -119,7 +121,7 @@ export function AssBenefits({ content }: { content?: AssBenefitsContent }) {
                   {iconSrc ? (
                     <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center shrink-0 shadow-sm transition-transform duration-300 group-hover:scale-110`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <UniversalMediaRenderer
                         src={encodeURI(iconSrc)}
                         alt=""
                         className="w-[18px] h-[18px] object-contain invert brightness-0"

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 interface TemplateRow {
   id: string;
@@ -107,8 +108,7 @@ export default function TemplatesModule() {
                 <div className="col-span-3 flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-md bg-slate-100 flex items-center justify-center shrink-0 overflow-hidden">
                     {template.previewThumbnail ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <UniversalMediaRenderer
                         src={template.previewThumbnail}
                         alt=""
                         className="w-full h-full object-cover"

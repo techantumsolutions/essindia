@@ -9,6 +9,7 @@ import { TextReveal } from '@/components/animations/TextReveal';
 import { MotionSection } from '@/components/animations/MotionSection';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isPhoneMandatory } from '@/lib/forms/phone-required';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 interface Industry {
   name: string;
@@ -208,16 +209,17 @@ export function IndustrySection({ content }: IndustrySectionProps) {
               >
                 {/* Image Container */}
                 <div className="h-[220px] relative bg-slate-100 overflow-hidden">
-                  <motion.img 
+                  <motion.div
                     whileHover={{ scale: 1.1 }}
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                    src={ind.image} 
-                    alt={ind.name} 
-                    className="w-full h-full object-cover" 
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                    }}
-                  />
+                    className="w-full h-full"
+                  >
+                    <UniversalMediaRenderer
+                      src={ind.image}
+                      alt={ind.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </motion.div>
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors duration-500" />
                 </div>
                 

@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -73,7 +75,7 @@ export default function ManufacturingEfficiency({ content }: { content?: any }) 
             transition={{ duration: 0.6, delay: 0.2 }}
             className="w-full lg:w-1/2 relative flex justify-center items-center"
           >
-            <img
+            <UniversalMediaRenderer
               src={image}
               alt="Dashboard Capabilities"
               className="w-full h-auto max-w-full object-contain drop-shadow-2xl"

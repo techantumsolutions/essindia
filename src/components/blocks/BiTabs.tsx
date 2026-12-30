@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 
@@ -349,7 +350,7 @@ export function BiTabs({ content }: { content?: BiTabsContent }) {
                 return (
                   <div className="flex-1 w-full max-w-lg lg:max-w-2xl shrink-0 flex justify-center items-center">
                     <div className="w-full relative aspect-[4/3] sm:aspect-[1.4] rounded-2xl overflow-hidden shadow-xl border border-slate-200/80 bg-white">
-                      <Image
+                      <UniversalMediaRenderer
                         key={imgSrc}
                         src={imgSrc}
                         alt={typeof activeTab.heading === 'string' ? activeTab.heading : 'BI Tab'}

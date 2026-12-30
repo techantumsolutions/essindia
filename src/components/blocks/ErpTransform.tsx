@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { MotionSection } from '@/components/animations/MotionSection';
@@ -114,7 +116,7 @@ export function ErpTransform({ content }: ErpTransformProps) {
               <div className="w-full sm:w-[260px] md:w-[300px] lg:w-[320px] h-[180px] sm:h-[200px] md:h-[220px] rounded-2xl flex items-center justify-center shrink-0 transition-colors duration-300 overflow-hidden bg-slate-50/50">
                 <div className="w-full h-full flex items-center justify-center transition-transform duration-500 group-hover:scale-105 p-2">
                   {item.image ? (
-                    <img 
+                    <UniversalMediaRenderer 
                       src={item.image} 
                       alt={item.title} 
                       className="w-full h-full object-contain rounded-xl"

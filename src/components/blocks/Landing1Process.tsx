@@ -1,6 +1,11 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
+import { colorOr, LANDING1_COLOR_DEFAULTS } from '@/lib/cms/landing1-colors';
+
+const COLORS = LANDING1_COLOR_DEFAULTS['landing1-process'];
 
 export interface ProcessStep {
   icon?: string;
@@ -9,10 +14,21 @@ export interface ProcessStep {
 }
 
 export interface Landing1ProcessContent {
+  bgColor?: string;
   badge?: string;
+  badgeBgColor?: string;
+  badgeTextColor?: string;
+  badgeBorderColor?: string;
   title?: string;
   titleColor?: string;
   description?: string;
+  descriptionColor?: string;
+  cardBgColor?: string;
+  cardBorderColor?: string;
+  stepNumberBgColor?: string;
+  stepNumberTextColor?: string;
+  cardTitleColor?: string;
+  cardDescriptionColor?: string;
   process?: ProcessStep[];
 }
 
@@ -63,58 +79,73 @@ const DEFAULT_CONTENT: Landing1ProcessContent = {
 
 export function Landing1Process({ content }: { content?: Landing1ProcessContent }) {
   const data = { ...DEFAULT_CONTENT, ...content };
-  // Restrict to max 7 process steps on the frontend
   const processList = (data.process || []).slice(0, 7);
+  const badgeText = colorOr(data.badgeTextColor, COLORS.badgeTextColor);
 
   return (
-    <section className="py-12 border-t border-b bg-[#ecf4ff] text-slate-900 font-sans select-none">
+    <section
+      className="py-12 border-t border-b font-sans select-none"
+      style={{ backgroundColor: colorOr(data.bgColor, COLORS.bgColor) }}
+    >
       <div className="container mx-auto px-6 max-w-7xl">
-        
-        {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
           {data.badge && (
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider text-indigo-600 bg-indigo-50 border border-indigo-100 uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse" />
+            <span
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase border"
+              style={{
+                color: badgeText,
+                backgroundColor: colorOr(data.badgeBgColor, COLORS.badgeBgColor),
+                borderColor: colorOr(data.badgeBorderColor, COLORS.badgeBorderColor),
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: badgeText }} />
               {data.badge}
             </span>
           )}
           {data.title && (
             <h2
-              className="text-3xl md:text-[40px] font-extrabold tracking-tight text-slate-900 leading-tight"
-              style={data.titleColor ? { color: data.titleColor } : undefined}
+              className="text-3xl md:text-[40px] font-extrabold tracking-tight leading-tight"
+              style={{ color: colorOr(data.titleColor, COLORS.titleColor) }}
             >
               {data.title}
             </h2>
           )}
           {data.description && (
-            <p className="text-slate-500 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+            <p
+              className="text-sm md:text-base max-w-2xl mx-auto leading-relaxed"
+              style={{ color: colorOr(data.descriptionColor, COLORS.descriptionColor) }}
+            >
               {data.description}
             </p>
           )}
         </div>
 
-        {/* Timeline Row */}
         <div className="relative pt-8">
-          
-          {/* Horizontal Timeline Line */}
           <div className="absolute top-[64px] left-[5%] right-[5%] h-[2px] bg-gradient-to-r from-indigo-200 via-purple-200 to-amber-200 hidden lg:block z-0" />
 
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-8 lg:gap-4 relative z-10">
             {processList.map((st, idx) => (
               <div key={idx} className="flex flex-col items-center text-center group">
-                
-                {/* Icon Squircle Wrapper */}
-                <div className="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center relative border border-slate-100/80 group-hover:scale-105 group-hover:shadow-md transition-all duration-300 shrink-0">
-                  
-                  {/* Step Number Circle */}
-                  <div className="absolute -top-2.5 -left-2.5 w-6 h-6 rounded-full bg-[#49288a] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white shadow-sm">
+                <div
+                  className="w-16 h-16 rounded-2xl shadow-sm flex items-center justify-center relative border group-hover:scale-105 group-hover:shadow-md transition-all duration-300 shrink-0"
+                  style={{
+                    backgroundColor: colorOr(data.cardBgColor, COLORS.cardBgColor),
+                    borderColor: colorOr(data.cardBorderColor, COLORS.cardBorderColor),
+                  }}
+                >
+                  <div
+                    className="absolute -top-2.5 -left-2.5 w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center border-2 border-white shadow-sm"
+                    style={{
+                      backgroundColor: colorOr(data.stepNumberBgColor, COLORS.stepNumberBgColor),
+                      color: colorOr(data.stepNumberTextColor, COLORS.stepNumberTextColor),
+                    }}
+                  >
                     {idx + 1}
                   </div>
 
-                  {/* Custom Uploaded Icon */}
                   <div className="w-6 h-6 flex items-center justify-center overflow-hidden">
                     {st.icon ? (
-                      <img
+                      <UniversalMediaRenderer
                         src={st.icon}
                         alt={st.title}
                         className="w-full h-full object-contain"
@@ -126,26 +157,28 @@ export function Landing1Process({ content }: { content?: Landing1ProcessContent 
                   </div>
                 </div>
 
-                {/* Text Description */}
                 <div className="space-y-1 mt-4">
                   {st.title && (
-                    <h4 className="text-sm font-bold text-slate-900 tracking-wide">
+                    <h4
+                      className="text-sm font-bold tracking-wide"
+                      style={{ color: colorOr(data.cardTitleColor, COLORS.cardTitleColor) }}
+                    >
                       {st.title}
                     </h4>
                   )}
                   {st.description && (
-                    <p className="text-slate-500 text-xs leading-relaxed max-w-[140px] mx-auto">
+                    <p
+                      className="text-xs leading-relaxed max-w-[140px] mx-auto"
+                      style={{ color: colorOr(data.cardDescriptionColor, COLORS.cardDescriptionColor) }}
+                    >
                       {st.description}
                     </p>
                   )}
                 </div>
-
               </div>
             ))}
           </div>
-
         </div>
-
       </div>
     </section>
   );

@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 interface EmpowerCard {
   icon: string;
@@ -82,7 +83,7 @@ export function FmcgEmpower({ content }: { content?: FmcgEmpowerContent }) {
               {/* Icon */}
               {card.icon && (
                 <div className="w-12 h-12 relative flex-shrink-0 flex items-center justify-start">
-                  <Image
+                  <UniversalMediaRenderer
                     src={card.icon}
                     alt={card.title}
                     fill

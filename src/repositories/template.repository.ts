@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { templates, templateSections, pages, pageSections } from '@/lib/db/schema';
 import { and, asc, desc, eq, isNotNull, ne, or, sql } from 'drizzle-orm';
 import { slugify } from '@/lib/cms/utils';
+import { normalizeRichTextInJson } from '@/lib/cms/rich-text-html';
 
 export class TemplateRepository {
   async findAll() {
@@ -80,7 +81,7 @@ export class TemplateRepository {
           templateId: template.id,
           type: s.type,
           variant: s.variant || 'default',
-          contentJson: s.contentJson || {},
+          contentJson: normalizeRichTextInJson(s.contentJson || {}),
           sectionLibraryId: s.sectionLibraryId || null,
           orderIndex: s.orderIndex ?? i,
         }))
@@ -123,7 +124,7 @@ export class TemplateRepository {
           templateId: template.id,
           type: s.type,
           variant: s.variant || 'default',
-          contentJson: s.content as Record<string, unknown>,
+          contentJson: normalizeRichTextInJson((s.content as Record<string, unknown>) || {}),
           sectionLibraryId: s.sectionLibraryId,
           styleJson: s.styleJson || {},
           settingsJson: s.settingsJson || {},
@@ -178,7 +179,7 @@ export class TemplateRepository {
             templateId: id,
             type: s.type,
             variant: s.variant || 'default',
-            contentJson: s.contentJson || {},
+            contentJson: normalizeRichTextInJson(s.contentJson || {}),
             orderIndex: s.orderIndex ?? i,
           }))
         );

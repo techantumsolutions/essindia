@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 export interface StatCard {
@@ -72,7 +73,7 @@ export function RpaOverviewMetrics({ content }: { content?: RpaOverviewMetricsCo
               {card.icon && (
                 <div className="w-14 h-14 relative flex items-center justify-center bg-blue-50/50 rounded-xl overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <UniversalMediaRenderer
                     src={encodeURI(card.icon.trim())}
                     alt={card.title || 'Metric Icon'}
                     className="w-8 h-8 object-contain"

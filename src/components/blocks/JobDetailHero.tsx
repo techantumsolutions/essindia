@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { getHeroBackgroundStyles } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -161,7 +163,7 @@ export default function JobDetailHero({ content }: { content?: JobDetailHeroCont
                 <div key={index} className="flex items-center">
                   {LucideIcon}
                   {!LucideIcon && item.icon && (
-                    <img src={item.icon} alt="" className="w-4 h-4 mr-1.5 object-contain" />
+                    <UniversalMediaRenderer src={item.icon} alt="" className="w-4 h-4 mr-1.5 object-contain" />
                   )}
                   {item.text}
                 </div>

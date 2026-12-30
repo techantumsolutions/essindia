@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -198,7 +199,7 @@ export function OracleApexApproach({ content }: { content?: OracleApexApproachCo
                 >
                   {/* Image Container */}
                   <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-sm border border-slate-100 group-hover:shadow-md transition-shadow duration-300 bg-slate-50">
-                    <Image
+                    <UniversalMediaRenderer
                       src={item.image.replace(/\\/g, '/')}
                       alt={item.title}
                       fill

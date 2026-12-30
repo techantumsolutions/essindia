@@ -1,5 +1,5 @@
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import React from 'react';
-import Image from 'next/image';
 
 interface BenefitCard {
   title: string;
@@ -66,7 +66,7 @@ export function StaffingBenefits({ content }: StaffingBenefitsProps) {
               <div key={idx} className="flex flex-col group">
                 {imgSrc ? (
                   <div className="relative w-full aspect-[16/9] mb-6 rounded-2xl overflow-hidden">
-                    <Image
+                    <UniversalMediaRenderer
                       src={imgSrc}
                       alt={card.title || "Benefit thumbnail"}
                       fill

@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isFormPhoneRequired } from '@/lib/forms/phone-required';
@@ -189,7 +190,7 @@ export function AomHero({ content }: { content?: AomHeroContent }) {
           {rightImage && (
             <div className="flex-1 w-full flex justify-center">
               <div className="relative w-full aspect-[4/3] max-w-[500px] animate-[float_6s_ease-in-out_infinite]">
-                <Image
+                <UniversalMediaRenderer
                   src={rightImage}
                   alt={title}
                   fill

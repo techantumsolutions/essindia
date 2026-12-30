@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { MediaBackground } from '@/components/ui/UniversalMediaRenderer';
 
 export interface EuropeCommonSettings {
   hideSection?: boolean;
@@ -61,9 +62,6 @@ export function getEuropeSectionClasses(content?: EuropeCommonSettings) {
     ),
     sectionStyle: {
       backgroundColor: content?.backgroundColor || undefined,
-      backgroundImage: content?.backgroundImage ? `url(${content.backgroundImage})` : undefined,
-      backgroundSize: content?.backgroundImage ? 'cover' : undefined,
-      backgroundPosition: content?.backgroundImage ? 'center' : undefined,
     } as React.CSSProperties,
   };
 }
@@ -88,7 +86,8 @@ export function EuropeSectionShell({ content, className, style, children }: Euro
       className={cn(sectionClass, className)}
       style={{ ...sectionStyle, ...style }}
     >
-      <div className={containerClass}>{children}</div>
+      {content?.backgroundImage ? <MediaBackground src={content.backgroundImage} /> : null}
+      <div className={cn(containerClass, 'relative z-10')}>{children}</div>
     </section>
   );
 }

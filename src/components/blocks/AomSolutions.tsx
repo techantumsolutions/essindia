@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { safeImageUrl } from '@/lib/utils';
 import { FormattedText } from '@/components/ui/FormattedText';
 
@@ -47,7 +48,7 @@ export function AomSolutions({ content }: { content?: AomSolutionsContent }) {
           {/* Left Column (Image) */}
           {leftImage && (
             <div className="flex-1 w-full max-w-md lg:max-w-lg relative aspect-square lg:aspect-auto lg:h-[450px]">
-              <Image
+              <UniversalMediaRenderer
                 src={leftImage}
                 alt={title || ''}
                 fill
@@ -78,7 +79,7 @@ export function AomSolutions({ content }: { content?: AomSolutionsContent }) {
                   >
                     {validIcon && (
                       <div className="w-12 h-12 relative flex-shrink-0 bg-slate-50 rounded-xl flex items-center justify-center p-2 border border-slate-100">
-                        <Image
+                        <UniversalMediaRenderer
                           src={validIcon}
                           alt={item.title || ''}
                           fill

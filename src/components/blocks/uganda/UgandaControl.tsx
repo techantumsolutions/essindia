@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 
@@ -110,7 +111,7 @@ export function UgandaControl({ content }: { content?: UgandaControlContent }) {
           >
             <div className="relative w-full h-full min-h-[280px] sm:min-h-[350px] md:min-h-[400px] lg:min-h-[500px]">
               {image && (
-                <Image
+                <UniversalMediaRenderer
                   src={image}
                   alt="Governance & Control Showcase"
                   fill

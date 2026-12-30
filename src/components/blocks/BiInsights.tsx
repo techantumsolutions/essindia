@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
   Database,
@@ -130,7 +131,7 @@ export function BiInsights({ content }: { content?: BiInsightsContent }) {
                     <div className="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center bg-[#eae8f5] text-[#5e35b1] group-hover:bg-[#5e35b1] group-hover:text-white transition-all duration-300 shadow-sm overflow-hidden p-2.5">
                       {isUploadedImage ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
+                        <UniversalMediaRenderer
                           src={encodeURI(iconVal)}
                           alt="Icon"
                           className="w-full h-full object-contain"
@@ -162,7 +163,7 @@ export function BiInsights({ content }: { content?: BiInsightsContent }) {
             className="flex-1 flex justify-center lg:justify-end"
           >
             <div className="relative w-full max-w-lg aspect-[5/4] sm:aspect-[4/3] lg:aspect-auto lg:h-[580px]">
-              <Image
+              <UniversalMediaRenderer
                 src={rightImage}
                 alt="Business Intelligence Insights Illustration"
                 fill

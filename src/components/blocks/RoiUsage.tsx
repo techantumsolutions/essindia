@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
 
@@ -87,7 +88,7 @@ export function RoiUsage({ content }: { content?: RoiUsageContent }) {
               className="flex-1 w-full max-w-lg lg:max-w-xl relative aspect-[4/3] lg:h-[380px] shrink-0 flex justify-center items-center"
             >
               <div className="w-full h-full relative">
-                <Image
+                <UniversalMediaRenderer
                   src={usageImage}
                   alt={usageTitle}
                   fill

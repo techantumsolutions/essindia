@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 interface ChallengeCard {
   icon: string;
@@ -75,7 +76,7 @@ export function FmcgChallenges({ content }: { content?: FmcgChallengesContent })
               {/* Icon */}
               {card.icon && (
                 <div className="w-14 h-14 relative flex-shrink-0 flex items-center justify-center transition-transform duration-500 group-hover:scale-110 group-hover:-translate-y-1">
-                  <Image
+                  <UniversalMediaRenderer
                     src={card.icon}
                     alt={card.title}
                     fill

@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -235,7 +237,7 @@ export function EmployeeSpotlightCards({ content }: { content?: any }) {
                     {/* Outer Circular Gradient Background */}
                     <div className="absolute inset-0 rounded-full bg-gradient-to-br from-blue-50/60 via-purple-50/30 to-slate-100/40" />
 
-                    <img
+                    <UniversalMediaRenderer
                       src={emp.image}
                       alt={emp.name}
                       className="w-full h-full object-contain relative z-10 transition-transform duration-300 group-hover:scale-105"
@@ -308,7 +310,7 @@ export function EmployeeSpotlightCards({ content }: { content?: any }) {
                       {selectedEmp.stats.map((stat: any, i: number) => (
                         <div key={i} className="bg-white border border-[#4a2c5a] rounded-2xl py-3 px-1 flex flex-col items-center justify-center text-center">
                           <div className="h-[30px] flex items-center justify-center mb-2">
-                            <img src={stat.iconImage || stat.icon} alt={stat.label} className="max-h-full max-w-full object-contain" />
+                            <UniversalMediaRenderer src={stat.iconImage || stat.icon} alt={stat.label} className="max-h-full max-w-full object-contain" />
                           </div>
                           <div className="font-light text-[#333333] text-[12px] lg:text-[14px] leading-none mb-1 uppercase whitespace-nowrap">{stat.value}</div>
                           <div className="text-[10px] text-black font-bold tracking-tight leading-none whitespace-pre-line">{stat.label}</div>
@@ -322,7 +324,7 @@ export function EmployeeSpotlightCards({ content }: { content?: any }) {
                     <div className="w-full flex flex-wrap gap-4 items-center justify-start bg-slate-50 rounded-2xl px-4 py-3 border border-slate-200 mt-4">
                       {selectedEmp.pills.map((pill: any, i: number) => (
                         <div key={i} className="flex items-center gap-2 min-w-0">
-                          <img src={pill.iconImage || pill.icon} alt={pill.subtitle} className="w-8 h-8 lg:w-10 lg:h-10 object-contain shrink-0" />
+                          <UniversalMediaRenderer src={pill.iconImage || pill.icon} alt={pill.subtitle} className="w-8 h-8 lg:w-10 lg:h-10 object-contain shrink-0" />
                           <div className="flex flex-col min-w-0">
                             <span className="text-[12px] lg:text-[16px] font-medium text-[#333333] leading-none mb-1 whitespace-nowrap">{pill.title}</span>
                             <span className="text-[11px] text-[#666666] leading-[1.2] whitespace-normal">{pill.subtitle}</span>
@@ -336,7 +338,7 @@ export function EmployeeSpotlightCards({ content }: { content?: any }) {
                 {/* Image Side */}
                 <div className="w-full lg:w-1/2 flex justify-center relative">
                   <div className="relative w-full max-w-[450px]">
-                    <img
+                    <UniversalMediaRenderer
                       src={selectedEmp.image}
                       alt={selectedEmp.name}
                       className="w-full h-auto object-contain max-h-[600px] mx-auto"

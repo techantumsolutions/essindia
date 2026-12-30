@@ -33,6 +33,7 @@ import {
   Bookmark,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import Link from 'next/link';
@@ -933,7 +934,41 @@ function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRefresh?: 
                         </div>
                         <div className="space-y-1">
                           <label className="admin-label">Date</label>
-                          <input type="text" value={date} onChange={(e) => setDate(e.target.value)} placeholder="e.g. Oct 2023" className="admin-input" />
+                          <input
+                            type="date"
+                            value={(() => {
+                              const raw = (date || '').trim();
+                              if (!raw) return '';
+                              if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+                              const parsed = new Date(raw.replace(/,(\S)/g, ', $1'));
+                              if (Number.isNaN(parsed.getTime())) {
+                                const monthYear = new Date(`1 ${raw.replace(/,/g, ' ')}`);
+                                if (Number.isNaN(monthYear.getTime())) return '';
+                                const y = monthYear.getFullYear();
+                                const m = String(monthYear.getMonth() + 1).padStart(2, '0');
+                                const d = String(monthYear.getDate()).padStart(2, '0');
+                                return `${y}-${m}-${d}`;
+                              }
+                              const y = parsed.getFullYear();
+                              const m = String(parsed.getMonth() + 1).padStart(2, '0');
+                              const d = String(parsed.getDate()).padStart(2, '0');
+                              return `${y}-${m}-${d}`;
+                            })()}
+                            onChange={(e) => {
+                              const iso = e.target.value;
+                              if (!iso) {
+                                setDate('');
+                                return;
+                              }
+                              const [y, m, d] = iso.split('-').map(Number);
+                              setDate(new Date(y, m - 1, d).toLocaleDateString('en-US', {
+                                month: 'long',
+                                day: 'numeric',
+                                year: 'numeric',
+                              }));
+                            }}
+                            className="admin-input font-medium"
+                          />
                         </div>
                       </div>
                       <div className="space-y-1">
@@ -1891,16 +1926,11 @@ function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerProps) {
                   <td className="py-3.5 px-2 max-w-[280px]">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-8 rounded-lg overflow-hidden bg-slate-100 border border-slate-100 shrink-0">
-                        <img
-                          src={
-                            blog.previewThumbnail ||
-                            '/blog-1.png'
-                          }
+                        <UniversalMediaRenderer
+                          src={blog.previewThumbnail || '/blog-1.png'}
                           alt=""
+                          fallbackSrc="/blog-1.png"
                           className="w-full h-full object-cover"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = '/blog-1.png';
-                          }}
                         />
                       </div>
                       <div className="min-w-0">

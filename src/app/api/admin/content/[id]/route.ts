@@ -6,6 +6,7 @@ import { logger } from '@/lib/logger';
 import { safeRedisDel, safeRedisKeys } from '@/lib/redis';
 import { isAdminRequest } from '@/lib/cms/auth';
 import { unauthorized } from '@/lib/cms/api-response';
+import { normalizeRichTextInJson } from '@/lib/cms/rich-text-html';
 
 /**
  * Update a specific page section's content
@@ -27,7 +28,7 @@ export async function PATCH(
     const updated = await db
       .update(pageSections)
       .set({
-        ...(content && { content }),
+        ...(content && { content: normalizeRichTextInJson(content) }),
         ...(type && { type }),
         ...(isActive !== undefined && { isActive }),
         updatedAt: new Date(),
@@ -70,7 +71,10 @@ export async function GET(
       return NextResponse.json({ error: 'Section not found' }, { status: 404 });
     }
 
-    return NextResponse.json(section);
+    return NextResponse.json({
+      ...section,
+      content: section.content ? normalizeRichTextInJson(section.content) : section.content,
+    });
   } catch (error) {
     logger.error('[API] Failed to fetch section', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

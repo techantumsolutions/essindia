@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -47,7 +48,7 @@ export function RoiExplanation({ content }: { content?: RoiExplanationContent })
               transition={{ duration: 0.6 }}
               className="flex-1 w-full relative h-[300px] sm:h-[400px] lg:h-auto rounded-2xl overflow-hidden shadow-lg border border-slate-100"
             >
-              <Image
+              <UniversalMediaRenderer
                 src={image}
                 alt={title}
                 fill

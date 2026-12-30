@@ -28,6 +28,16 @@ export interface PageTreeNode {
   templateId: string | null;
   previewThumbnail?: string | null;
   updatedAt: Date;
+  createdAt?: Date;
+  publishedAt?: Date | null;
+  blogCategory?: string | null;
+  blogIndustry?: string | null;
+  blogIndustries?: string[];
+  blogDate?: string | null;
+  caseStudyCategory?: string | null;
+  caseStudyIndustry?: string | null;
+  caseStudyIndustries?: string[];
+  caseStudyDate?: string | null;
   children?: PageTreeNode[];
 }
 

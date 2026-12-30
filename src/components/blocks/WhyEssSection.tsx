@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { TextReveal } from '@/components/animations/TextReveal';
 import { MotionSection, StaggerContainer } from '@/components/animations/MotionSection';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 interface Point {
   title: string;
@@ -77,13 +78,17 @@ export function WhyEssSection({ content }: WhyEssSectionProps) {
             <MotionSection variant="scaleIn" className="relative w-full max-w-[500px] pb-0 md:pb-0 lg:pb-32">
               {/* Main Top Image Container with Fixed Height & Object Cover */}
               <div className="w-full h-[280px] sm:h-[320px] md:h-[350px] rounded-[32px] overflow-hidden shadow-[0_32px_64px_-12px_rgba(0,0,0,0.15)] bg-slate-100 border border-slate-200/60">
-                <motion.img
+                <motion.div
                   whileHover={{ scale: 1.02 }}
                   transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                  src={image1}
-                  alt="ESS Platform Interface"
-                  className="w-full h-full object-cover"
-                />
+                  className="w-full h-full"
+                >
+                  <UniversalMediaRenderer
+                    src={image1}
+                    alt="ESS Platform Interface"
+                    className="w-full h-full object-cover"
+                  />
+                </motion.div>
               </div>
 
               {/* Bottom Images - In-flow with gap on mobile & tablet, absolute floating on desktop */}
@@ -97,13 +102,17 @@ export function WhyEssSection({ content }: WhyEssSectionProps) {
                     viewport={{ once: true }}
                     className="relative lg:absolute lg:left-0 lg:-bottom-10 w-[48%] h-[120px] sm:h-[140px] md:h-[150px] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.12)] z-10 bg-white border border-slate-100/80"
                   >
-                    <motion.img
+                    <motion.div
                       whileHover={{ scale: 1.05 }}
                       transition={{ duration: 0.4 }}
-                      src={image2}
-                      alt="Revenue Chart"
-                      className="w-full h-full object-cover"
-                    />
+                      className="w-full h-full"
+                    >
+                      <UniversalMediaRenderer
+                        src={image2}
+                        alt="Revenue Chart"
+                        className="w-full h-full object-cover"
+                      />
+                    </motion.div>
                   </motion.div>
                 )}
 
@@ -116,13 +125,17 @@ export function WhyEssSection({ content }: WhyEssSectionProps) {
                     viewport={{ once: true }}
                     className="relative lg:absolute lg:right-0 lg:-bottom-10 w-[48%] h-[120px] sm:h-[140px] md:h-[150px] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.12)] z-10 bg-white border border-slate-100/80"
                   >
-                    <motion.img
+                    <motion.div
                       whileHover={{ scale: 1.05 }}
                       transition={{ duration: 0.4 }}
-                      src={image3}
-                      alt="Statistics Chart"
-                      className="w-full h-full object-cover"
-                    />
+                      className="w-full h-full"
+                    >
+                      <UniversalMediaRenderer
+                        src={image3}
+                        alt="Statistics Chart"
+                        className="w-full h-full object-cover"
+                      />
+                    </motion.div>
                   </motion.div>
                 )}
               </div>

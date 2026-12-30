@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isFormPhoneRequired } from '@/lib/forms/phone-required';
@@ -156,7 +157,7 @@ export function Landing2Capabilities({ content }: { content?: Landing2Capabiliti
             ...(data.cardBorderColor ? { borderColor: data.cardBorderColor } : {}),
           }}
         >
-          <Image
+          <UniversalMediaRenderer
             src={activeTab.image || '/Landing Page-2/assets/image 365.png'}
             alt={activeTab.name || 'Core ERP Dashboard'}
             fill

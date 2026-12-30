@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -152,7 +154,7 @@ export function RetailOperations({ content }: { content: RetailOperationsContent
               className="flex flex-col items-center text-center md:items-start md:text-left group"
             >
               <div className="mb-2 h-14 flex items-center justify-start">
-                <img
+                <UniversalMediaRenderer
                   src={op.iconImage || op.iconPath}
                   alt={op.title}
                   className="w-12 h-12 object-contain filter group-hover:brightness-75 transition-all"

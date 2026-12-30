@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 export interface PartnerLogo {
@@ -58,7 +59,7 @@ export function RpaOverviewLogos({ content }: { content?: RpaOverviewLogosConten
                   className="relative w-32 h-16 shrink-0 select-none flex items-center justify-center"
                 >
                   {logo.image && (
-                    <img
+                    <UniversalMediaRenderer
                       src={logo.image}
                       alt={logo.name || 'Partner Logo'}
                       className="max-w-full max-h-full object-contain opacity-75 hover:opacity-100 transition-opacity duration-300"
@@ -86,7 +87,7 @@ export function RpaOverviewLogos({ content }: { content?: RpaOverviewLogosConten
                 className="relative w-32 h-16 hover:scale-110 transition-all duration-300 select-none flex items-center justify-center"
               >
                 {logo.image && (
-                  <img
+                  <UniversalMediaRenderer
                     src={logo.image}
                     alt={logo.name || 'Partner Logo'}
                     className="max-w-full max-h-full object-contain"

@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
@@ -98,7 +99,7 @@ export function BiIndustries({ content }: { content?: BiIndustriesContent }) {
                 >
                   {/* Left side Image with rounded corners */}
                   <div className="relative w-24 h-16 sm:w-32 sm:h-22 rounded-xl sm:rounded-2xl overflow-hidden flex-shrink-0 bg-slate-100">
-                    <Image
+                    <UniversalMediaRenderer
                       src={item.image}
                       alt={item.title}
                       fill

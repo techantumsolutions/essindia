@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
@@ -99,7 +100,7 @@ export function EuropePromoCta({ content }: { content?: EuropePromoCtaContent })
         >
           <div className="relative w-full aspect-[4/3] md:aspect-[5/4] shrink-0">
             {image && (
-              <Image
+              <UniversalMediaRenderer
                 src={image}
                 alt="AI Brand Monitoring Dashboard"
                 fill

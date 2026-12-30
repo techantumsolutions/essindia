@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import { motion } from 'framer-motion';
 import {
   MotionSection,
@@ -80,7 +82,7 @@ export function AboutUsCompanyIntro({
 
   const renderIcon = (iconUrl?: string) => {
     if (iconUrl) {
-      return <img src={iconUrl} alt="icon" className="w-6 h-6 object-contain" />;
+      return <UniversalMediaRenderer src={iconUrl} alt="icon" className="w-6 h-6 object-contain" />;
     }
     return <CheckCircle2 className="w-5 h-5 text-orange-500" />;
   };
@@ -240,24 +242,27 @@ export function AboutUsCompanyIntro({
                 shadow-[0_10px_40px_rgba(0,0,0,0.08)]
               "
             >
-              <motion.img
+              <motion.div
                 whileHover={{
                   scale: 1.02,
                 }}
                 transition={{
                   duration: 0.5,
                 }}
-                src={image}
-                alt={title}
-                className="
-                  w-full
-                  md:h-[700px]
-                  h-[400px]
-                  object-cover
-                  rounded-[24px]
-                  shadow-2xl
-                "
-              />
+              >
+                <UniversalMediaRenderer
+                  src={image}
+                  alt={title}
+                  className="
+                    w-full
+                    md:h-[700px]
+                    h-[400px]
+                    object-cover
+                    rounded-[24px]
+                    shadow-2xl
+                  "
+                />
+              </motion.div>
             </div>
           </MotionSection>
 

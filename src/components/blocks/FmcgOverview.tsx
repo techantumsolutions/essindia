@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -47,7 +49,7 @@ export function FmcgOverview({ content }: { content?: FmcgOverviewContent }) {
             <div className="flex-1 w-full max-w-md lg:max-w-xl relative lg:aspect-auto lg:h-[450px] shrink-0 flex justify-center items-center">
               <div className="w-full h-full relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <UniversalMediaRenderer
                   src={encodeURI(image.trim())}
                   alt={title || 'FMCG Overview Image'}
                   className="w-full h-full object-contain"

@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 interface LogoItem {
   image: string;
@@ -46,7 +47,7 @@ export function FmcgLogos({ content }: { content?: FmcgLogosContent }) {
                       className="relative w-24 md:w-32 h-12 shrink-0 select-none flex items-center justify-center"
                     >
                       {logo.image && (
-                        <Image
+                        <UniversalMediaRenderer
                           src={logo.image}
                           alt={logo.alt || `ERP Logo ${idx + 1}`}
                           fill
@@ -71,7 +72,7 @@ export function FmcgLogos({ content }: { content?: FmcgLogosContent }) {
                     className="relative w-full h-12 transition-transform duration-300 hover:scale-110 flex items-center justify-center"
                   >
                     {logo.image && (
-                      <Image
+                      <UniversalMediaRenderer
                         src={logo.image}
                         alt={logo.alt || `ERP Logo ${index + 1}`}
                         fill

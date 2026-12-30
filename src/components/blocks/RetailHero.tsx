@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { getHeroBackgroundStyles } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -141,7 +143,7 @@ export function RetailHero({ content }: { content: RetailHeroContent }) {
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                 className="w-full h-full"
               >
-                <img
+                <UniversalMediaRenderer
                   src={image}
                   alt="Retail ERP Dashboard"
                   className="w-full h-full object-contain"

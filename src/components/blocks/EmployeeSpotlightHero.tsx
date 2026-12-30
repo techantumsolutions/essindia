@@ -4,6 +4,7 @@ import React from 'react';
 import { getHeroBackgroundStyles } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { HeroTitle } from '@/components/ui/HeroTitle';
+import { MediaBackground } from '@/components/ui/UniversalMediaRenderer';
 
 export function EmployeeSpotlightHero({ content }: { content?: any }) {
   const badge = content?.badge || 'Employee Spotlight';
@@ -25,10 +26,8 @@ export function EmployeeSpotlightHero({ content }: { content?: any }) {
     <section className="relative min-h-0 lg:min-h-[80vh] flex items-center justify-center overflow-hidden px-6 py-8 sm:py-10 lg:py-14" style={bgStyles}>
       {/* Background Image */}
       {!(content?.gradientColor1 || content?.gradientColor2 || content?.gradientColor3) && (
-        <div
-          className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url("${image}")` }}
-        >
+        <div className="absolute inset-0 z-0">
+          <MediaBackground src={image} />
           <div className="absolute inset-0 bg-black/20" />
         </div>
       )}

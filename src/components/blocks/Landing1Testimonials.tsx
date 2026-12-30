@@ -1,8 +1,13 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { FormattedText } from '@/components/ui/FormattedText';
+import { buttonColorVars, colorOr, LANDING1_COLOR_DEFAULTS } from '@/lib/cms/landing1-colors';
+
+const COLORS = LANDING1_COLOR_DEFAULTS['landing1-testimonials'];
 
 export interface TestimonialItem {
   avatar: string;
@@ -14,10 +19,29 @@ export interface TestimonialItem {
 }
 
 export interface Landing1TestimonialsContent {
+  bgColor?: string;
   badge?: string;
+  badgeBgColor?: string;
+  badgeTextColor?: string;
+  badgeBorderColor?: string;
   title?: string;
   titleColor?: string;
   description?: string;
+  descriptionColor?: string;
+  cardBgColor?: string;
+  cardBorderColor?: string;
+  nameColor?: string;
+  designationColor?: string;
+  companyBgColor?: string;
+  companyTextColor?: string;
+  starActiveColor?: string;
+  starInactiveColor?: string;
+  quoteColor?: string;
+  arrowBgColor?: string;
+  arrowBorderColor?: string;
+  arrowTextColor?: string;
+  arrowHoverBgColor?: string;
+  arrowHoverTextColor?: string;
   testimonials?: TestimonialItem[];
 }
 
@@ -55,6 +79,22 @@ const DEFAULT_CONTENT: Landing1TestimonialsContent = {
 export function Landing1Testimonials({ content }: { content?: Landing1TestimonialsContent }) {
   const data = { ...DEFAULT_CONTENT, ...content };
   const testimonials = data.testimonials || [];
+  const badgeText = colorOr(data.badgeTextColor, COLORS.badgeTextColor);
+  const starActive = colorOr(data.starActiveColor, COLORS.starActiveColor);
+  const starInactive = colorOr(data.starInactiveColor, COLORS.starInactiveColor);
+  const arrowStyle = buttonColorVars('l1t-arr', {
+    bg: data.arrowBgColor,
+    hoverBg: data.arrowHoverBgColor,
+    text: data.arrowTextColor,
+    hoverText: data.arrowHoverTextColor,
+    border: data.arrowBorderColor,
+  }, {
+    bg: COLORS.arrowBgColor,
+    hoverBg: COLORS.arrowHoverBgColor,
+    text: COLORS.arrowTextColor,
+    hoverText: COLORS.arrowHoverTextColor,
+    border: COLORS.arrowBorderColor,
+  });
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -99,27 +139,40 @@ export function Landing1Testimonials({ content }: { content?: Landing1Testimonia
   };
 
   return (
-    <section className="py-12 bg-slate-50 text-slate-900 font-sans select-none border-t border-b border-slate-200">
+    <section
+      className="py-12 font-sans select-none border-t border-b border-slate-200"
+      style={{ backgroundColor: colorOr(data.bgColor, COLORS.bgColor) }}
+    >
       <div className="container mx-auto px-6 max-w-7xl">
 
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
           {data.badge && (
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider text-[#462294] bg-indigo-50 border border-indigo-100 uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#462294] animate-pulse" />
+            <span
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase border"
+              style={{
+                color: badgeText,
+                backgroundColor: colorOr(data.badgeBgColor, COLORS.badgeBgColor),
+                borderColor: colorOr(data.badgeBorderColor, COLORS.badgeBorderColor),
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: badgeText }} />
               {data.badge}
             </span>
           )}
           {data.title && (
             <h2
-              className="text-3xl md:text-[40px] font-extrabold tracking-tight text-slate-900 leading-tight"
-              style={data.titleColor ? { color: data.titleColor } : undefined}
+              className="text-3xl md:text-[40px] font-extrabold tracking-tight leading-tight"
+              style={{ color: colorOr(data.titleColor, COLORS.titleColor) }}
             >
               {data.title}
             </h2>
           )}
           {data.description && (
-            <p className="text-slate-500 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+            <p
+              className="text-sm md:text-base max-w-2xl mx-auto leading-relaxed"
+              style={{ color: colorOr(data.descriptionColor, COLORS.descriptionColor) }}
+            >
               {data.description}
             </p>
           )}
@@ -132,7 +185,8 @@ export function Landing1Testimonials({ content }: { content?: Landing1Testimonia
               type="button"
               onClick={() => scroll('left')}
               aria-label="Previous testimonials"
-              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-5 md:-translate-x-3 lg:-translate-x-14 xl:-translate-x-16 z-20 w-10 h-10 rounded-full bg-white border border-indigo-100 text-[#462294] shadow-md flex items-center justify-center hover:bg-[#462294] hover:text-white transition-colors cursor-pointer"
+              style={arrowStyle}
+              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-5 md:-translate-x-3 lg:-translate-x-14 xl:-translate-x-16 z-20 w-10 h-10 rounded-full bg-[var(--l1t-arr-bg)] hover:bg-[var(--l1t-arr-hover-bg)] text-[var(--l1t-arr-text)] hover:text-[var(--l1t-arr-hover-text)] border border-[var(--l1t-arr-border)] shadow-md flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -142,7 +196,8 @@ export function Landing1Testimonials({ content }: { content?: Landing1Testimonia
               type="button"
               onClick={() => scroll('right')}
               aria-label="Next testimonials"
-              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-5 md:translate-x-3 lg:translate-x-14 xl:translate-x-16 z-20 w-10 h-10 rounded-full bg-white border border-indigo-100 text-[#462294] shadow-md flex items-center justify-center hover:bg-[#462294] hover:text-white transition-colors cursor-pointer"
+              style={arrowStyle}
+              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-5 md:translate-x-3 lg:translate-x-14 xl:translate-x-16 z-20 w-10 h-10 rounded-full bg-[var(--l1t-arr-bg)] hover:bg-[var(--l1t-arr-hover-bg)] text-[var(--l1t-arr-text)] hover:text-[var(--l1t-arr-hover-text)] border border-[var(--l1t-arr-border)] shadow-md flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -157,12 +212,16 @@ export function Landing1Testimonials({ content }: { content?: Landing1Testimonia
             {testimonials.map((test, idx) => (
               <div
                 key={`${test.name}-${idx}`}
-                className="snap-start shrink-0 w-full md:w-[calc((100%-4rem)/3)] bg-white p-5 md:p-6 rounded-[24px] border border-[#FF9F1C] shadow-sm flex flex-col items-center text-center transition-all duration-300 hover:shadow-md hover:-translate-y-1"
+                className="snap-start shrink-0 w-full md:w-[calc((100%-4rem)/3)] p-5 md:p-6 rounded-[24px] border shadow-sm flex flex-col items-center text-center transition-all duration-300 hover:shadow-md hover:-translate-y-1"
+                style={{
+                  backgroundColor: colorOr(data.cardBgColor, COLORS.cardBgColor),
+                  borderColor: colorOr(data.cardBorderColor, COLORS.cardBorderColor),
+                }}
               >
                 {/* Avatar */}
                 {test.avatar && (
                   <div className="w-20 h-20 rounded-full overflow-hidden mb-4 shrink-0 relative">
-                    <img
+                    <UniversalMediaRenderer
                       src={test.avatar}
                       alt={test.name}
                       className="w-full h-full object-cover object-center rounded-full"
@@ -181,19 +240,31 @@ export function Landing1Testimonials({ content }: { content?: Landing1Testimonia
                   );
                   return (
                     <>
-                      <h4 className={`text-base font-extrabold text-[#49288a] tracking-wide ${designation || test.companyName ? 'mb-1' : 'mb-1.5'}`}>
+                      <h4
+                        className={`text-base font-extrabold tracking-wide ${designation || test.companyName ? 'mb-1' : 'mb-1.5'}`}
+                        style={{ color: colorOr(data.nameColor, COLORS.nameColor) }}
+                      >
                         {test.name}
                       </h4>
 
                       {(designation || test.companyName) && (
                         <div className="flex flex-col items-center gap-1 mb-2.5 max-w-full">
                           {designation && (
-                            <span className="text-xs font-semibold text-slate-600 leading-tight">
+                            <span
+                              className="text-xs font-semibold leading-tight"
+                              style={{ color: colorOr(data.designationColor, COLORS.designationColor) }}
+                            >
                               {designation}
                             </span>
                           )}
                           {test.companyName && (
-                            <span className="inline-flex max-w-full items-center rounded-full bg-[#f6f1fc] px-2.5 py-0.5 text-[11px] font-semibold leading-tight text-[#49288a]">
+                            <span
+                              className="inline-flex max-w-full items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold leading-tight"
+                              style={{
+                                backgroundColor: colorOr(data.companyBgColor, COLORS.companyBgColor),
+                                color: colorOr(data.companyTextColor, COLORS.companyTextColor),
+                              }}
+                            >
                               <span className="truncate">{test.companyName}</span>
                             </span>
                           )}
@@ -210,7 +281,11 @@ export function Landing1Testimonials({ content }: { content?: Landing1Testimonia
                     return (
                       <Star
                         key={starIdx}
-                        className={`w-4 h-4 ${active ? 'fill-[#FF8A00] text-[#FF8A00]' : 'fill-[#E2E8F0] text-[#E2E8F0]'}`}
+                        className="w-4 h-4"
+                        style={{
+                          fill: active ? starActive : starInactive,
+                          color: active ? starActive : starInactive,
+                        }}
                       />
                     );
                   })}
@@ -219,7 +294,8 @@ export function Landing1Testimonials({ content }: { content?: Landing1Testimonia
                 {/* Quote */}
                 <FormattedText
                   content={test.quote}
-                  className="text-slate-600 text-xs leading-relaxed font-medium"
+                  className="text-xs leading-relaxed font-medium"
+                  style={{ color: colorOr(data.quoteColor, COLORS.quoteColor) }}
                 />
 
               </div>

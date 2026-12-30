@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
@@ -179,7 +181,7 @@ export function AboutUsWhyEss({ content }: AboutUsWhyEssProps) {
                   >
                     {iconSrc ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
+                      <UniversalMediaRenderer
                         src={encodeURI(iconSrc)}
                         alt={card.title || 'Trust Card Icon'}
                         className="w-9 h-9 object-contain"

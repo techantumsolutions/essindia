@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -48,7 +50,7 @@ export function RetailNurture({ content }: { content: RetailNurtureContent }) {
                 transition={{ duration: 0.5, delay: idx * 0.1 }}
                 className="w-40 lg:w-56 h-auto"
               >
-                <img src={img} alt={`Retail Illustration ${idx + 1}`} className="w-full h-auto object-contain" />
+                <UniversalMediaRenderer src={img} alt={`Retail Illustration ${idx + 1}`} className="w-full h-auto object-contain" />
               </motion.div>
             ))}
           </div>
@@ -87,7 +89,7 @@ export function RetailNurture({ content }: { content: RetailNurtureContent }) {
               transition={{ duration: 0.6 }}
               className="w-full"
             >
-              <img
+              <UniversalMediaRenderer
                 src={whyImagePath}
                 alt="ERP Process Diagram"
                 className=" w-full h-full max-w-xl object-contain drop-shadow-lg"

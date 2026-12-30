@@ -1,3 +1,4 @@
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import { MessageSquare, Phone, Mail, MapPin } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -66,7 +67,7 @@ export function ContactInfoCards({ content }: { content?: ContactInfoCardsConten
               >
                 <div className="w-12 h-12 bg-[#f4f7ff] rounded-lg flex items-center justify-center mb-6 text-[#2A2B6E] transition-colors duration-300 p-2.5 overflow-hidden group-hover:bg-[#2A2B6E]/5">
                   {iconUrl ? (
-                    <img 
+                    <UniversalMediaRenderer 
                       src={iconUrl} 
                       alt={card.title} 
                       className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"

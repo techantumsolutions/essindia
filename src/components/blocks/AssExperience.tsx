@@ -1,7 +1,9 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+import { detectMediaKind } from '@/lib/cms/media';
+
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { Play, X } from 'lucide-react';
 
 interface AssExperienceContent {
@@ -18,7 +20,7 @@ export function AssExperience({ content }: { content?: AssExperienceContent }) {
 
   const [isOpen, setIsOpen] = useState(false);
 
-  const isVideoDirect = mediaUrl && (mediaUrl.toLowerCase().match(/\.(mp4|webm|ogg|mov)$/) || mediaUrl.includes('video'));
+  const isVideoDirect = detectMediaKind(mediaUrl) === 'video';
   const hasVideo = isVideoDirect || !!videoUrl;
 
   const handlePlayClick = () => {
@@ -43,31 +45,18 @@ export function AssExperience({ content }: { content?: AssExperienceContent }) {
           className={`w-full max-w-4xl mx-auto rounded-3xl border border-slate-100 overflow-hidden shadow-2xl shadow-indigo-100/60 bg-[#f8fafc] relative group ${hasVideo ? 'cursor-pointer' : ''
             }`}
         >
-          {isVideoDirect ? (
-            <div className="w-full aspect-video relative">
-              <video
-                src={mediaUrl}
-                className="w-full h-full object-cover"
-                controls={false}
-                muted
-                loop
-                playsInline
-                autoPlay
-              />
-              <div className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20" />
-            </div>
-          ) : (
-            <div className="w-full aspect-video relative">
-              <Image
-                src={mediaUrl}
-                alt={title}
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-                priority
-              />
-              <div className="absolute inset-0 bg-black/5 transition-colors group-hover:bg-black/15" />
-            </div>
-          )}
+          <div className="w-full aspect-video relative">
+            <UniversalMediaRenderer
+              src={mediaUrl}
+              alt={title}
+              fill
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+              objectFit="cover"
+              controls={isVideoDirect}
+              priority
+            />
+            <div className="absolute inset-0 bg-black/5 transition-colors group-hover:bg-black/15 pointer-events-none" />
+          </div>
 
           {/* Play Button Overlay (Show if there is a video and it's not already baked into the default image) */}
           {hasVideo && mediaUrl !== '/App-After Sales Service/Rectangle 193.png' && (
@@ -94,9 +83,11 @@ export function AssExperience({ content }: { content?: AssExperienceContent }) {
 
             {/* Video Player */}
             <div className="w-full aspect-video">
-              <video
+              <UniversalMediaRenderer
                 src={videoUrl || mediaUrl}
+                alt={title}
                 className="w-full h-full object-contain"
+                objectFit="contain"
                 controls
                 autoPlay
                 playsInline

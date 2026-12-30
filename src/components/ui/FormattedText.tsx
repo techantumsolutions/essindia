@@ -1,4 +1,5 @@
 import React from 'react';
+import { sanitizeRichTextHtml } from '@/lib/cms/rich-text-html';
 
 interface FormattedTextProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'content'> {
   content?: string | null;
@@ -33,6 +34,7 @@ export function FormattedText({ content, as: Component = 'div', className, ...pr
   }
 
   const isHtml = rawStr.includes('<') && rawStr.includes('>');
+  const html = isHtml ? sanitizeRichTextHtml(rawStr) : rawStr;
 
   const containerClass = className ? `formatted-text-content ${className}` : 'formatted-text-content';
 
@@ -40,7 +42,7 @@ export function FormattedText({ content, as: Component = 'div', className, ...pr
     return (
       <Component
         className={containerClass}
-        dangerouslySetInnerHTML={{ __html: rawStr }}
+        dangerouslySetInnerHTML={{ __html: html }}
         {...props}
       />
     );

@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -152,7 +154,7 @@ export default function ManufacturingProcess({ content }: { content?: any }) {
                     className="flex flex-col items-center text-center w-full max-w-[280px]"
                   >
                     <div className="relative mb-2 z-10 transition-transform group-hover:scale-105">
-                      <img src={step.image || '/Modules-manufacturing/Production flow-1.png'} alt={step.label} className="w-[160px] max-w-full h-[160px] object-contain mx-auto" />
+                      <UniversalMediaRenderer src={step.image || '/Modules-manufacturing/Production flow-1.png'} alt={step.label} className="w-[160px] max-w-full h-[160px] object-contain mx-auto" />
                     </div>
 
                     <h3 className="text-[16px] font-semibold text-black uppercase mb-2">{step.label}</h3>

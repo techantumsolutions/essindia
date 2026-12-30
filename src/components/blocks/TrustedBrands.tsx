@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import { motion } from 'framer-motion';
 import { MotionSection } from '@/components/animations/MotionSection';
 
@@ -59,7 +61,7 @@ export function TrustedBrands({ content }: TrustedBrandsProps) {
               return (
                 <div key={i} className="flex-shrink-0 flex items-center justify-center w-32 h-16">
                   {imgSrc ? (
-                    <img src={imgSrc} alt={brandName} className="max-w-full max-h-full object-contain" />
+                    <UniversalMediaRenderer src={imgSrc} alt={brandName} className="max-w-full max-h-full object-contain" />
                   ) : (
                     <span className="text-xl md:text-2xl font-bold text-slate-500">{brandName}</span>
                   )}

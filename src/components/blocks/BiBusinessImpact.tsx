@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
 
@@ -187,7 +188,7 @@ export function BiBusinessImpact({ content }: { content?: BiBusinessImpactConten
                         style={{ backgroundColor: step.cardBg }}
                       >
                         <div className="relative w-8 h-8 sm:w-9 sm:h-9">
-                          <Image
+                          <UniversalMediaRenderer
                             src={step.icon}
                             alt={step.title}
                             fill

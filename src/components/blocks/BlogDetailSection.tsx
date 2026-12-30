@@ -1,11 +1,14 @@
 'use client';
 
+import { MediaBackground, UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Check, ArrowRight, Loader2 } from 'lucide-react';
 import { useInternalNavigate } from '@/hooks/useInternalNavigate';
 import { HeroTitle } from '@/components/ui/HeroTitle';
 import { FormattedText } from '@/components/ui/FormattedText';
+import { sanitizeRichTextHtml } from '@/lib/cms/rich-text-html';
 import { safeImageUrl } from '@/lib/utils';
 import { PhoneField } from '@/components/ui/PhoneField';
 import { ServiceSelectField } from '@/components/ui/ServiceSelectField';
@@ -57,6 +60,8 @@ export interface CardsSegment {
 export interface TableRowEntry {
   col1Title?: string;
   col1Desc?: string;
+  col1Points?: string[];
+  points?: string[];
   col2Text?: string;
 }
 
@@ -80,6 +85,20 @@ function hasVisibleCmsText(value?: string | null): boolean {
     .replace(/\s+/g, ' ')
     .trim();
   return text.length > 0;
+}
+
+function extractListPoints(value?: string | null): string[] {
+  if (!value || typeof value !== 'string') return [];
+  const matches = [...value.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)];
+  return matches.map((match) => stripHtmlToText(match[1])).filter(Boolean);
+}
+
+function getTableRowPoints(row: TableRowEntry): string[] {
+  const explicit = [...(row.col1Points || []), ...(row.points || [])]
+    .map((point) => stripHtmlToText(point))
+    .filter(Boolean);
+  if (explicit.length > 0) return explicit;
+  return extractListPoints(row.col1Desc);
 }
 
 function stripHtmlToText(value?: string | null): string {
@@ -324,29 +343,15 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
     segments.forEach((seg, idx) => {
       const segId = seg.id || `segment-${seg.type}-${idx}`;
       const explicitTocTitle = stripHtmlToText(seg.tocTitle);
+
+      // Only explicit Left Sidebar TOC Tab Label values appear in the sidebar.
+      // Blank or zero-width labels must not fall back to item titles or other segment content.
       if (explicitTocTitle) {
-        items.push({ id: segId, label: explicitTocTitle });
-        return;
+        items.push({
+          id: segId,
+          label: explicitTocTitle,
+        });
       }
-      if (seg.type === 'items') {
-        const titledItems = (seg.items || [])
-          .map((item, origIdx) => ({
-            id: `${segId}-item-${origIdx}`,
-            label: stripHtmlToText(item.title),
-          }))
-          .filter((entry) => Boolean(entry.label));
-        if (titledItems.length > 0) {
-          items.push(...titledItems);
-        } else {
-          items.push({ id: segId, label: 'Featured Content' });
-        }
-        return;
-      }
-      let label = '';
-      if (seg.type === 'key-takeaways') label = stripHtmlToText(seg.title) || 'Key takeaways';
-      else if (seg.type === 'cards') label = 'Benefits';
-      else if (seg.type === 'table') label = stripHtmlToText(seg.column1Title) || 'Timeline Table';
-      items.push({ id: segId, label: label || `Section ${idx + 1}` });
     });
 
     if (conclusionParagraphs.length > 0) {
@@ -500,6 +505,7 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
             : `linear-gradient(to right, ${gradientFrom}, ${gradientVia}, ${gradientTo})`
         }}
       >
+        {heroBgImage ? <MediaBackground src={heroBgImage} className="opacity-40" /> : null}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_50%)] pointer-events-none" />
 
         <div className="max-w-5xl mx-auto space-y-6 relative z-10">
@@ -539,11 +545,11 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
           <aside className="lg:col-span-3 space-y-8 sticky top-24 hidden lg:block">
             <div className="relative pl-4 border-l-2 border-slate-100 space-y-2.5">
               <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">In this article</div>
-              <ul className="space-y-1.5 text-xs sm:text-sm font-medium text-slate-500">
+              <ul className="blog-toc-list list-disc pl-4 space-y-1.5 text-xs sm:text-sm font-medium text-slate-500">
                 {tocItems.map((item) => {
                   const isActive = activeToc === item.id;
                   return (
-                    <li key={item.id}>
+                    <li key={item.id} className="marker:text-slate-400">
                       <button
                         onClick={() => handleTocClick(item.id)}
                         className={`text-left transition-colors hover:text-[#4A3AFF] block leading-snug cursor-pointer ${isActive ? 'text-[#2D1577] font-bold' : 'text-slate-600'
@@ -609,7 +615,7 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
                         className="flex items-center justify-between cursor-pointer select-none"
                         onClick={() => setOpenTakeawaysMap(prev => ({ ...prev, [segId]: !isOpen }))}
                       >
-                        <h3 className="text-lg font-bold text-slate-900">{seg.title || 'Key takeaways:'}</h3>
+                        <h3 className="text-lg font-semibold text-slate-900">{seg.title || 'Key takeaways:'}</h3>
                         <div className="w-7 h-7 rounded-full bg-[#E0D9FF] flex items-center justify-center text-[#4A3AFF]">
                           <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                         </div>
@@ -638,7 +644,7 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
                       <div className="space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
                         {seg.descriptions.map((desc, dIdx) => (
                           typeof desc === 'string' && (desc.includes('<p>') || desc.includes('<')) ? (
-                            <div key={dIdx} dangerouslySetInnerHTML={{ __html: desc }} />
+                            <div key={dIdx} dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(desc) }} />
                           ) : (
                             <p key={dIdx}>{desc}</p>
                           )
@@ -681,7 +687,7 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
                         ) : null}
                         {item.image ? (
                           <div className="my-6 rounded-2xl overflow-hidden border border-slate-100 bg-white shadow-sm p-3 flex items-center justify-center">
-                            <img src={item.image} alt={item.title || 'Item image'} className="w-full h-auto object-contain max-h-[450px]" />
+                            <UniversalMediaRenderer src={item.image} alt={item.title || 'Item image'} className="w-full h-auto object-contain max-h-[450px]" />
                           </div>
                         ) : null}
                       </div>
@@ -695,7 +701,7 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
                   <div key={segId} id={segId} className="scroll-mt-28 space-y-4">
                     {seg.cards?.map((card, cIdx) => (
                       <div key={cIdx} className="bg-[#F4F2FF] rounded-2xl p-6 border border-[#EBE6FF] space-y-2">
-                        <h3 className="text-base sm:text-lg font-bold text-slate-900">{card.title}</h3>
+                        <h3 className="text-base sm:text-lg font-semibold text-slate-900">{card.title}</h3>
                         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-full">
                           {card.description || ''}
                         </p>
@@ -715,30 +721,40 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
                       </div>
                       <div className="divide-y divide-slate-100 bg-white text-xs sm:text-sm">
                         {seg.rows?.map((row, rIdx) => {
-                          const hasDesc = Boolean(row.col1Desc && String(row.col1Desc).trim().length > 0);
+                          const rowPoints = getTableRowPoints(row);
+                          const hasDesc = hasVisibleCmsText(row.col1Desc) && rowPoints.length === 0;
+                          const hasDetails = hasDesc || rowPoints.length > 0;
                           return (
                             <div key={rIdx} className="grid grid-cols-12 items-center">
-                              <div className="col-span-6 py-2 sm:px-5 border-r border-slate-200 space-y-1">
-                                {hasDesc ? (
+                              <div className="col-span-6 py-3 sm:px-5 border-r border-slate-200">
+                                {hasDetails ? (
                                   <div className="flex items-stretch gap-3">
-                                    <span className="w-1 bg-amber-400 rounded-full shrink-0 my-0.5" />
-                                    <div>
+                                    <span className="w-1 bg-amber-400 rounded-full shrink-0 self-stretch" />
+                                    <div className="min-w-0">
                                       <div className="font-medium text-[#290d78] text-sm">{row.col1Title}</div>
-                                      <div className="text-xs sm:text-sm text-slate-500 font-normal mt-1 leading-relaxed">
-                                        {row.col1Desc}
-                                      </div>
+                                      {hasDesc ? (
+                                        <div className="text-xs sm:text-sm text-slate-500 font-normal mt-1 leading-relaxed">
+                                          {row.col1Desc}
+                                        </div>
+                                      ) : (
+                                        <ul className="list-disc pl-4 mt-1 space-y-0.5 text-xs sm:text-sm text-slate-500 font-normal leading-relaxed">
+                                          {rowPoints.map((point, pIdx) => (
+                                            <li key={pIdx}>{point}</li>
+                                          ))}
+                                        </ul>
+                                      )}
                                     </div>
                                   </div>
                                 ) : (
                                   <div className="flex items-center justify-center gap-3">
-                                    <span className="w-1 bg-amber-400 rounded-full shrink-0" />
-                                    <div className="font-medium text-[#290d78] text-sm">
+                                    <span className="w-1 h-4 bg-amber-400 rounded-full shrink-0" />
+                                    <div className="font-medium text-[#290d78] text-sm text-center">
                                       {row.col1Title}
                                     </div>
                                   </div>
                                 )}
                               </div>
-                              <div className="col-span-6 py-2 sm:px-5 text-center font-medium text-[#290d78] text-sm">
+                              <div className="col-span-6 py-3 sm:px-5 text-center font-medium text-[#290d78] text-sm flex items-center justify-center">
                                 {row.col2Text}
                               </div>
                             </div>
@@ -760,7 +776,7 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
                 <div className="space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
                   {conclusionParagraphs.map((para, cIdx) => (
                     typeof para === 'string' && (para.includes('<p>') || para.includes('<')) ? (
-                      <div key={cIdx} dangerouslySetInnerHTML={{ __html: para }} />
+                      <div key={cIdx} dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(para) }} />
                     ) : (
                       <p key={cIdx}>{para}</p>
                     )
@@ -771,14 +787,14 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
 
             {/* Author Profile Box (Syncs Author Image, Name, Designation, Description) */}
             <div className="bg-[#F8F9FA] rounded-2xl p-6 sm:p-8 border border-slate-200/80 flex flex-col sm:flex-row items-start gap-6 relative mt-10">
-              <img
+              <UniversalMediaRenderer
                 src={authorCardAvatar}
                 alt={authorCardName}
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover shrink-0 border border-slate-200"
               />
               <div className="space-y-2 flex-1">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">THE AUTHOR</span>
-                <h3 className="text-lg font-bold text-slate-900">{authorCardName}</h3>
+                <h3 className="text-lg font-semibold text-slate-900">{authorCardName}</h3>
                 <p className="text-xs font-semibold text-slate-500">{authorCardRole}</p>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-2">
                   {authorCardBio}
@@ -967,7 +983,7 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
                   className="group cursor-pointer bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
                 >
                   <div className="aspect-[16/10] overflow-hidden bg-slate-100 relative">
-                    <img
+                    <UniversalMediaRenderer
                       src={blog.image}
                       alt={blog.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -978,13 +994,13 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
                       <span className="inline-block px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[11px] font-semibold">
                         {blog.topic}
                       </span>
-                      <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug group-hover:text-[#4A3AFF] transition-colors line-clamp-2">
+                      <h3 className="text-base sm:text-lg font-semibold text-slate-900 leading-snug group-hover:text-[#4A3AFF] transition-colors line-clamp-2">
                         {blog.title}
                       </h3>
                     </div>
 
                     <div className="flex items-center gap-3 pt-2">
-                      <img
+                      <UniversalMediaRenderer
                         src={blog.author?.avatar || blog.authorAvatar}
                         alt={blog.author?.name || blog.authorName}
                         className="w-8 h-8 rounded-full bg-slate-100"

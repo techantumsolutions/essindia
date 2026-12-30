@@ -1,7 +1,9 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+import { detectMediaKind } from '@/lib/cms/media';
+
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface CarouselSlide {
@@ -87,7 +89,7 @@ export function Landing2Carousel({ content }: { content?: Landing2CarouselConten
     if (!url) return false;
     const lower = url.toLowerCase();
     return Boolean(
-      lower.match(/\.(mp4|webm|mov|ogg|m4v)$/) ||
+      detectMediaKind(url) === 'video' ||
       lower.includes('/video/') ||
       lower.includes('/videos/') ||
       lower.includes('youtube.com') ||
@@ -214,21 +216,19 @@ export function Landing2Carousel({ content }: { content?: Landing2CarouselConten
 
               if (isVideoFile(activeUrl)) {
                 return (
-                  <video
+                  <UniversalMediaRenderer
                     src={activeUrl}
+                    alt={activeSlide.title || 'Carousel Video'}
                     controls
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
                     className="w-full h-full object-cover max-h-[400px] self-stretch rounded-2xl drop-shadow-xl"
+                    objectFit="cover"
                   />
                 );
               }
 
               return (
                 <div className="relative w-full h-full min-h-[260px] md:min-h-[380px] self-stretch flex items-center justify-center">
-                  <Image
+                  <UniversalMediaRenderer
                     src={
                       media &&
                       !media.includes('<iframe') &&

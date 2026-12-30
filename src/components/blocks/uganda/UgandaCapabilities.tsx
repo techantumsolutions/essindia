@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface CapabilityCard {
@@ -91,7 +92,7 @@ export function UgandaCapabilities({ content }: { content?: UgandaCapabilitiesCo
             >
               {card.icon && (
                 <div className="relative w-12 h-12 mb-6">
-                  <Image
+                  <UniversalMediaRenderer
                     src={card.icon}
                     alt={card.title || 'Capability Icon'}
                     fill

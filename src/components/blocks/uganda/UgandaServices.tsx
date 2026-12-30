@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -87,7 +88,7 @@ function CardItem({ card, index }: { card: ServiceCard; index: number }) {
           }
           return (
             <div className="relative w-16 h-16 sm:w-20 sm:h-20 mb-4 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
-              <Image
+              <UniversalMediaRenderer
                 src={imgSrc}
                 alt={card.title || 'Service Icon'}
                 fill

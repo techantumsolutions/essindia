@@ -5,6 +5,8 @@ import { motion } from 'framer-motion';
 import { Upload, Search, Trash2, Image as ImageIcon, Copy, X, Film, FileText, FileImage, Edit2, Code } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+import { detectMediaKind, getMediaUploadLimitBytes, getMediaUploadLimitMb } from '@/lib/cms/media';
 
 interface MediaItem {
   id: string;
@@ -72,17 +74,9 @@ export default function MediaLibraryPage() {
       return;
     }
 
-    let MAX_SIZE_MB = 3;
-    if (file.type.startsWith('video/')) {
-      MAX_SIZE_MB = 20;
-    } else if (file.type === 'application/pdf') {
-      MAX_SIZE_MB = 5;
-    } else if (file.type === 'image/gif') {
-      MAX_SIZE_MB = 3;
-    }
-
-    const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
-    if (file.size > MAX_SIZE_BYTES) {
+    const kind = detectMediaKind(file.name, file.type);
+    const MAX_SIZE_MB = getMediaUploadLimitMb(kind);
+    if (file.size > getMediaUploadLimitBytes(kind)) {
       toast.error(`File size exceeds the ${MAX_SIZE_MB}MB limit for this file type.`);
       if (fileRef.current) fileRef.current.value = '';
       return;
@@ -250,7 +244,7 @@ export default function MediaLibraryPage() {
                   ) : isPdf ? (
                     <FileText className="w-8 h-8 text-rose-500" />
                   ) : item.mimeType.startsWith('image/') ? (
-                    <img src={item.url} alt={item.altText || item.filename} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <UniversalMediaRenderer src={item.url} mimeType={item.mimeType} alt={item.altText || item.filename} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   ) : (
                     <ImageIcon className="w-8 h-8 text-slate-300" />
                   )}
@@ -344,8 +338,8 @@ export default function MediaLibraryPage() {
                 <video 
                   src={selectedImage.url} 
                   controls 
+                  playsInline
                   className="max-w-full max-h-full rounded-2xl shadow-2xl" 
-                  autoPlay 
                 />
               ) : selectedImage.mimeType === 'application/pdf' ? (
                 <iframe 

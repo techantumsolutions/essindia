@@ -1,5 +1,5 @@
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import React from 'react';
-import Image from 'next/image';
 
 interface PillPoint {
   label: string;
@@ -66,7 +66,7 @@ export function StaffingWhyEss({ content }: StaffingWhyEssProps) {
           {/* Right Image */}
           <div className="lg:w-1/2 w-full">
             <div className="relative w-full aspect-square lg:h-[600px] rounded-[40px] overflow-hidden shadow-sm">
-              <Image
+              <UniversalMediaRenderer
                 src={image}
                 alt="Why choose ESS"
                 fill

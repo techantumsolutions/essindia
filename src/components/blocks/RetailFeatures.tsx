@@ -1,8 +1,11 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
+import { MediaBackground } from '@/components/ui/UniversalMediaRenderer';
 
 export interface RetailFeatureItem {
   description: string;
@@ -40,11 +43,9 @@ export function RetailFeatures({ content }: { content: RetailFeaturesContent }) 
 
   return (
     <section 
-      className="relative py-14 bg-[#31226b] bg-cover bg-center text-white overflow-hidden"
-      style={{ 
-        backgroundImage: `linear-gradient(to right, rgba(49, 34, 107, 0.9), rgba(49, 34, 107, 0.85)), url(${bgImage})` 
-      }}
+      className="relative py-14 bg-[#31226b] text-white overflow-hidden"
     >
+      <MediaBackground src={bgImage} overlayClassName="bg-[linear-gradient(to_right,rgba(49,34,107,0.9),rgba(49,34,107,0.85))]" />
       <div className="container mx-auto px-4 max-w-7xl relative z-10">
         
         {/* Header */}
@@ -97,7 +98,7 @@ export function RetailFeatures({ content }: { content: RetailFeaturesContent }) 
               transition={{ duration: 0.6 }}
               className="relative w-full max-w-md lg:max-w-full flex items-center justify-center"
             >
-              <img 
+              <UniversalMediaRenderer 
                 src={centerImage} 
                 alt="Retail ERP Circular Diagram" 
                 className="w-full h-auto object-contain drop-shadow-2xl"

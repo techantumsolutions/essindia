@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 interface FuncItem {
   icon?: string;
@@ -58,7 +59,7 @@ export function AssFunctionalities({ content }: { content?: AssFunctionalitiesCo
         className="relative inline-block shrink-0"
         style={{ width: size, height: size }}
       >
-        <Image src={src} alt="" fill className="object-contain" />
+        <UniversalMediaRenderer src={src} alt="" fill className="object-contain" />
       </span>
     );
 
@@ -115,7 +116,7 @@ export function AssFunctionalities({ content }: { content?: AssFunctionalitiesCo
         className="relative inline-block shrink-0"
         style={{ width: size, height: size }}
       >
-        <Image src={src} alt="" fill className="object-contain" />
+        <UniversalMediaRenderer src={src} alt="" fill className="object-contain" />
       </span>
     );
 
@@ -141,7 +142,7 @@ export function AssFunctionalities({ content }: { content?: AssFunctionalitiesCo
               <div className="absolute bottom-0 left-0 w-48 h-48 bg-blue-100/40 rounded-full filter blur-3xl pointer-events-none" />
 
               <div className="relative w-full h-full min-h-[350px] lg:min-h-0">
-                <Image src={image} alt="Functionalities" fill className="object-contain z-10" />
+                <UniversalMediaRenderer src={image} alt="Functionalities" fill className="object-contain z-10" />
               </div>
             </div>
           </div>

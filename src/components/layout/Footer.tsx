@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { footerRepository } from '@/repositories/footer.repository';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 export async function Footer() {
   const footerData = await footerRepository.getFooterSettings();
@@ -21,7 +22,7 @@ export async function Footer() {
 
           {/* Column 1: Brand & Info */}
           <div className="lg:col-span-1 flex flex-col">
-            <img src={footerData.logoUrl} alt="Eastern Software Solutions Pvt.Ltd" className="w-[200px] mb-4" />
+            <UniversalMediaRenderer src={footerData.logoUrl} alt="Eastern Software Solutions Pvt.Ltd" className="w-[200px] mb-4" />
 
             <p className="text-[12px] text-slate-400 leading-relaxed mb-6">
               {footerData.description}

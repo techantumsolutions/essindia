@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 interface AssWhyChooseContent {
   badgeText?: string;
@@ -54,7 +55,7 @@ export function AssWhyChoose({ content }: { content?: AssWhyChooseContent }) {
           {/* Right Image (Wheel) */}
           <div className="flex justify-center items-center">
             <div className="relative w-full max-w-[460px] aspect-square transition-all hover:scale-[1.02] duration-500">
-              <Image
+              <UniversalMediaRenderer
                 src={image}
                 alt="Apps and integrations"
                 fill

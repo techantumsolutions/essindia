@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
 
@@ -132,7 +133,7 @@ export function RpaIndustries({ content }: { content?: RpaIndustriesContent }) {
               {/* Icon Container */}
               {item.icon && (
                 <div className="w-12 h-12 relative flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
-                  <Image
+                  <UniversalMediaRenderer
                     src={item.icon}
                     alt={item.title}
                     fill

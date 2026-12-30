@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
@@ -798,7 +799,7 @@ export default function NavigationModule() {
                   <div className="flex items-center gap-3 pt-1">
                     {menuSettings.logoUrl && (
                       <div className="relative w-16 h-9 border border-slate-200 rounded-md overflow-hidden bg-slate-50 flex items-center justify-center shrink-0">
-                        <img src={menuSettings.logoUrl} alt="Logo Preview" className="max-h-full max-w-full object-contain" />
+                        <UniversalMediaRenderer src={menuSettings.logoUrl} alt="Logo Preview" className="max-h-full max-w-full object-contain" />
                       </div>
                     )}
                     <label className="inline-flex items-center px-2.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold rounded-md transition-colors cursor-pointer border border-slate-200">

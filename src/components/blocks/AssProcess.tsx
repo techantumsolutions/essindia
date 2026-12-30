@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { safeImageUrl } from '@/lib/utils';
 import { FormattedText } from '@/components/ui/FormattedText';
 
@@ -95,7 +96,7 @@ export function AssProcess({ content }: { content?: AssProcessContent }) {
                   {/* Step Image */}
                   <div className="relative w-full aspect-square max-w-[150px] mb-6 flex items-center justify-center">
                     {validImg && (
-                      <Image src={validImg} alt={step.title || ''} fill className="object-contain" />
+                      <UniversalMediaRenderer src={validImg} alt={step.title || ''} fill className="object-contain" />
                     )}
                   </div>
 

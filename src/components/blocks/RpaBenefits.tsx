@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface BenefitItem {
@@ -76,7 +77,7 @@ export function RpaBenefits({ content }: { content?: RpaBenefitsContent }) {
               {/* Top part: Image */}
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-50">
                 {item.image && (
-                  <Image
+                  <UniversalMediaRenderer
                     src={item.image}
                     alt={item.title}
                     fill

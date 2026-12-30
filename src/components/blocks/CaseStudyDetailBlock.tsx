@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import * as React from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
@@ -162,7 +164,7 @@ export function CaseStudyDetailBlock({ content }: CaseStudyDetailBlockProps) {
             >
               {authors.map((author, idx) => (
                 <div key={idx} className="flex items-center gap-4 p-3 rounded-2xl hover:bg-slate-50 transition-colors">
-                  <img src={author.avatar} alt={author.name} className="w-12 h-12 rounded-full border border-slate-200" />
+                  <UniversalMediaRenderer src={author.avatar} alt={author.name} className="w-12 h-12 rounded-full border border-slate-200" />
                   <div>
                     <h4 className="text-sm font-bold text-slate-800">{author.name}</h4>
                     <p className="text-xs text-slate-500">{author.role}</p>
@@ -193,7 +195,7 @@ export function CaseStudyDetailBlock({ content }: CaseStudyDetailBlockProps) {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {overviewImages.map((img, idx) => (
                   <div key={idx} className="aspect-square rounded-2xl overflow-hidden shadow-sm">
-                    <img src={img.image} alt="Overview" className="w-full h-full object-cover" />
+                    <UniversalMediaRenderer src={img.image} alt="Overview" className="w-full h-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -210,7 +212,7 @@ export function CaseStudyDetailBlock({ content }: CaseStudyDetailBlockProps) {
               </div>
             </div>
             <div className="rounded-2xl overflow-hidden shadow-lg border border-slate-100">
-              <img src={challengeImage} alt="The Challenge" className="w-full h-auto" />
+              <UniversalMediaRenderer src={challengeImage} alt="The Challenge" className="w-full h-auto" />
             </div>
           </div>
 
@@ -230,7 +232,7 @@ export function CaseStudyDetailBlock({ content }: CaseStudyDetailBlockProps) {
                   <div key={idx} className="w-full sm:w-auto flex-1 min-w-[200px] max-w-[300px] flex flex-col items-center justify-center bg-white border border-slate-200 rounded-2xl p-6 shadow-sm text-center gap-3 hover:shadow-md transition-all mx-auto sm:mx-0">
                     {icon && (
                       <div className="w-12 h-12 text-[#1a1e4a]">
-                        <img src={icon} alt={title || 'Module'} className="w-full h-full object-contain" />
+                        <UniversalMediaRenderer src={icon} alt={title || 'Module'} className="w-full h-full object-contain" />
                       </div>
                     )}
                     {title && <h4 className="text-base font-bold text-slate-900 leading-snug">{title}</h4>}
@@ -285,7 +287,7 @@ export function CaseStudyDetailBlock({ content }: CaseStudyDetailBlockProps) {
                 className="group cursor-pointer bg-white border border-slate-200 rounded-[28px] overflow-hidden shadow-sm hover:shadow-xl transition-all"
               >
                 <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
-                  <img 
+                  <UniversalMediaRenderer 
                     src={story.image} 
                     alt={story.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 

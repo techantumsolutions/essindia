@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isFormPhoneRequired } from '@/lib/forms/phone-required';
@@ -251,7 +252,7 @@ export function RpaHero({ content }: { content?: RpaHeroContent }) {
                   transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                   className="w-full h-full relative"
                 >
-                  <Image
+                  <UniversalMediaRenderer
                     src={image}
                     alt={title || 'RPA Diagram'}
                     fill

@@ -1,8 +1,8 @@
 'use client';
-'use client';
+
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isFormPhoneRequired } from '@/lib/forms/phone-required';
@@ -211,7 +211,7 @@ export function AomWorkspace({ content }: { content?: AomWorkspaceContent }) {
                   >
                     <FormattedText content={category.name} as="span" />
                     <div className="w-5 h-5 relative shrink-0">
-                      <Image
+                      <UniversalMediaRenderer
                         src={arrowIcon}
                         alt="toggle"
                         fill
@@ -241,7 +241,7 @@ export function AomWorkspace({ content }: { content?: AomWorkspaceContent }) {
                               <div className={`w-8 h-8 relative p-1.5 rounded-lg flex items-center justify-center shrink-0 ${
                                 isSelected ? 'bg-indigo-100/70 text-indigo-700' : 'bg-slate-50 border border-slate-100'
                               }`}>
-                                <Image
+                                <UniversalMediaRenderer
                                   src={validTabIcon}
                                   alt={tab.label}
                                   fill
@@ -315,7 +315,7 @@ export function AomWorkspace({ content }: { content?: AomWorkspaceContent }) {
             {/* Right side mockup screenshot inside card */}
             {safeImageUrl(currentTab.contentImage) ? (
               <div className="w-full md:w-[320px] lg:w-[400px] aspect-[4/3] md:aspect-auto md:h-[300px] relative shrink-0 shadow-2xl rounded-2xl overflow-hidden border border-slate-100">
-                <Image
+                <UniversalMediaRenderer
                   src={safeImageUrl(currentTab.contentImage)!}
                   alt={currentTab.contentTitle || ''}
                   fill

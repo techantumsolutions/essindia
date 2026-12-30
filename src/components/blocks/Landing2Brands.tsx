@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 
 export interface Landing2BrandsContent {
   bgColor?: string;
@@ -62,7 +63,7 @@ export function Landing2Brands({ content }: { content?: Landing2BrandsContent })
           <div className="flex items-center gap-12 md:gap-20 w-max animate-brands-marquee py-2 hover:[animation-play-state:paused]">
             {marqueeLogos.map((logoUrl, idx) => (
               <div key={idx} className="relative h-10 md:h-12 w-36 md:w-44 flex items-center justify-center shrink-0">
-                <Image
+                <UniversalMediaRenderer
                   src={logoUrl}
                   alt={`Client Logo ${(idx % logoList.length) + 1}`}
                   fill

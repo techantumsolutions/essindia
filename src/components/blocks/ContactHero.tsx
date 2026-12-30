@@ -1,5 +1,6 @@
 import { getHeroBackgroundStyles } from '@/lib/utils';
 import { HeroTitle } from '@/components/ui/HeroTitle';
+import { MediaBackground } from '@/components/ui/UniversalMediaRenderer';
 export interface ContactHeroContent {
   gradientColor1?: string;
   gradientColor2?: string;
@@ -51,10 +52,7 @@ export function ContactHero({ content }: { content?: ContactHeroContent }) {
       >
         {/* Background Image Overlay */}
         {!hasCustomGradient && (
-          <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-30"
-            style={{ backgroundImage: `url("${backgroundImageUrl}")` }}
-          ></div>
+          <MediaBackground src={backgroundImageUrl} className="opacity-30" />
         )}
 
         {/* Content */}

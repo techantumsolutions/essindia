@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -223,7 +225,7 @@ export function HeroSection({ content }: HeroSectionProps) {
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                 className="relative z-10 w-full flex items-center justify-center"
               >
-                <img
+                <UniversalMediaRenderer
                   src={image}
                   alt="Platform Dashboard Features"
                   className="w-auto h-auto max-w-full max-h-[350px] sm:max-h-[420px] md:max-h-[480px] lg:max-h-none lg:w-full lg:max-w-[650px] object-contain drop-shadow-[0_32px_64px_rgba(0,0,0,0.12)] mx-auto"

@@ -1,7 +1,9 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+import { detectMediaKind } from '@/lib/cms/media';
+
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
@@ -110,7 +112,7 @@ export function EuropeCaseStudySlider({ content }: { content?: EuropeCaseStudySl
           aria-label="Case studies carousel"
         >
           {slides.map((slide, index) => {
-            const isVideo = slide.image?.match(/\.(mp4|webm|ogg|mov)$/i);
+            const isVideo = detectMediaKind(slide.image) === 'video';
             const stats = (slide.stats?.length ? slide.stats : [
               { value: '79%', title: 'Read Rate' },
               { value: '3.5x', title: 'Rich SMS campaigns' }
@@ -128,26 +130,17 @@ export function EuropeCaseStudySlider({ content }: { content?: EuropeCaseStudySl
                 <div className="flex flex-col md:flex-row bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 h-full min-h-[300px]">
                   {slide.image && (
                     <div className="relative md:w-2/5 aspect-[4/3] md:aspect-auto bg-slate-100 shrink-0">
-                      {isVideo ? (
-                        <video
-                          src={slide.image}
-                          className="object-cover h-full w-full absolute inset-0"
-                          muted
-                          loop
-                          playsInline
-                          autoPlay
-                        />
-                      ) : (
-                        <Image
-                          src={slide.image}
-                          alt={slide.title || `Case study ${index + 1}`}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 100vw, 40vw"
-                        />
-                      )}
+                      <UniversalMediaRenderer
+                        src={slide.image}
+                        alt={slide.title || `Case study ${index + 1}`}
+                        fill
+                        className="object-cover"
+                        objectFit="cover"
+                        controls={Boolean(isVideo)}
+                        sizes="(max-width: 768px) 100vw, 40vw"
+                      />
                       {isVideo && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/10">
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/10 pointer-events-none">
                           <div className="w-12 h-12 rounded-full bg-white/95 flex items-center justify-center shadow-lg" aria-hidden="true">
                             <Play className="w-5 h-5 text-[#231f61] ml-0.5" fill="currentColor" />
                           </div>
@@ -159,7 +152,7 @@ export function EuropeCaseStudySlider({ content }: { content?: EuropeCaseStudySl
                     <div className="space-y-4">
                       {slide.logo && (
                         <div className="relative h-8 w-32">
-                          <Image src={slide.logo} alt={slide.title || 'Company logo'} fill className="object-contain object-left" />
+                          <UniversalMediaRenderer src={slide.logo} alt={slide.title || 'Company logo'} fill className="object-contain object-left" />
                         </div>
                       )}
 

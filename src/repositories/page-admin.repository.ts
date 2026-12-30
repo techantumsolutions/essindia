@@ -25,6 +25,7 @@ import { templateRepository } from './template.repository';
 import { sectionLibraryRepository } from './section-library.repository';
 import { pageRegistryRepository } from './page-registry.repository';
 import { redirectRepository } from './redirect.repository';
+import { normalizeRichTextInJson } from '@/lib/cms/rich-text-html';
 import {
   assertNoCircularParent,
   computeDepthFromMegaMenuSelection,
@@ -56,16 +57,33 @@ export class PageAdminRepository {
         templateId: true,
         previewThumbnail: true,
         updatedAt: true,
+        createdAt: true,
+        publishedAt: true,
       },
       with: {
         sections: {
-          where: eq(pageSections.type, 'blog-detail-block'),
-          columns: { content: true },
+          where: inArray(pageSections.type, ['blog-detail-block', 'case-study-detail', 'case-study-detail-block']),
+          columns: { type: true, content: true },
         },
       },
     });
     const normalized = all.map(({ sections, ...p }) => {
-      const content = (sections[0]?.content as Record<string, any> | undefined) ?? undefined;
+      const blogSection = sections.find((section) => section.type === 'blog-detail-block');
+      const caseSection = sections.find(
+        (section) => section.type === 'case-study-detail' || section.type === 'case-study-detail-block'
+      );
+      const content = (blogSection?.content as Record<string, any> | undefined) ?? undefined;
+      const caseContent = (caseSection?.content as Record<string, any> | undefined) ?? undefined;
+      const blogIndustries = Array.isArray(content?.industries)
+        ? content.industries.map((value: unknown) => String(value || '').trim()).filter(Boolean)
+        : content?.industry
+          ? [String(content.industry).trim()].filter(Boolean)
+          : [];
+      const caseStudyIndustries = Array.isArray(caseContent?.industries)
+        ? caseContent.industries.map((value: unknown) => String(value || '').trim()).filter(Boolean)
+        : caseContent?.industry
+          ? [String(caseContent.industry).trim()].filter(Boolean)
+          : [];
       return {
         ...p,
         previewThumbnail:
@@ -73,7 +91,21 @@ export class PageAdminRepository {
           content?.heroBgImage ||
           content?.image ||
           content?.featuredImage ||
+          caseContent?.image ||
+          caseContent?.featuredImage ||
           null,
+        blogCategory: content ? String(content.category || content.topic || '').trim() || null : null,
+        blogIndustry: content ? String(content.industry || blogIndustries[0] || '').trim() || null : null,
+        blogIndustries,
+        blogDate: content ? String(content.date || '').trim() || null : null,
+        caseStudyCategory: caseContent
+          ? String(caseContent.topic || caseContent.badgeText || '').trim() || null
+          : null,
+        caseStudyIndustry: caseContent
+          ? String(caseContent.industry || caseStudyIndustries[0] || '').trim() || null
+          : null,
+        caseStudyIndustries,
+        caseStudyDate: caseContent ? String(caseContent.date || '').trim() || null : null,
       };
     });
     return buildPageTree(normalized) as PageTreeNode[];
@@ -219,6 +251,12 @@ export class PageAdminRepository {
 
     if (!page) return null;
     if (!includeDraft && page.status !== 'published') return null;
+    if (page.sections) {
+      page.sections = page.sections.map((section: any) => ({
+        ...section,
+        content: section.content ? normalizeRichTextInJson(section.content) : section.content,
+      }));
+    }
     return page;
   }
 
@@ -757,11 +795,11 @@ export class PageAdminRepository {
     const maxOrder = page.sections.reduce((m, s) => Math.max(m, s.orderIndex), -1);
     const orderIndex = data.orderIndex ?? maxOrder + 1;
 
-    let content = data.content || {};
+    let content = normalizeRichTextInJson(data.content || {});
     if (data.sectionLibraryId) {
       const lib = await sectionLibraryRepository.findById(data.sectionLibraryId);
       if (lib) {
-        content = lib.contentJson as Record<string, unknown>;
+        content = normalizeRichTextInJson(lib.contentJson as Record<string, unknown>);
         await sectionLibraryRepository.incrementUsage(data.sectionLibraryId);
       }
     }
@@ -796,12 +834,13 @@ export class PageAdminRepository {
     }>
   ) {
     const { content, ...rest } = data;
+    const normalizedContent = content !== undefined ? normalizeRichTextInJson(content ?? {}) : undefined;
 
     let [updated] = await db
       .update(pageSections)
       .set({
         ...rest,
-        ...(content !== undefined ? { content: content ?? {} } : {}),
+        ...(normalizedContent !== undefined ? { content: normalizedContent } : {}),
         updatedAt: new Date(),
       })
       .where(eq(pageSections.id, sectionId))
@@ -814,7 +853,7 @@ export class PageAdminRepository {
         .update(templateSections)
         .set({
           ...templateRest,
-          ...(content !== undefined ? { contentJson: content ?? {} } : {}),
+          ...(normalizedContent !== undefined ? { contentJson: normalizedContent } : {}),
           updatedAt: new Date(),
         })
         .where(eq(templateSections.id, sectionId))
@@ -856,12 +895,13 @@ export class PageAdminRepository {
       sections.map(async (s) => {
         if (!s.id) return null;
         const { content, ...rest } = s;
+        const normalizedContent = content !== undefined ? normalizeRichTextInJson(content ?? {}) : undefined;
 
         let [updated] = await db
           .update(pageSections)
           .set({
             ...rest,
-            ...(content !== undefined ? { content: content ?? {} } : {}),
+            ...(normalizedContent !== undefined ? { content: normalizedContent } : {}),
             updatedAt: new Date(),
           })
           .where(eq(pageSections.id, s.id))
@@ -873,7 +913,7 @@ export class PageAdminRepository {
             .update(templateSections)
             .set({
               ...templateRest,
-              ...(content !== undefined ? { contentJson: content ?? {} } : {}),
+              ...(normalizedContent !== undefined ? { contentJson: normalizedContent } : {}),
               updatedAt: new Date(),
             })
             .where(eq(templateSections.id, s.id))

@@ -186,6 +186,7 @@ import { Landing1Challenges } from '@/components/blocks/Landing1Challenges';
 import { Landing1Value } from '@/components/blocks/Landing1Value';
 import { ThankYouHero } from '@/components/blocks/ThankYouHero';
 import { BiTitle } from '@/components/blocks/BiTitle';
+import { sanitizeRichTextHtml } from '@/lib/cms/rich-text-html';
 
 
 
@@ -249,7 +250,7 @@ export function SectionRenderer({ section }: SectionRendererProps) {
       return (
         <section className="py-16 bg-white">
           <div className="container mx-auto px-4 md:px-8 max-w-7xl prose prose-slate lg:prose-lg">
-            <div dangerouslySetInnerHTML={{ __html: section.content.html || '' }} />
+            <div dangerouslySetInnerHTML={{ __html: sanitizeRichTextHtml(section.content.html || '') }} />
           </div>
         </section>
       );

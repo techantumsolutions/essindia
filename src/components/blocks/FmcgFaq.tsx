@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { FormattedText } from '@/components/ui/FormattedText';
 
 interface FaqItem {
@@ -117,7 +118,7 @@ export function FmcgFaq({ content }: { content?: FmcgFaqContent }) {
                   {/* Arrow Icon */}
                   {arrowSrc && arrowSrc.trim() !== '' && (
                     <div className="w-6 h-6 relative shrink-0">
-                      <Image
+                      <UniversalMediaRenderer
                         src={arrowSrc.startsWith('/') || arrowSrc.startsWith('http') ? arrowSrc : `/${arrowSrc}`}
                         alt="Toggle FAQ"
                         fill

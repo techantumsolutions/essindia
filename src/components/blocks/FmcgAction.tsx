@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { safeImageUrl } from '@/lib/utils';
 
 interface ActionCard {
@@ -155,7 +156,7 @@ export function FmcgAction({ content }: { content?: FmcgActionContent }) {
                 {imgSrc && (
                   <div className="flex justify-end pt-4 mt-auto relative z-10 pointer-events-none">
                     <div className="relative w-28 h-28 sm:w-36 sm:h-36">
-                      <Image
+                      <UniversalMediaRenderer
                         src={imgSrc}
                         alt={card.title || 'Action step image'}
                         fill

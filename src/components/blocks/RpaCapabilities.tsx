@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
@@ -321,7 +323,7 @@ function OrbitalCard({
       >
         {iconSrc ? (
           /* eslint-disable-next-line @next/next/no-img-element */
-          <img
+          <UniversalMediaRenderer
             src={encodeURI(iconSrc)}
             alt={item.title || 'Capability Icon'}
             className="w-5 h-5 object-contain"

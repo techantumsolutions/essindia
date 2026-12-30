@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface FrameworkCard {
@@ -85,7 +86,7 @@ export function OracleFramework({ content }: { content?: OracleFrameworkContent 
               {card.image && (
                 <div className="h-16 w-16 rounded-2xl bg-slate-50 flex items-center justify-center p-3 mb-6 transition-transform duration-300 group-hover:scale-110">
                   <div className="relative w-full h-full">
-                    <Image
+                    <UniversalMediaRenderer
                       src={card.image}
                       alt={card.title || 'Framework Card Icon'}
                       fill

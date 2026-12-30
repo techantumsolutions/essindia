@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 export default function CareerWhyJoin({ content }: { content?: any }) {
   const {
@@ -34,15 +35,19 @@ export default function CareerWhyJoin({ content }: { content?: any }) {
         </div>
 
         <div className="relative flex justify-center mb-16">
-          <motion.img
+          <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            src={mapImage}
-            alt="Global Locations Map"
-            className="w-full max-w-4xl object-contain relative z-10"
-          />
+            className="w-full max-w-4xl relative z-10"
+          >
+            <UniversalMediaRenderer
+              src={mapImage}
+              alt="Global Locations Map"
+              className="w-full object-contain"
+            />
+          </motion.div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center -mt-4 relative z-20">

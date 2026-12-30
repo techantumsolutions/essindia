@@ -5,6 +5,18 @@ import { ImageIcon, X, FolderOpen, Upload, FileText } from 'lucide-react';
 import { humanLabel } from './field-utils';
 import { toast } from 'sonner';
 import { MediaPickerModal, type TabType } from './MediaPickerModal';
+import {
+  detectMediaKind,
+  getMediaAccept,
+  getMediaCategory,
+  getMediaDisclaimer,
+  getMediaTabs,
+  getMediaUploadLimitBytes,
+  getMediaUploadLimitLabel,
+  getMediaUploadLimitMb,
+  isMimeAllowedForCategory,
+} from '@/lib/cms/media';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 interface MediaFieldProps {
   fieldKey: string;
@@ -27,11 +39,23 @@ export function MediaField({ fieldKey, label, value, onChange, hint, sectionType
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Enforce 3MB file size limit
-    const MAX_SIZE_MB = 3;
-    const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
-    if (file.size > MAX_SIZE_BYTES) {
-      toast.error(`File size exceeds the ${MAX_SIZE_MB}MB limit.`);
+    const category = getMediaCategory(fieldKey, sectionType);
+    const kind = detectMediaKind(file.name, file.type);
+    const maxSizeMb = getMediaUploadLimitMb(kind);
+    if (file.size > getMediaUploadLimitBytes(kind)) {
+      toast.error(`File size exceeds the ${maxSizeMb}MB limit.`);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    const allowed =
+      category === 'pdf'
+        ? kind === 'pdf'
+        : category === 'icon'
+          ? kind === 'image' || kind === 'gif'
+          : kind === 'image' || kind === 'gif' || kind === 'video';
+    if (!allowed && !isMimeAllowedForCategory(file.type, category)) {
+      toast.error('This file type is not supported for this field.');
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -40,6 +64,7 @@ export function MediaField({ fieldKey, label, value, onChange, hint, sectionType
     try {
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('mediaCategory', category);
       if (skipOptimize) formData.append('skipOptimize', 'true');
       const res = await fetch('/api/admin/media', { method: 'POST', body: formData });
       const data = await res.json();
@@ -55,52 +80,12 @@ export function MediaField({ fieldKey, label, value, onChange, hint, sectionType
     }
   };
 
-  const isVideo = value && (value.toLowerCase().match(/\.(mp4|webm|ogg|mov)$/) || value.includes('video'));
-  const isPdfField = fieldKey.toLowerCase().includes('pdf') || fieldKey.toLowerCase().includes('document');
-  const isPdfFile = value && (
-    value.toLowerCase().endsWith('.pdf') ||
-    value.toLowerCase().endsWith('.doc') ||
-    value.toLowerCase().endsWith('.docx') ||
-    value.toLowerCase().endsWith('.xls') ||
-    value.toLowerCase().endsWith('.xlsx') ||
-    value.toLowerCase().endsWith('.ppt') ||
-    value.toLowerCase().endsWith('.pptx') ||
-    value.toLowerCase().endsWith('.txt') ||
-    isPdfField
-  );
+  const mediaCategory = getMediaCategory(fieldKey, sectionType);
+  const isPdfField = mediaCategory === 'pdf';
+  const isPdfFile = Boolean(value && detectMediaKind(value) === 'pdf') || isPdfField;
 
-  const allowedTabs = React.useMemo((): TabType[] => {
-    const key = fieldKey.toLowerCase();
-    if (sectionType === 'landing2-carousel' || sectionType === 'landing1-showcase') {
-      return ['videos'];
-    }
-    if (sectionType === 'landing2-testimonials' || sectionType === 'europe-case-study-slider') {
-      return ['videos', 'images'];
-    }
-    if (key === 'videourl' || key.includes('video')) {
-      return ['videos', 'images'];
-    }
-    if (key.includes('pdf') || key.includes('document')) {
-      return ['pdfs'];
-    }
-    if (key.includes('gif')) {
-      return ['gifs'];
-    }
-    if (key === 'image' || key.includes('image') || key.includes('media') || key === 'mediaurl') {
-      return ['images', 'videos'];
-    }
-    // Default fallback to images only
-    return ['images'];
-  }, [fieldKey, sectionType]);
-
-  const acceptString = React.useMemo(() => {
-    if (allowedTabs.includes('pdfs')) return '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,application/pdf';
-    const parts: string[] = [];
-    if (allowedTabs.includes('images')) parts.push('image/*');
-    if (allowedTabs.includes('gifs')) parts.push('image/gif');
-    if (allowedTabs.includes('videos')) parts.push('video/*');
-    return parts.join(',');
-  }, [allowedTabs]);
+  const allowedTabs = React.useMemo((): TabType[] => getMediaTabs(mediaCategory), [mediaCategory]);
+  const acceptString = React.useMemo(() => getMediaAccept(mediaCategory), [mediaCategory]);
   const fileAccept = accept || acceptString;
 
   return (
@@ -109,25 +94,19 @@ export function MediaField({ fieldKey, label, value, onChange, hint, sectionType
       <div className="flex items-start gap-3">
         {value && showPreview ? (
           <div className="relative group shrink-0">
-            {isVideo ? (
-              <video
-                src={value}
-                className="w-20 h-20 rounded-xl object-cover border border-slate-200 bg-slate-50"
-                controls={false}
-                muted
-                playsInline
-                onError={() => setShowPreview(false)}
-              />
-            ) : isPdfFile ? (
+            {isPdfFile && detectMediaKind(value) === 'pdf' ? (
               <div className="w-20 h-20 rounded-xl border border-slate-200 bg-slate-50 flex flex-col items-center justify-center text-slate-500">
                 <FileText className="w-8 h-8 mb-1" />
                 <span className="text-[9px] uppercase font-bold text-slate-400">PDF</span>
               </div>
             ) : (
-              <img
+              <UniversalMediaRenderer
                 src={value}
                 alt=""
                 className="w-20 h-20 rounded-xl object-cover border border-slate-200 bg-slate-50"
+                objectFit="cover"
+                controls={false}
+                muted
                 onError={() => setShowPreview(false)}
               />
             )}
@@ -186,7 +165,7 @@ export function MediaField({ fieldKey, label, value, onChange, hint, sectionType
           <p className="text-[10px] text-slate-400">
             Paste media URL or click "Upload" to upload from your device.
             <span className="block mt-1 text-rose-500 font-medium">
-              * Disclaimer: Max upload size is 3MB. Supports {allowedTabs.join(', ')}.
+              * Disclaimer: Max upload size is {getMediaUploadLimitLabel(mediaCategory)}. Supports {getMediaDisclaimer(mediaCategory)}.
             </span>
             {hint && (
               <span className="block mt-1 text-[#4B2A63] font-medium">

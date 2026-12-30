@@ -1,3 +1,4 @@
+import { MediaBackground, UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import { User, Phone, Mail } from 'lucide-react';
 import { FormattedText } from '@/components/ui/FormattedText';
 
@@ -80,10 +81,7 @@ export function ContactLocations({ content }: { content?: ContactLocationsConten
   return (
     <div className="relative w-full py-14 px-6 lg:px-0 bg-[#F8F9FA] overflow-hidden">
       {/* Background Map Image */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 mix-blend-multiply"
-        style={{ backgroundImage: `url("${backgroundImageUrl}")` }}
-      ></div>
+      <MediaBackground src={backgroundImageUrl} className="opacity-40 mix-blend-multiply" />
 
       <div className="relative z-10 max-w-7xl mx-auto lg:px-8">
         <div className="text-center max-w-4xl mx-auto mb-16">
@@ -96,7 +94,7 @@ export function ContactLocations({ content }: { content?: ContactLocationsConten
           <FormattedText content={description} className="text-gray-500 text-sm md:text-base leading-relaxed" />
           {image && (
             <div className="mt-8 flex justify-center">
-              <img src={image} alt="Global Locations" className="max-w-full h-auto rounded-xl shadow-lg border border-gray-100" />
+              <UniversalMediaRenderer src={image} alt="Global Locations" className="max-w-full h-auto rounded-xl shadow-lg border border-gray-100" />
             </div>
           )}
         </div>
@@ -106,7 +104,7 @@ export function ContactLocations({ content }: { content?: ContactLocationsConten
             <div key={i} className="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-lg transition-shadow duration-300">
               <div className="flex items-center space-x-3 mb-4">
                 <div className="w-8 h-8 bg-red-50 rounded-full flex items-center justify-center shrink-0 overflow-hidden">
-                  <img src={loc.pinImageUrl || "/Contact us/location-pin-alt-1_svgrepo.com.png"} alt="Location Pin" className="w-4 h-4 object-contain" />
+                  <UniversalMediaRenderer src={loc.pinImageUrl || "/Contact us/location-pin-alt-1_svgrepo.com.png"} alt="Location Pin" className="w-4 h-4 object-contain" />
                 </div>
                 <h3 className="text-lg font-bold text-gray-900">{loc.city}</h3>
               </div>

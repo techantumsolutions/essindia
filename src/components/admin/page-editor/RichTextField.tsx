@@ -6,6 +6,11 @@ import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import Link from '@tiptap/extension-link';
 import Placeholder from '@tiptap/extension-placeholder';
+import { PreserveEmptyParagraph } from './paragraph-extension';
+import {
+  isEmptyEditorHtml,
+  preserveEmptyParagraphs,
+} from '@/lib/cms/rich-text-html';
 import {
   Bold,
   Italic,
@@ -76,9 +81,11 @@ function ToolbarButton({
 }
 
 export function RichTextField({ fieldKey, label, value, onChange, placeholder, maxLength, enableLineSpacing = false }: RichTextFieldProps) {
-  const isHtml = value.includes('<') && value.includes('>');
+  const safeValue = value || '';
+  const isHtml = safeValue.includes('<') && safeValue.includes('>');
   const onChangeRef = React.useRef(onChange);
   onChangeRef.current = onChange;
+  const normalizedValue = isHtml ? preserveEmptyParagraphs(safeValue) : safeValue;
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -87,7 +94,9 @@ export function RichTextField({ fieldKey, label, value, onChange, placeholder, m
         heading: { levels: [1, 2, 3] },
         link: false,
         underline: false,
+        paragraph: false,
       }),
+      PreserveEmptyParagraph,
       Underline,
       Link.configure({
         openOnClick: false,
@@ -98,10 +107,10 @@ export function RichTextField({ fieldKey, label, value, onChange, placeholder, m
       }),
       ...(enableLineSpacing ? [LineHeight] : []),
     ],
-    content: isHtml ? value : `<p>${value || ''}</p>`,
+    content: isHtml ? normalizedValue : `<p>${safeValue}</p>`,
     onUpdate: ({ editor: ed }) => {
-      const html = ed.getHTML();
-      if (html === '<p></p>' || html === '') {
+      const html = preserveEmptyParagraphs(ed.getHTML());
+      if (isEmptyEditorHtml(html, ed.getText())) {
         onChangeRef.current('');
       } else {
         onChangeRef.current(html);
@@ -120,9 +129,19 @@ export function RichTextField({ fieldKey, label, value, onChange, placeholder, m
     const currentHtml = editor.getHTML();
     const currentText = editor.getText();
 
-    if (value !== currentHtml && value !== currentText) {
-      const isValHtml = value.includes('<') && value.includes('>');
-      const newContent = isValHtml ? value : `<p>${value || ''}</p>`;
+    const incoming = value || '';
+    const normalizedIncoming = incoming.includes('<') && incoming.includes('>')
+      ? preserveEmptyParagraphs(incoming)
+      : incoming;
+    const normalizedCurrent = preserveEmptyParagraphs(currentHtml);
+
+    if (
+      normalizedIncoming !== normalizedCurrent &&
+      incoming !== currentHtml &&
+      incoming !== currentText
+    ) {
+      const isValHtml = incoming.includes('<') && incoming.includes('>');
+      const newContent = isValHtml ? normalizedIncoming : `<p>${incoming}</p>`;
       editor.commands.setContent(newContent, { emitUpdate: false });
     }
   }, [value, editor]);

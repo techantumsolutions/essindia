@@ -1,11 +1,14 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { FormattedText } from '@/components/ui/FormattedText';
 import { DEFAULT_TOPICS, DEFAULT_INDUSTRIES } from '@/lib/blogs-data';
+import { MediaBackground } from '@/components/ui/UniversalMediaRenderer';
 
 interface Testimonial {
   quote: string;
@@ -137,12 +140,9 @@ export function TestimonialsSection({ content }: TestimonialsSectionProps) {
         className="relative py-12 text-center px-4 overflow-hidden"
         style={{
           backgroundColor: bgColor,
-          backgroundImage: bgImage ? `url('${bgImage}')` : undefined,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
         }}
       >
+        {bgImage ? <MediaBackground src={bgImage} /> : null}
         {!bgImage && (
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.18)_0%,transparent_60%)] pointer-events-none" />
         )}
@@ -302,7 +302,7 @@ export function TestimonialsSection({ content }: TestimonialsSectionProps) {
                         {/* Logo or Brand header */}
                         <div className="h-8 flex items-center">
                           {item.logoUrl ? (
-                            <img
+                            <UniversalMediaRenderer
                               src={item.logoUrl}
                               alt={item.companyName || 'logo'}
                               className="h-full max-w-[120px] object-contain"
@@ -330,7 +330,7 @@ export function TestimonialsSection({ content }: TestimonialsSectionProps) {
 
                       {/* Author info footer */}
                       <div className="flex items-center gap-3 pt-6 mt-6 border-t border-slate-50">
-                        <img
+                        <UniversalMediaRenderer
                           src={item.authorAvatar || fallbackAvatar}
                           alt={item.authorName}
                           className="w-10 h-10 rounded-full object-cover border border-slate-100 bg-slate-50"

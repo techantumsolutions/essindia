@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { EuropeCommonSettings, EuropeSectionShell } from './EuropeSectionShell';
@@ -67,7 +68,7 @@ export function EuropeReports({ content }: { content?: EuropeReportsContent }) {
           >
             {card.image && (
               <div className="relative aspect-[16/10] w-full bg-slate-50 overflow-hidden rounded-lg">
-                <Image
+                <UniversalMediaRenderer
                   src={card.image}
                   alt={card.title || `Report ${index + 1}`}
                   fill

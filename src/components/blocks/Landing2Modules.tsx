@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import Link from 'next/link';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
@@ -80,7 +82,7 @@ const renderIcon = (mod: ModuleCardItem) => {
       /\.(png|jpg|jpeg|svg|webp|gif)$/i.test(iconSrc))
   ) {
     return (
-      <img
+      <UniversalMediaRenderer
         src={iconSrc}
         alt={mod.title || 'Module Icon'}
         className="w-7 h-7 object-contain"

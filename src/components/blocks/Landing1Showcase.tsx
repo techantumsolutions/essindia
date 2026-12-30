@@ -1,10 +1,15 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+import { detectMediaKind } from '@/lib/cms/media';
+
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { Play, X } from 'lucide-react';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isFormPhoneRequired } from '@/lib/forms/phone-required';
+import { buttonColorVars, colorOr, LANDING1_COLOR_DEFAULTS } from '@/lib/cms/landing1-colors';
+
+const COLORS = LANDING1_COLOR_DEFAULTS['landing1-showcase'];
 
 export interface TabItem {
   name: string;
@@ -22,8 +27,27 @@ export interface TabItem {
 }
 
 export interface Landing1ShowcaseContent {
+  bgColor?: string;
   title?: string;
   titleColor?: string;
+  cardBgColor?: string;
+  cardBorderColor?: string;
+  tabRailBgColor?: string;
+  activeTabBgColor?: string;
+  activeTabTextColor?: string;
+  inactiveTabTextColor?: string;
+  tabTitleColor?: string;
+  tabDescriptionColor?: string;
+  primaryCtaBgColor?: string;
+  primaryCtaHoverBgColor?: string;
+  primaryCtaTextColor?: string;
+  primaryCtaHoverTextColor?: string;
+  primaryCtaBorderColor?: string;
+  secondaryCtaBgColor?: string;
+  secondaryCtaHoverBgColor?: string;
+  secondaryCtaTextColor?: string;
+  secondaryCtaHoverTextColor?: string;
+  secondaryCtaBorderColor?: string;
   tabs?: TabItem[];
 }
 
@@ -93,7 +117,7 @@ export function Landing1Showcase({ content }: { content?: Landing1ShowcaseConten
     if (!url) return false;
     const lower = url.toLowerCase();
     return Boolean(
-      lower.match(/\.(mp4|webm|mov|ogg|m4v)$/) ||
+      detectMediaKind(url) === 'video' ||
       lower.includes('/video/') ||
       lower.includes('/videos/') ||
       lower.includes('youtube.com') ||
@@ -123,22 +147,34 @@ export function Landing1Showcase({ content }: { content?: Landing1ShowcaseConten
     isFormPhoneRequired(activeTabData as any, 'secondaryCtaFormType'));
 
   return (
-    <section className="py-12 border-t border-b bg-[#FAF9FD] font-sans select-none">
+    <section
+      className="py-12 border-t border-b font-sans select-none"
+      style={{ backgroundColor: colorOr(data.bgColor, COLORS.bgColor) }}
+    >
       <div className="container mx-auto px-6 max-w-7xl space-y-12">
         {/* Title */}
         {data.title && (
           <h2
-            className="text-3xl md:text-[40px] font-bold text-center text-[#0D265C] tracking-tight leading-tight max-w-4xl mx-auto"
-            style={data.titleColor ? { color: data.titleColor } : undefined}
+            className="text-3xl md:text-[40px] font-bold text-center tracking-tight leading-tight max-w-4xl mx-auto"
+            style={{ color: colorOr(data.titleColor, COLORS.titleColor) }}
           >
             {data.title}
           </h2>
         )}
 
         {/* Tab Card Wrapper */}
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[460px]">
+        <div
+          className="rounded-3xl border shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[460px]"
+          style={{
+            backgroundColor: colorOr(data.cardBgColor, COLORS.cardBgColor),
+            borderColor: colorOr(data.cardBorderColor, COLORS.cardBorderColor),
+          }}
+        >
           {/* Left Vertical Tab Navigation */}
-          <div className="lg:col-span-3 border-r border-slate-100 flex flex-col bg-[#FAF8FC]">
+          <div
+            className="lg:col-span-3 border-r border-slate-100 flex flex-col"
+            style={{ backgroundColor: colorOr(data.tabRailBgColor, COLORS.tabRailBgColor) }}
+          >
             {data.tabs?.map((t, idx) => {
               const isActive = activeTab === idx;
               return (
@@ -150,14 +186,21 @@ export function Landing1Showcase({ content }: { content?: Landing1ShowcaseConten
                     setIsVideoModalOpen(false);
                   }}
                   className={`px-6 py-5 text-left text-sm font-semibold transition-all relative border-b border-slate-100 flex items-center justify-between ${
-                    isActive
-                      ? 'bg-white text-[#3F226D] font-bold shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    isActive ? 'font-bold shadow-sm' : 'hover:bg-white/60'
                   }`}
+                  style={{
+                    backgroundColor: isActive ? colorOr(data.activeTabBgColor, COLORS.activeTabBgColor) : 'transparent',
+                    color: isActive
+                      ? colorOr(data.activeTabTextColor, COLORS.activeTabTextColor)
+                      : colorOr(data.inactiveTabTextColor, COLORS.inactiveTabTextColor),
+                  }}
                 >
                   <span>{t.name}</span>
                   {isActive && (
-                    <div className="absolute right-0 top-0 bottom-0 w-1 bg-[#3F226D]" />
+                    <div
+                      className="absolute right-0 top-0 bottom-0 w-1"
+                      style={{ backgroundColor: colorOr(data.activeTabTextColor, COLORS.activeTabTextColor) }}
+                    />
                   )}
                 </button>
               );
@@ -169,11 +212,14 @@ export function Landing1Showcase({ content }: { content?: Landing1ShowcaseConten
             <div className="lg:col-span-9 p-8 md:p-12 space-y-6 flex flex-col justify-between">
               <div className="space-y-4">
                 {/* Active Tab Title */}
-                <h3 className="text-3xl font-bold text-[#0D265C]">
+                <h3 className="text-3xl font-bold" style={{ color: colorOr(data.tabTitleColor, COLORS.tabTitleColor) }}>
                   {data.tabs[activeTab].title}
                 </h3>
                 {/* Active Tab Desc */}
-                <p className="text-slate-500 text-sm leading-relaxed max-w-4xl">
+                <p
+                  className="text-sm leading-relaxed max-w-4xl"
+                  style={{ color: colorOr(data.tabDescriptionColor, COLORS.tabDescriptionColor) }}
+                >
                   {data.tabs[activeTab].desc}
                 </p>
                 {/* CTAs */}
@@ -182,7 +228,20 @@ export function Landing1Showcase({ content }: { content?: Landing1ShowcaseConten
                     <a
                       href={data.tabs[activeTab].primaryCtaUrl || '#'}
                       onClick={primaryFormType ? (e) => { e.preventDefault(); handlePrimaryClick(); } : undefined}
-                      className="px-6 py-2.5 rounded-full text-xs font-semibold text-white bg-[#3F226D] hover:bg-[#321A58] transition-colors shadow-sm cursor-pointer"
+                      style={buttonColorVars('l1sh-p', {
+                        bg: data.primaryCtaBgColor,
+                        hoverBg: data.primaryCtaHoverBgColor,
+                        text: data.primaryCtaTextColor,
+                        hoverText: data.primaryCtaHoverTextColor,
+                        border: data.primaryCtaBorderColor,
+                      }, {
+                        bg: COLORS.primaryCtaBgColor,
+                        hoverBg: COLORS.primaryCtaHoverBgColor,
+                        text: COLORS.primaryCtaTextColor,
+                        hoverText: COLORS.primaryCtaHoverTextColor,
+                        border: COLORS.primaryCtaBorderColor,
+                      })}
+                      className="px-6 py-2.5 rounded-full text-xs font-semibold bg-[var(--l1sh-p-bg)] hover:bg-[var(--l1sh-p-hover-bg)] text-[var(--l1sh-p-text)] hover:text-[var(--l1sh-p-hover-text)] border border-[var(--l1sh-p-border)] transition-colors shadow-sm cursor-pointer"
                     >
                       {data.tabs[activeTab].primaryCtaText}
                     </a>
@@ -191,7 +250,20 @@ export function Landing1Showcase({ content }: { content?: Landing1ShowcaseConten
                     <a
                       href={data.tabs[activeTab].secondaryCtaUrl || '#'}
                       onClick={secondaryFormType ? (e) => { e.preventDefault(); handleSecondaryClick(); } : undefined}
-                      className="px-6 py-2.5 rounded-full text-xs font-semibold text-white bg-black hover:bg-slate-900 transition-colors shadow-sm cursor-pointer"
+                      style={buttonColorVars('l1sh-s', {
+                        bg: data.secondaryCtaBgColor,
+                        hoverBg: data.secondaryCtaHoverBgColor,
+                        text: data.secondaryCtaTextColor,
+                        hoverText: data.secondaryCtaHoverTextColor,
+                        border: data.secondaryCtaBorderColor,
+                      }, {
+                        bg: COLORS.secondaryCtaBgColor,
+                        hoverBg: COLORS.secondaryCtaHoverBgColor,
+                        text: COLORS.secondaryCtaTextColor,
+                        hoverText: COLORS.secondaryCtaHoverTextColor,
+                        border: COLORS.secondaryCtaBorderColor,
+                      })}
+                      className="px-6 py-2.5 rounded-full text-xs font-semibold bg-[var(--l1sh-s-bg)] hover:bg-[var(--l1sh-s-hover-bg)] text-[var(--l1sh-s-text)] hover:text-[var(--l1sh-s-hover-text)] border border-[var(--l1sh-s-border)] transition-colors shadow-sm cursor-pointer"
                     >
                       {data.tabs[activeTab].secondaryCtaText}
                     </a>
@@ -240,16 +312,15 @@ export function Landing1Showcase({ content }: { content?: Landing1ShowcaseConten
                     );
                   }
 
-                  if (isVideoFile(media)) {
+                  if (isVideoFile(media) && detectMediaKind(media) === 'video') {
                     return (
-                      <video
+                      <UniversalMediaRenderer
                         src={media}
+                        alt={data.tabs[activeTab]?.title || 'Showcase Video'}
+                        fill
+                        className="object-cover"
+                        objectFit="cover"
                         controls
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        className="w-full h-full object-cover"
                       />
                     );
                   }
@@ -259,7 +330,7 @@ export function Landing1Showcase({ content }: { content?: Landing1ShowcaseConten
                     imgSrc = `/${imgSrc}`;
                   }
                   return (
-                    <Image
+                    <UniversalMediaRenderer
                       src={imgSrc}
                       alt={data.tabs[activeTab]?.title || 'Showcase Image'}
                       fill

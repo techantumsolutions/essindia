@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Wand2, ShieldCheck, LucideIcon } from 'lucide-react';
@@ -68,7 +70,7 @@ export function BiHighlightStrip({ content }: { content?: BiHighlightStripConten
     if (isUploadedImage) {
       return (
         /* eslint-disable-next-line @next/next/no-img-element */
-        <img src={encodeURI(trimmed)} alt="Icon" className="w-full h-full object-contain" />
+        <UniversalMediaRenderer src={encodeURI(trimmed)} alt="Icon" className="w-full h-full object-contain" />
       );
     }
     const Icon = iconMap[trimmed.toLowerCase()] || fallback;

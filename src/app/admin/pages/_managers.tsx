@@ -23,6 +23,7 @@ import {
   User,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { RichTextField } from '@/components/admin/page-editor/RichTextField';
@@ -105,6 +106,97 @@ export function CustomDropdown({ value, onChange, options, placeholder }: Custom
   );
 }
 
+function normalizeFilterLabel(value: unknown): string {
+  return String(value || '').replace(/\s+/g, ' ').trim();
+}
+
+function parseStoredDate(value: unknown): Date | null {
+  if (!value) return null;
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
+  const raw = String(value).trim();
+  if (!raw) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    const [year, month, day] = raw.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  }
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+    const iso = new Date(raw);
+    return Number.isNaN(iso.getTime()) ? null : iso;
+  }
+  const normalized = raw
+    .replace(/\s+,/g, ',')
+    .replace(/,(\S)/, ', $1')
+    .replace(/\s+/g, ' ');
+  const parsed = new Date(normalized);
+  if (!Number.isNaN(parsed.getTime())) return parsed;
+
+  const monthYear = normalized.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  const monthYearParsed = new Date(`1 ${monthYear}`);
+  return Number.isNaN(monthYearParsed.getTime()) ? null : monthYearParsed;
+}
+
+function toDateInputValue(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function storedDateToInputValue(value: unknown): string {
+  const parsed = parseStoredDate(value);
+  return parsed ? toDateInputValue(parsed) : '';
+}
+
+function formatCaseStudyDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+function inputValueToCaseStudyDate(iso: string): string {
+  if (!iso) return '';
+  const [year, month, day] = iso.split('-').map(Number);
+  if (!year || !month || !day) return '';
+  return formatCaseStudyDate(new Date(year, month - 1, day));
+}
+
+function getCaseStudyCategory(study: any): string {
+  return normalizeFilterLabel(
+    study?.caseStudyCategory ||
+      study?.topic ||
+      study?.badgeText ||
+      study?.staticData?.topic ||
+      study?.staticData?.badgeText
+  );
+}
+
+function getCaseStudyIndustries(study: any): string[] {
+  const values = [
+    ...(Array.isArray(study?.caseStudyIndustries) ? study.caseStudyIndustries : []),
+    ...(Array.isArray(study?.industries) ? study.industries : []),
+    ...(Array.isArray(study?.staticData?.industries) ? study.staticData.industries : []),
+    study?.caseStudyIndustry,
+    study?.industry,
+    study?.staticData?.industry,
+  ]
+    .map(normalizeFilterLabel)
+    .filter(Boolean);
+  return Array.from(new Set(values));
+}
+
+function getCaseStudyDate(study: any): Date | null {
+  return (
+    parseStoredDate(study?.caseStudyDate) ||
+    parseStoredDate(study?.date) ||
+    parseStoredDate(study?.staticData?.date) ||
+    parseStoredDate(study?.publishedAt) ||
+    parseStoredDate(study?.createdAt) ||
+    parseStoredDate(study?.updatedAt)
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Case Study Posts Manager Component
 // ---------------------------------------------------------------------------
@@ -121,6 +213,10 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
   const [currentPage, setCurrentPage] = React.useState(1);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState('all');
+  const [categoryFilter, setCategoryFilter] = React.useState('all');
+  const [industryFilter, setIndustryFilter] = React.useState('all');
+  const [publishedFrom, setPublishedFrom] = React.useState('');
+  const [publishedTo, setPublishedTo] = React.useState('');
   const [importingSlug, setImportingSlug] = React.useState<string | null>(null);
   const itemsPerPage = 10;
 
@@ -160,11 +256,52 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
   const [resultsSubtitle, setResultsSubtitle] = React.useState('');
   const [resultsItems, setResultsItems] = React.useState(['']);
 
+  const categoryOptions = React.useMemo(() => {
+    const values = [...topics, ...studies.map((study) => getCaseStudyCategory(study))]
+      .map(normalizeFilterLabel)
+      .filter(Boolean);
+    return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
+  }, [topics, studies]);
+
+  const industryOptions = React.useMemo(() => {
+    const values = [...industries, ...studies.flatMap((study) => getCaseStudyIndustries(study))]
+      .map(normalizeFilterLabel)
+      .filter(Boolean);
+    return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
+  }, [industries, studies]);
+
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) ||
+    statusFilter !== 'all' ||
+    categoryFilter !== 'all' ||
+    industryFilter !== 'all' ||
+    Boolean(publishedFrom) ||
+    Boolean(publishedTo);
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('all');
+    setCategoryFilter('all');
+    setIndustryFilter('all');
+    setPublishedFrom('');
+    setPublishedTo('');
+    setCurrentPage(1);
+  };
+
   const filteredStudies = React.useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return studies.filter((study) => {
       const studyStatus = String(study.status || (study.isStatic ? 'static' : 'draft')).toLowerCase();
       if (statusFilter !== 'all' && studyStatus !== statusFilter) return false;
+      if (categoryFilter !== 'all' && getCaseStudyCategory(study) !== categoryFilter) return false;
+      if (industryFilter !== 'all' && !getCaseStudyIndustries(study).includes(industryFilter)) return false;
+      if (publishedFrom || publishedTo) {
+        const studyDate = getCaseStudyDate(study);
+        if (!studyDate) return false;
+        const studyDay = toDateInputValue(studyDate);
+        if (publishedFrom && studyDay < publishedFrom) return false;
+        if (publishedTo && studyDay > publishedTo) return false;
+      }
       if (!query) return true;
       return (
         String(study.title || '').toLowerCase().includes(query) ||
@@ -172,7 +309,7 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
         studyStatus.includes(query)
       );
     });
-  }, [studies, searchQuery, statusFilter]);
+  }, [studies, searchQuery, statusFilter, categoryFilter, industryFilter, publishedFrom, publishedTo]);
 
   const totalPages = Math.max(1, Math.ceil(filteredStudies.length / itemsPerPage));
   const paginatedStudies = React.useMemo(
@@ -217,6 +354,10 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
             status: 'static',
             isStatic: true,
             staticData: cs,
+            caseStudyCategory: cs.topic || cs.badgeText || '',
+            caseStudyIndustry: cs.industry || cs.industries?.[0] || '',
+            caseStudyIndustries: cs.industries || [],
+            caseStudyDate: cs.date || '',
           }));
 
         const merged = [...cmsStudies, ...staticStudies].sort((a, b) =>
@@ -480,7 +621,14 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
         topic: topic || undefined,
         industry: industry || undefined,
         industries: industry ? [industry] : [],
-        date: date || undefined,
+        date: (() => {
+          const raw = String(date || '').trim();
+          if (!raw) return undefined;
+          const parsed = parseStoredDate(raw);
+          if (!parsed) return raw;
+          const hasDay = /\b([1-9]|[12]\d|3[01])\b/.test(raw.replace(/\b\d{4}\b/g, ''));
+          return hasDay || /^\d{4}-\d{2}-\d{2}$/.test(raw) ? formatCaseStudyDate(parsed) : raw;
+        })(),
         dateColor: '#ffffff',
         description: description || undefined,
         descriptionColor: '#e2e8f0',
@@ -667,6 +815,73 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
             Add Case Study
           </Button>
         </div>
+      </div>
+
+      <div className="flex items-center gap-3 flex-wrap">
+        <select
+          value={categoryFilter}
+          onChange={(e) => {
+            setCategoryFilter(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="bg-slate-50 rounded-full px-4 py-2 text-sm font-medium outline-none border border-transparent focus:border-[#4B2A63]/20 focus:bg-white transition-all cursor-pointer shrink-0 max-w-[240px]"
+        >
+          <option value="all">All Categories</option>
+          {categoryOptions.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
+          ))}
+        </select>
+        <select
+          value={industryFilter}
+          onChange={(e) => {
+            setIndustryFilter(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="bg-slate-50 rounded-full px-4 py-2 text-sm font-medium outline-none border border-transparent focus:border-[#4B2A63]/20 focus:bg-white transition-all cursor-pointer shrink-0 max-w-[220px]"
+        >
+          <option value="all">All Industries</option>
+          {industryOptions.map((industryOption) => (
+            <option key={industryOption} value={industryOption}>
+              {industryOption}
+            </option>
+          ))}
+        </select>
+        <label className="flex items-center gap-2 bg-slate-50 rounded-full px-3 py-1.5 text-sm font-medium text-slate-500 shrink-0">
+          <span className="text-xs uppercase tracking-wide">From</span>
+          <input
+            type="date"
+            value={publishedFrom}
+            onChange={(e) => {
+              setPublishedFrom(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="bg-transparent text-sm font-medium text-slate-700 outline-none cursor-pointer"
+            aria-label="Published from date"
+          />
+        </label>
+        <label className="flex items-center gap-2 bg-slate-50 rounded-full px-3 py-1.5 text-sm font-medium text-slate-500 shrink-0">
+          <span className="text-xs uppercase tracking-wide">To</span>
+          <input
+            type="date"
+            value={publishedTo}
+            onChange={(e) => {
+              setPublishedTo(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="bg-transparent text-sm font-medium text-slate-700 outline-none cursor-pointer"
+            aria-label="Published to date"
+          />
+        </label>
+        <button
+          type="button"
+          onClick={clearFilters}
+          disabled={!hasActiveFilters}
+          className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium border border-[#4B2A63]/20 text-[#4B2A63] bg-white hover:bg-[#4B2A63]/5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+        >
+          Clear Filters
+        </button>
       </div>
 
       {isLoading ? (
@@ -881,7 +1096,15 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
                         </div>
                         <div className="space-y-1">
                           <label className="admin-label">Date</label>
-                          <input type="text" value={date} onChange={(e) => setDate(e.target.value)} placeholder="e.g. Oct 2023" className="admin-input" />
+                          <input
+                            type="date"
+                            value={storedDateToInputValue(date)}
+                            onChange={(e) => setDate(inputValueToCaseStudyDate(e.target.value))}
+                            className="admin-input font-medium"
+                          />
+                          {date ? (
+                            <p className="text-[10px] text-slate-400">{date}</p>
+                          ) : null}
                         </div>
                       </div>
                       <div className="space-y-1">
@@ -1049,6 +1272,32 @@ export function CaseStudyManager({ pageId, onRefresh }: { pageId?: string; onRef
 // Blog Posts Manager Component
 // ---------------------------------------------------------------------------
 
+function getBlogCategory(blog: any): string {
+  return normalizeFilterLabel(blog?.blogCategory || blog?.category || blog?.topic);
+}
+
+function getBlogIndustries(blog: any): string[] {
+  const values = [
+    ...(Array.isArray(blog?.blogIndustries) ? blog.blogIndustries : []),
+    ...(Array.isArray(blog?.industries) ? blog.industries : []),
+    blog?.blogIndustry,
+    blog?.industry,
+  ]
+    .map(normalizeFilterLabel)
+    .filter(Boolean);
+  return Array.from(new Set(values));
+}
+
+function getBlogPublishedDate(blog: any): Date | null {
+  return (
+    parseStoredDate(blog?.blogDate) ||
+    parseStoredDate(blog?.date) ||
+    parseStoredDate(blog?.publishedAt) ||
+    parseStoredDate(blog?.createdAt) ||
+    parseStoredDate(blog?.updatedAt)
+  );
+}
+
 export interface BlogManagerProps {
   pageId?: string;
   onRefresh?: () => void;
@@ -1111,13 +1360,68 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
   const [currentPage, setCurrentPage] = React.useState(1);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState('all');
+  const [categoryFilter, setCategoryFilter] = React.useState('all');
+  const [industryFilter, setIndustryFilter] = React.useState('all');
+  const [publishedFrom, setPublishedFrom] = React.useState('');
+  const [publishedTo, setPublishedTo] = React.useState('');
   const itemsPerPage = 10;
+
+  const categoryOptions = React.useMemo(() => {
+    const values = [
+      ...topics,
+      ...blogs.map((blog) => getBlogCategory(blog)),
+    ]
+      .map(normalizeFilterLabel)
+      .filter(Boolean);
+    return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
+  }, [topics, blogs]);
+
+  const industryOptions = React.useMemo(() => {
+    const values = [
+      ...industries,
+      ...blogs.flatMap((blog) => getBlogIndustries(blog)),
+    ]
+      .map(normalizeFilterLabel)
+      .filter(Boolean);
+    return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
+  }, [industries, blogs]);
+
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) ||
+    statusFilter !== 'all' ||
+    categoryFilter !== 'all' ||
+    industryFilter !== 'all' ||
+    Boolean(publishedFrom) ||
+    Boolean(publishedTo);
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('all');
+    setCategoryFilter('all');
+    setIndustryFilter('all');
+    setPublishedFrom('');
+    setPublishedTo('');
+    setCurrentPage(1);
+  };
 
   const filteredBlogs = React.useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return blogs.filter((blog) => {
       const blogStatus = String(blog.status || 'draft').toLowerCase();
       if (statusFilter !== 'all' && blogStatus !== statusFilter) return false;
+
+      if (categoryFilter !== 'all' && getBlogCategory(blog) !== categoryFilter) return false;
+
+      if (industryFilter !== 'all' && !getBlogIndustries(blog).includes(industryFilter)) return false;
+
+      if (publishedFrom || publishedTo) {
+        const publishedDate = getBlogPublishedDate(blog);
+        if (!publishedDate) return false;
+        const publishedDay = toDateInputValue(publishedDate);
+        if (publishedFrom && publishedDay < publishedFrom) return false;
+        if (publishedTo && publishedDay > publishedTo) return false;
+      }
+
       if (!query) return true;
       return (
         String(blog.title || '').toLowerCase().includes(query) ||
@@ -1125,7 +1429,7 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
         blogStatus.includes(query)
       );
     });
-  }, [blogs, searchQuery, statusFilter]);
+  }, [blogs, searchQuery, statusFilter, categoryFilter, industryFilter, publishedFrom, publishedTo]);
 
   const totalPages = Math.max(1, Math.ceil(filteredBlogs.length / itemsPerPage));
   const paginatedBlogs = React.useMemo(
@@ -1576,7 +1880,15 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
       if (res.ok) {
         toast.success(`Status updated to ${newStatus}`);
         setBlogs((prev) =>
-          prev.map((b) => (b.id === blogId ? { ...b, status: newStatus } : b))
+          prev.map((b) =>
+            b.id === blogId
+              ? {
+                  ...b,
+                  status: newStatus,
+                  publishedAt: newStatus === 'published' ? b.publishedAt || new Date().toISOString() : b.publishedAt,
+                }
+              : b
+          )
         );
         if (onRefresh) onRefresh();
       } else {
@@ -1938,6 +2250,70 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
           <option value="published">Published</option>
           <option value="draft">Draft</option>
         </select>
+        <select
+          value={categoryFilter}
+          onChange={(e) => {
+            setCategoryFilter(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="bg-slate-50 rounded-full px-4 py-2 text-sm font-medium outline-none border border-transparent focus:border-[#4B2A63]/20 focus:bg-white transition-all cursor-pointer shrink-0 max-w-[220px]"
+        >
+          <option value="all">All Categories</option>
+          {categoryOptions.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
+          ))}
+        </select>
+        <select
+          value={industryFilter}
+          onChange={(e) => {
+            setIndustryFilter(e.target.value);
+            setCurrentPage(1);
+          }}
+          className="bg-slate-50 rounded-full px-4 py-2 text-sm font-medium outline-none border border-transparent focus:border-[#4B2A63]/20 focus:bg-white transition-all cursor-pointer shrink-0 max-w-[220px]"
+        >
+          <option value="all">All Industries</option>
+          {industryOptions.map((industry) => (
+            <option key={industry} value={industry}>
+              {industry}
+            </option>
+          ))}
+        </select>
+        <label className="flex items-center gap-2 bg-slate-50 rounded-full px-3 py-1.5 text-sm font-medium text-slate-500 shrink-0">
+          <span className="text-xs uppercase tracking-wide">From</span>
+          <input
+            type="date"
+            value={publishedFrom}
+            onChange={(e) => {
+              setPublishedFrom(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="bg-transparent text-sm font-medium text-slate-700 outline-none cursor-pointer"
+            aria-label="Published from date"
+          />
+        </label>
+        <label className="flex items-center gap-2 bg-slate-50 rounded-full px-3 py-1.5 text-sm font-medium text-slate-500 shrink-0">
+          <span className="text-xs uppercase tracking-wide">To</span>
+          <input
+            type="date"
+            value={publishedTo}
+            onChange={(e) => {
+              setPublishedTo(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="bg-transparent text-sm font-medium text-slate-700 outline-none cursor-pointer"
+            aria-label="Published to date"
+          />
+        </label>
+        <button
+          type="button"
+          onClick={clearFilters}
+          disabled={!hasActiveFilters}
+          className="inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium border border-[#4B2A63]/20 text-[#4B2A63] bg-white hover:bg-[#4B2A63]/5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+        >
+          Clear Filters
+        </button>
       </div>
 
       {isLoading ? (
@@ -1978,13 +2354,11 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                   <td className="py-3.5 px-2 max-w-[280px]">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-8 rounded-lg overflow-hidden bg-slate-100 border border-slate-100 shrink-0">
-                        <img
+                        <UniversalMediaRenderer
                           src={blog.previewThumbnail || '/blog-1.png'}
                           alt=""
+                          fallbackSrc="/blog-1.png"
                           className="w-full h-full object-cover"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = '/blog-1.png';
-                          }}
                         />
                       </div>
                       <div className="min-w-0">
@@ -1999,11 +2373,14 @@ export function BlogManager({ pageId, onRefresh, blogListSection }: BlogManagerP
                   </td>
                   <td className="py-3.5 px-2 text-slate-500 text-xs">
                     <span className="bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-bold">
-                      {blog.categoryId || 'Technology'}
+                      {getBlogCategory(blog) || 'Uncategorized'}
                     </span>
                   </td>
                   <td className="py-3.5 px-2 text-slate-400 text-xs">
-                    {new Date(blog.updatedAt).toLocaleDateString()}
+                    {(() => {
+                      const publishedDate = getBlogPublishedDate(blog);
+                      return publishedDate ? publishedDate.toLocaleDateString() : '—';
+                    })()}
                   </td>
                   <td className="py-3.5 px-2 text-center">
                     <select

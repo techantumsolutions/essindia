@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import * as Icons from 'lucide-react';
 
@@ -72,7 +73,7 @@ export function OracleApexDeliverables({ content }: { content?: OracleApexDelive
       const srcPath = icon.replace(/\\/g, '/');
       return (
         <div className="relative w-6 h-6 flex items-center justify-center shrink-0">
-          <Image
+          <UniversalMediaRenderer
             src={srcPath}
             alt="deliverable icon"
             width={24}

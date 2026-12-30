@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface OracleApexWhyMigrateContent {
@@ -74,7 +75,7 @@ export function OracleApexWhyMigrate({ content }: { content?: OracleApexWhyMigra
                 transition={{ duration: 0.5 }}
                 className="relative w-full aspect-[4/3] max-w-[500px] flex items-center justify-center bg-slate-50/50 rounded-2xl p-4"
               >
-                <Image
+                <UniversalMediaRenderer
                   src={sideImage}
                   alt={title}
                   fill

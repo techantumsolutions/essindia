@@ -1,5 +1,5 @@
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 import React from 'react';
-import Image from 'next/image';
 
 interface TechItem {
   label: string;
@@ -112,7 +112,7 @@ export function StaffingTechnologies({ content }: StaffingTechnologiesProps) {
                 {/* Header */}
                 <div className={`flex items-center gap-3.5 md:gap-4 px-5 md:px-5 lg:px-6 py-4 md:py-5 border-b border-slate-200 md:min-h-[116px] lg:min-h-[88px] ${headerBg}`}>
                   <div className={`w-11 h-11 md:w-11 md:h-11 lg:w-12 lg:h-12 relative flex-shrink-0 rounded-xl overflow-hidden ${iconBg} p-2 md:p-2 lg:p-2.5 shadow-sm`}>
-                    <Image src={col.iconImage || (col as any).icon} alt={col.title} fill className="object-contain p-2 md:p-2 lg:p-2.5" />
+                    <UniversalMediaRenderer src={col.iconImage || (col as any).icon} alt={col.title} fill className="object-contain p-2 md:p-2 lg:p-2.5" />
                   </div>
                   <h3 className="font-bold text-base md:text-base lg:text-lg leading-snug">{col.title}</h3>
                 </div>

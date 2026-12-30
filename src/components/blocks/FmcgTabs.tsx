@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface QuestionItem {
@@ -394,7 +395,7 @@ export function FmcgTabs({ content }: { content?: FmcgTabsContent }) {
 
                           {mobileExpandedIdx === qIdx && itemImage && (
                             <div className="block lg:hidden w-full leading-none">
-                              <Image
+                              <UniversalMediaRenderer
                                 src={itemImage}
                                 alt={typeof qText === 'string' ? qText : 'Quotation image'}
                                 width={728}
@@ -414,7 +415,7 @@ export function FmcgTabs({ content }: { content?: FmcgTabsContent }) {
 
               {displayImage && (
                 <div className="hidden lg:block w-full max-w-md lg:max-w-xl shrink-0 self-center leading-none">
-                  <Image
+                  <UniversalMediaRenderer
                     key={displayImage}
                     src={displayImage}
                     alt={

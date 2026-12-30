@@ -6,6 +6,8 @@ import { unauthorized, serverError } from '@/lib/cms/api-response';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 import { randomUUID } from 'crypto';
+import { detectMediaKind, isUploadMimeAllowed, type MediaCategory } from '@/lib/cms/media';
+import { validateUploadedMedia } from '@/lib/cms/media-upload';
 
 const IMAGE_MIME = /^image\/(jpeg|jpg|png|webp|gif|avif|tiff)$/i;
 const MAX_WIDTH = 2400;
@@ -52,6 +54,8 @@ async function optimizeImageBuffer(
 }
 
 export async function GET(request: Request) {
+  if (!(await isAdminRequest())) return unauthorized();
+
   try {
     const { searchParams } = new URL(request.url);
     const items = await mediaRepository.findAll({
@@ -73,6 +77,7 @@ export async function POST(request: Request) {
     const altText = (formData.get('altText') as string) || '';
     const folder = (formData.get('folder') as string) || 'media';
     const skipOptimize = formData.get('skipOptimize') === 'true';
+    const mediaCategory = (formData.get('mediaCategory') as MediaCategory | null) || null;
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
@@ -85,9 +90,46 @@ export async function POST(request: Request) {
     if (ext === 'ico' && (!mimeType || mimeType === 'application/octet-stream')) {
       mimeType = 'image/x-icon';
     }
+    if (ext === 'mov' && (!mimeType || mimeType === 'application/octet-stream')) {
+      mimeType = 'video/quicktime';
+    }
+    if (ext === 'mp4' && (!mimeType || mimeType === 'application/octet-stream')) {
+      mimeType = 'video/mp4';
+    }
+    if (ext === 'webm' && (!mimeType || mimeType === 'application/octet-stream')) {
+      mimeType = 'video/webm';
+    }
+
+    if (!isUploadMimeAllowed(mimeType, file.name)) {
+      return NextResponse.json({ error: 'Unsupported media type' }, { status: 400 });
+    }
+
+    const validated = validateUploadedMedia({
+      buffer: originalBuffer,
+      filename: file.name,
+      mimeType,
+    });
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
+    }
+    mimeType = validated.mimeType;
+    buffer = Buffer.from(validated.buffer);
+
+    if (mediaCategory) {
+      const kind = detectMediaKind(file.name, mimeType);
+      const allowed =
+        mediaCategory === 'pdf'
+          ? kind === 'pdf'
+          : mediaCategory === 'icon'
+            ? kind === 'image' || kind === 'gif'
+            : kind === 'image' || kind === 'gif' || kind === 'video';
+      if (!allowed) {
+        return NextResponse.json({ error: 'This file type is not allowed for this field' }, { status: 400 });
+      }
+    }
 
     if (!skipOptimize && IMAGE_MIME.test(mimeType) && !mimeType.includes('svg')) {
-      const optimized = await optimizeImageBuffer(originalBuffer, mimeType);
+      const optimized = await optimizeImageBuffer(buffer, mimeType);
       buffer = Buffer.from(optimized.buffer);
       mimeType = optimized.mimeType;
       ext = optimized.ext;

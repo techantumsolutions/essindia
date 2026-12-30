@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface SolutionItem {
@@ -96,7 +97,7 @@ export function RpaSolutions({ content }: { content?: RpaSolutionsContent }) {
                 transition={{ duration: 0.45, delay: 0.2 }}
                 className="relative w-full aspect-[1.1/1] max-w-[500px]"
               >
-                <Image
+                <UniversalMediaRenderer
                   src={image}
                   alt={title || 'RPA Solution Illustration'}
                   fill

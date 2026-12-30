@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
@@ -253,7 +254,7 @@ export function BiHero({ content }: { content?: BiHeroContent }) {
               className="flex-1 w-full max-w-lg lg:max-w-xl relative flex justify-center"
             >
               <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-white/40">
-                <Image
+                <UniversalMediaRenderer
                   src={rightImage}
                   alt={title || 'Power BI Consulting'}
                   fill

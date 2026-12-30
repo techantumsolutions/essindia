@@ -4,6 +4,7 @@ import React from 'react';
 import { getHeroBackgroundStyles } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { FormattedText } from '@/components/ui/FormattedText';
+import { MediaBackground } from '@/components/ui/UniversalMediaRenderer';
 
 interface QualityHeroContent {
   bgColor?: string;
@@ -48,13 +49,14 @@ export function QualityHero({ content }: QualityHeroProps) {
     gradientColor1: content?.gradientColor1,
     gradientColor2: content?.gradientColor2,
     gradientColor3: content?.gradientColor3,
-  }, { background: bgImage ? `url('${bgImage}') no-repeat center center / cover` : (bgColor || undefined) });
+  }, { background: bgColor || undefined });
 
   return (
     <section 
       className="relative w-full min-h-[45vh] flex flex-col items-center justify-center py-12 border-t border-b overflow-hidden text-center"
       style={{ backgroundColor: bgColor || undefined, ...bgStyles }}
     >
+      {bgImage ? <MediaBackground src={bgImage} /> : null}
       {/* Decorative subtle ambient lights */}
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" />
 

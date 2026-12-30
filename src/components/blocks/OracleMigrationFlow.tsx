@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface StepItem {
@@ -121,7 +122,7 @@ export function OracleMigrationFlow({ content }: { content?: OracleMigrationFlow
                   {step.image && (
                     <div className="h-24 w-24 rounded-2xl bg-[#f0ebfa] flex items-center justify-center p-3 mb-6 transition-transform duration-300 group-hover:scale-110">
                       <div className="relative w-full h-full">
-                        <Image
+                        <UniversalMediaRenderer
                           src={step.image}
                           alt={step.title || 'Step Icon'}
                           fill

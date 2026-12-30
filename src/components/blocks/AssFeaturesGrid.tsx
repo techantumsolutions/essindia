@@ -1,7 +1,8 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCtaAction, type CtaFormType } from '@/hooks/useCtaAction';
 import { isFormPhoneRequired } from '@/lib/forms/phone-required';
@@ -361,7 +362,7 @@ export function AssFeaturesGrid({ content }: { content?: AssFeaturesGridContent 
                   >
                     {safeImageUrl(item.image) && (
                       <div className="w-10 h-10 relative mb-4">
-                        <Image
+                        <UniversalMediaRenderer
                           src={safeImageUrl(item.image)}
                           alt={item.title || ''}
                           fill

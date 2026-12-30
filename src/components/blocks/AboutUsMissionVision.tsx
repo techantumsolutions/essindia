@@ -1,5 +1,7 @@
 'use client';
 
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+
 import React from 'react';
 import { Target, Rocket, CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -187,7 +189,7 @@ export function AboutUsMissionVision({ content }: AboutUsMissionVisionProps) {
                     >
                       {customIcon ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
+                        <UniversalMediaRenderer
                           src={encodeURI(customIcon)}
                           alt={card.title || ''}
                           className="w-10 h-10 object-contain"

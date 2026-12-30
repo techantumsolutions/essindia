@@ -2686,7 +2686,15 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['gradientColor1', 'gradientColor2', 'gradientColor3', 'bgColor', 'title', 'primaryCtaText', 'primaryCtaUrl', 'primaryCtaFormType', 'secondaryCtaText', 'secondaryCtaUrl', 'secondaryCtaFormType', 'image']
+    fieldOrder: [
+      'gradientColor1', 'gradientColor2', 'gradientColor3', 'bgColor',
+      'title', 'titleColor', 'titleGradientFrom', 'titleGradientTo', 'enableTitleGradientAnimation',
+      'primaryCtaText', 'primaryCtaUrl', 'primaryCtaFormType',
+      'primaryCtaBgColor', 'primaryCtaHoverBgColor', 'primaryCtaTextColor', 'primaryCtaHoverTextColor', 'primaryCtaBorderColor',
+      'secondaryCtaText', 'secondaryCtaUrl', 'secondaryCtaFormType',
+      'secondaryCtaBgColor', 'secondaryCtaHoverBgColor', 'secondaryCtaTextColor', 'secondaryCtaHoverTextColor', 'secondaryCtaBorderColor',
+      'image'
+    ]
   },
   {
     type: 'landing2-hero',
@@ -3029,7 +3037,7 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['value1', 'title1', 'value2', 'title2', 'value3', 'title3']
+    fieldOrder: ['bgColor', 'valueColor', 'labelColor', 'borderColor', 'value1', 'title1', 'value2', 'title2', 'value3', 'title3']
   },
   {
     type: 'landing1-brands',
@@ -3039,7 +3047,7 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'logos']
+    fieldOrder: ['bgColor', 'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor', 'title', 'titleColor', 'description', 'descriptionColor', 'logos']
   },
   {
     type: 'landing1-intro',
@@ -3050,17 +3058,34 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     defaultVariant: 'default',
     supportsVariants: false,
     fieldOrder: [
+      'bgColor',
       'badge',
+      'badgeBgColor',
+      'badgeTextColor',
+      'badgeBorderColor',
       'titlePart1',
       'titlePart2',
       'titleColor',
       'titleSecondaryColor',
       'highlightedWordIndices',
       'description',
+      'descriptionColor',
       'image',
+      'cardBgColor',
+      'cardBorderColor',
+      'cardHoverBorderColor',
+      'iconBoxBgColor',
+      'iconColor',
+      'cardTitleColor',
+      'checkIconColor',
       'ctaText',
       'ctaUrl',
       'ctaFormType',
+      'ctaBgColor',
+      'ctaHoverBgColor',
+      'ctaTextColor',
+      'ctaHoverTextColor',
+      'ctaBorderColor',
       'introModules',
     ]
   },
@@ -3072,7 +3097,12 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'image', 'industries']
+    fieldOrder: [
+      'bgColor', 'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor',
+      'title', 'titleColor', 'description', 'descriptionColor', 'image',
+      'cardBgColor', 'iconBoxBgColor', 'iconBoxGradientTo', 'cardLabelColor',
+      'industries'
+    ]
   },
   {
     type: 'landing1-features',
@@ -3082,7 +3112,14 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'features', 'ctaText', 'ctaUrl', 'ctaFormType']
+    fieldOrder: [
+      'bgColor', 'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor',
+      'title', 'titleColor', 'description', 'descriptionColor',
+      'cardBgColor', 'cardBorderColor', 'cardHoverBorderColor',
+      'iconBoxBgColor', 'iconColor', 'cardTitleColor', 'cardDescriptionColor',
+      'features', 'ctaText', 'ctaUrl', 'ctaFormType',
+      'ctaBgColor', 'ctaHoverBgColor', 'ctaTextColor', 'ctaHoverTextColor', 'ctaBorderColor'
+    ]
   },
   {
     type: 'landing1-suite',
@@ -3092,7 +3129,14 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'modules', 'ctaText', 'ctaUrl', 'ctaFormType']
+    fieldOrder: [
+      'bgColor', 'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor',
+      'title', 'titleColor', 'description', 'descriptionColor',
+      'cardBgColor', 'cardBorderColor', 'imageBoxBgColor',
+      'cardTitleColor', 'cardDescriptionColor',
+      'modules', 'ctaText', 'ctaUrl', 'ctaFormType',
+      'ctaBgColor', 'ctaHoverBgColor', 'ctaTextColor', 'ctaHoverTextColor', 'ctaBorderColor'
+    ]
   },
   {
     type: 'landing1-stats',
@@ -3102,7 +3146,13 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'stats']
+    fieldOrder: [
+      'bgColor', 'cardBgColor',
+      'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor',
+      'title', 'titleColor',
+      'iconBoxBgColor', 'valueColor', 'labelColor',
+      'stats'
+    ]
   },
   {
     type: 'landing1-integration',
@@ -3112,7 +3162,7 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'image']
+    fieldOrder: ['bgColor', 'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor', 'title', 'titleColor', 'description', 'descriptionColor', 'image']
   },
   {
     type: 'landing1-process',
@@ -3122,7 +3172,14 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'process']
+    fieldOrder: [
+      'bgColor', 'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor',
+      'title', 'titleColor', 'description', 'descriptionColor',
+      'cardBgColor', 'cardBorderColor',
+      'stepNumberBgColor', 'stepNumberTextColor',
+      'cardTitleColor', 'cardDescriptionColor',
+      'process'
+    ]
   },
   {
     type: 'landing1-works',
@@ -3132,7 +3189,15 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'works']
+    fieldOrder: [
+      'bgColor', 'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor',
+      'title', 'titleColor', 'description', 'descriptionColor',
+      'cardBgColor', 'cardBorderColor',
+      'categoryBgColor', 'categoryTextColor',
+      'cardTitleColor', 'dateColor', 'arrowColor',
+      'arrowBgColor', 'arrowBorderColor', 'arrowHoverBgColor', 'arrowHoverTextColor',
+      'works'
+    ]
   },
   {
     type: 'landing1-showcase',
@@ -3142,7 +3207,15 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['title', 'titleColor', 'tabs']
+    fieldOrder: [
+      'bgColor', 'title', 'titleColor',
+      'cardBgColor', 'cardBorderColor',
+      'tabRailBgColor', 'activeTabBgColor', 'activeTabTextColor', 'inactiveTabTextColor',
+      'tabTitleColor', 'tabDescriptionColor',
+      'primaryCtaBgColor', 'primaryCtaHoverBgColor', 'primaryCtaTextColor', 'primaryCtaHoverTextColor', 'primaryCtaBorderColor',
+      'secondaryCtaBgColor', 'secondaryCtaHoverBgColor', 'secondaryCtaTextColor', 'secondaryCtaHoverTextColor', 'secondaryCtaBorderColor',
+      'tabs'
+    ]
   },
   {
     type: 'landing1-testimonials',
@@ -3152,7 +3225,16 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'testimonials']
+    fieldOrder: [
+      'bgColor', 'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor',
+      'title', 'titleColor', 'description', 'descriptionColor',
+      'cardBgColor', 'cardBorderColor',
+      'nameColor', 'designationColor',
+      'companyBgColor', 'companyTextColor',
+      'starActiveColor', 'starInactiveColor', 'quoteColor',
+      'arrowBgColor', 'arrowBorderColor', 'arrowTextColor', 'arrowHoverBgColor', 'arrowHoverTextColor',
+      'testimonials'
+    ]
   },
   {
     type: 'landing1-faq',
@@ -3162,7 +3244,14 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'faqs']
+    fieldOrder: [
+      'bgColor', 'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor',
+      'title', 'titleColor', 'description', 'descriptionColor',
+      'cardBgColor', 'cardBorderColor',
+      'questionColor', 'answerColor',
+      'iconColor', 'iconActiveColor', 'iconBorderColor',
+      'faqs'
+    ]
   },
   {
     type: 'landing1-cta',
@@ -3172,7 +3261,21 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'whatWeGet', 'icon', 'contactTitle', 'mobileNumber', 'form']
+    fieldOrder: [
+      'bgColor', 'cardBgColor', 'cardBorderColor', 'leftPanelBgColor',
+      'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor',
+      'title', 'titleColor', 'description', 'descriptionColor',
+      'whatWeGet', 'whatWeGetLabelColor',
+      'itemCardBgColor', 'itemCardBorderColor', 'itemTextColor',
+      'checkIconColor', 'checkIconBgColor',
+      'icon', 'contactTitle', 'contactTitleColor', 'mobileNumber', 'phoneColor',
+      'contactBoxBgColor', 'contactBoxBorderColor', 'contactIconColor',
+      'formTitleColor', 'formLabelColor',
+      'formInputBgColor', 'formInputTextColor', 'formInputBorderColor',
+      'formButtonBgColor', 'formButtonHoverBgColor', 'formButtonTextColor', 'formButtonHoverTextColor', 'formButtonBorderColor',
+      'noteColor',
+      'form'
+    ]
   },
   {
     type: 'landing1-challenges',
@@ -3182,7 +3285,14 @@ const RAW_SECTION_REGISTRY: SectionTypeDefinition[] = [
     color: 'bg-[#4B2A63]/10 text-[#4B2A63]',
     defaultVariant: 'default',
     supportsVariants: false,
-    fieldOrder: ['badge', 'title', 'titleColor', 'description', 'challenges']
+    fieldOrder: [
+      'bgColor', 'badge', 'badgeBgColor', 'badgeTextColor', 'badgeBorderColor',
+      'title', 'titleColor', 'description', 'descriptionColor',
+      'cardBgColor', 'cardBorderColor',
+      'iconBoxBgColor', 'iconColor',
+      'cardTitleColor', 'cardDescriptionColor', 'solutionColor',
+      'challenges'
+    ]
   },
 ];
 
