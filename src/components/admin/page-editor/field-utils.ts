@@ -806,7 +806,7 @@ export function detectFieldType(
   sectionType?: string,
   keyPath?: string
 ): FieldType {
-  if (key === 'specs' || key === 'columns' || key === 'pills' || key === 'badges' || key === 'process' || key === 'works') return 'array';
+  if (['specs', 'columns', 'pills', 'badges', 'process', 'works', 'brands', 'projects', 'locations', 'services', 'reasons', 'images', 'leftFeatures', 'rightFeatures', 'metrics', 'models', 'countries', 'products', 'policies', 'employees'].includes(key)) return 'array';
   if (key === 'enableCta' || key === 'enableTitleGradientAnimation' || (key.startsWith('enable') && key.toLowerCase().includes('animation'))) return 'boolean';
   if (key === 'phoneRequired' || key.endsWith('PhoneRequired')) return 'boolean';
   if (value === null || value === undefined) return 'null';

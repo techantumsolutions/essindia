@@ -744,9 +744,9 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
                                     </div>
                                   </div>
                                 ) : (
-                                  <div className="flex items-center justify-center gap-3">
+                                  <div className="flex items-center justify-start gap-3">
                                     <span className="w-1 h-4 bg-amber-400 rounded-full shrink-0" />
-                                    <div className="font-medium text-[#290d78] text-sm text-center">
+                                    <div className="font-medium text-[#290d78] text-sm text-left">
                                       {row.col1Title}
                                     </div>
                                   </div>
