@@ -104,7 +104,12 @@ export function ContactLocations({ content }: { content?: ContactLocationsConten
             <div key={i} className="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-lg transition-shadow duration-300">
               <div className="flex items-center space-x-3 mb-4">
                 <div className="w-8 h-8 bg-red-50 rounded-full flex items-center justify-center shrink-0 overflow-hidden">
-                  <UniversalMediaRenderer src={loc.pinImageUrl || "/Contact us/location-pin-alt-1_svgrepo.com.png"} alt="Location Pin" className="w-4 h-4 object-contain" />
+                  <UniversalMediaRenderer
+                    src={loc.pinImageUrl?.replace(/[\u200B-\u200D\uFEFF]/g, '').trim() || "/Contact us/location-pin-alt-1_svgrepo.com.png"}
+                    fallbackSrc="/Contact us/location-pin-alt-1_svgrepo.com.png"
+                    alt="Location Pin"
+                    className="w-4 h-4 object-contain"
+                  />
                 </div>
                 <h3 className="text-lg font-bold text-gray-900">{loc.city}</h3>
               </div>

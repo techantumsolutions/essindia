@@ -126,7 +126,7 @@ export function ArrayFieldEditor({
       } else if (lowerKey === 'faqs') {
         defaultObj = { quotation: '', question: '', answer: '', arrowIcon: '/BI-industy solution-FMGC/arrow-right-circle_svgrepo.com.png' };
       } else if (lowerKey === 'locations') {
-        defaultObj = { city: '', address: '', name: '', phone: '', email: '' };
+        defaultObj = { city: '', address: '', name: '', phone: '', email: '', pinImageUrl: '/Contact us/location-pin-alt-1_svgrepo.com.png' };
       } else if (lowerKey === 'process') {
         defaultObj = { icon: '', title: '', description: '' };
       } else if (lowerKey === 'processes') {
