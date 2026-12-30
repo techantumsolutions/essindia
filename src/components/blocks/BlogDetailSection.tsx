@@ -1,6 +1,6 @@
 'use client';
 
-import { MediaBackground, UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
+import { UniversalMediaRenderer } from '@/components/ui/UniversalMediaRenderer';
 
 import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -234,7 +234,6 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
   const gradientVia = content?.gradientVia || '#4842E9';
   const gradientTo = content?.gradientTo || '#6095FF';
 
-  const heroBgImage = content?.heroBgImage;
   const heroTitle = content?.heroTitle || content?.title || 'How Power BI Services Help Fix Multi-System Data Mismatches';
   const heroTitleColor = content?.heroTitleColor;
   const date = content?.date || 'May 15,2026';
@@ -505,7 +504,6 @@ export function BlogDetailSection({ content }: BlogDetailSectionProps) {
             : `linear-gradient(to right, ${gradientFrom}, ${gradientVia}, ${gradientTo})`
         }}
       >
-        {heroBgImage ? <MediaBackground src={heroBgImage} className="opacity-40" /> : null}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_50%)] pointer-events-none" />
 
         <div className="max-w-5xl mx-auto space-y-6 relative z-10">
