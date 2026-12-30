@@ -121,7 +121,7 @@ export function isUploadMimeAllowed(mimeType: string, filename = ''): boolean {
   return kind === 'image' || kind === 'gif' || kind === 'video' || kind === 'pdf';
 }
 
-const DEFAULT_VIDEO_UPLOAD_MB = 50;
+const DEFAULT_VIDEO_UPLOAD_MB = 10;
 const IMAGE_UPLOAD_MB = 3;
 const GIF_UPLOAD_MB = 3;
 const PDF_UPLOAD_MB = 5;

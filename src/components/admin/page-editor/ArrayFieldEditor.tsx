@@ -207,6 +207,22 @@ export function ArrayFieldEditor({
         defaultObj = { title: '', tags: [], image: '', ctaText: '', ctaUrl: '', ctaFormType: '' };
       } else if (lowerKey === 'questions') {
         defaultObj = { text: '', image: '' };
+      } else if (lowerKey === 'services') {
+        defaultObj = { iconImage: '', title: '', description: '', bgImage: '', ctaText: '', ctaUrl: '', ctaFormType: '' };
+      } else if (lowerKey === 'reasons') {
+        defaultObj = { title: '', description: '' };
+      } else if (lowerKey === 'leftfeatures' || lowerKey === 'rightfeatures') {
+        defaultObj = { description: '' };
+      } else if (lowerKey === 'models') {
+        defaultObj = { title: '', desc: '', image: '' };
+      } else if (lowerKey === 'countries') {
+        defaultObj = { countryCode: '' };
+      } else if (lowerKey === 'products') {
+        defaultObj = { title: '', image: '' };
+      } else if (lowerKey === 'employees') {
+        defaultObj = { name: '', subtitle: '', description: '', quote: '', image: '', nameColor: '', buttonHoverBgColor: '', buttonHoverTextColor: '', stats: [], pills: [] };
+      } else if (lowerKey === 'images' || lowerKey === 'metrics' || lowerKey === 'policies') {
+        defaultObj = '';
       }
       
       onChange([...safeValue, defaultObj]);
